@@ -387,3 +387,8 @@ Nine tiles: Upload Document, **Correspondence** (new, with the count of letters 
 - **Marking Officer:** *Sign* adds only their own signature, which they drag into place; the Registry stamp and signature stay fixed. Marking a letter adds their signature automatically if they have not signed.
 - **Send to a Marking Officer** lists offices only: Cabinet Secretary, Principal Secretary, Director General for Health, Director Human Resources, Secretary.
 - **Cross-references:** when a search finds nothing, *Add a note instead* opens a note (with the reference, if known); notes show as chips with a note icon.
+
+### HR Correspondence, chat start, HR In Tray / Out Tray
+- **Send to a Marking Officer** has a checkbox **HR Correspondence** – "Document is about an employee - goes to Director Human Resource Management & Development". Ticking it chooses that office.
+- **Q-BITS AI chat** (pop-up and the Q-BITS AI page) starts with three groups, as in the Q-BITS design system: **Frequently asked questions**, **User guide** (getting started, how a file moves, your role, the full guide) and **Support** (report a problem with a screenshot, my reported problems).
+- **HR Registry Overview** starts with **In Tray** (Files to act on) and **Out Tray** (Files I have worked on).

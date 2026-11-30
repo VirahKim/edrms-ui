@@ -237,7 +237,8 @@ Object.assign(ACT, {
     letterSendModal(ids, 'marking'); },
   letterStamp: el => { const l = getLetter(el.dataset.id); letterDoc(l); if (!signState(l.doc.marks).can) { toast('This letter is already stamped and signed. It cannot be signed again.'); return; } stampEditorDoc(letterFile(l), l.doc, el.dataset.then === 'send' ? () => setTimeout(() => letterSendModal([l.id], 'marking'), 60) : null); },
   letterSendConfirm: el => {
-    const ids = el.dataset.ids.split(','), to = val('ls-to'), note = val('ls-note'), mk = el.dataset.to === 'marking';
+    const ids = el.dataset.ids.split(','), mk = el.dataset.to === 'marking', hr = mk && !!$('#ls-hr')?.checked, to = hr ? 'dhr' : val('ls-to'), note = val('ls-note');
+    if (mk) ids.forEach(id => { const l = getLetter(id); if (l) l.hr = hr; });
     if (!to) { const e = $('#ls-err'); e.textContent = `Choose the ${mk ? 'Marking' : 'Action'} Officer.`; e.hidden = false; return; }
     ids.forEach(id => {
       const l = getLetter(id); if (!l) return;
@@ -295,6 +296,7 @@ function letterSendModal(ids, to) {
   const mk = to === 'marking', l = ls[0], f = !mk && getFile(l.fileId);
   modal(`${mHead('send', mk ? 'Send to a Marking Officer' : 'Send to an Action Officer', ls.length > 1 ? plural(ls.length, 'letter') : esc(l.title))}
     <div class="modal-b">
+      ${mk ? `<label class="hr-check"><input type="checkbox" id="ls-hr" data-change="lsHr" ${ls.every(x => x.hr) ? 'checked' : ''}><span><b>HR Correspondence</b><small>Document is about an employee - goes to Director Human Resource Management &amp; Development</small></span></label>` : ''}
       ${mk ? '' : `<div class="instruction" style="margin:0">${ic('sticky')}<div><b>Marked to ${esc(person(l.marking.to).name)}</b> – ${esc(l.marking.ins)}</div></div>
         <p class="form-note">${ic('folder')} The whole file goes: ${f ? `<b>${esc(f.name)}</b> (${esc(f.ref)}), with this letter as folio ${esc(l.folio)}` : 'the file this letter is in'}.</p>`}
       <div class="field"><label for="ls-to">${mk ? 'Marking Officer' : 'Action Officer'} <span class="req">*</span></label>

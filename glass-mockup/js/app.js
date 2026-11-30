@@ -574,6 +574,11 @@ function tiles() {
   const r = role();
   const notes = notesForMe().length;
   if (r === 'registry') return [
+    /* HR Registry: In Tray and Out Tray first */
+    ...(me().registry === 'hr' ? [
+      tile('inboxIn', 'In Tray', 'Files to act on', '#/queue', S.files.filter(f => f.registry === 'hr' && !f.draft && ['registry', 'returned_action', 'returned_marking'].includes(f.stage)).length),
+      tile('checkCircle', 'Out Tray', 'Files I have worked on', '#/queue?tab=subs', S.files.filter(f => f.registry === 'hr' && !f.draft && (f.movements || []).some(m => m.from === meId())).length),
+    ] : []),
     tile('upload', 'Upload Document', 'Add a file, letter or document', '#/upload'),
     tile('penLine', 'Correspondence', 'Letters to and from officers', '#/correspondence', typeof lettersWaiting === 'function' ? lettersWaiting() : 0),
     tile('folders', 'Registries and Files', 'View all registries and files', '#/files'),
@@ -2249,11 +2254,21 @@ function setFab(open) {
   const list = $$('.qb-hub__item', el); list.forEach((b, i) => { b.tabIndex = open ? 0 : -1; b.style.transitionDelay = open ? ((list.length - 1 - i) * 60) + 'ms' : '0ms'; });
   $('.qb-hub__items', el).setAttribute('aria-hidden', !open);
 }
+/* The chat starts with three things: frequently asked questions, the user guide and support (as in the Q-BITS design system hub) */
+function aiStart(act) {
+  const roleGuide = { registry: 'registry', marking: 'marking', action: 'action' }[role()] || 'start';
+  const guideItems = [['start', 'Getting started'], ['journey', 'How a file moves'], [roleGuide, `For your role: ${ROLE_LABEL[role()] || 'Officer'}`]].filter((x, i, a) => GUIDE.some(g => g.id === x[0]) && a.findIndex(y => y[0] === x[0]) === i);
+  return `<div class="ai-start">
+    <section><h3>${ic('chat')} Frequently asked questions</h3><div class="ai-start-faq">${FAQS.slice(0, 4).map(f => `<button type="button" data-act="${act}" data-q="${esc(f.q)}">${esc(f.q)}</button>`).join('')}</div></section>
+    <section><h3>${ic('book')} User guide</h3><div class="ai-start-links">${guideItems.map(([id, t]) => `<a href="#/guide?s=${id}" data-act="closeChatSoft">${esc(t)} ${ic('chevR')}</a>`).join('')}<a href="#/guide" data-act="closeChatSoft"><b>Open the full user guide</b> ${ic('chevR')}</a></div></section>
+    <section><h3>${ic('scan')} Support</h3><div class="ai-start-links"><button type="button" data-act="fabCapture">Report a problem with a screenshot ${ic('chevR')}</button><a href="#/settings?tab=issues" data-act="closeChatSoft">My reported problems ${ic('chevR')}</a></div></section>
+  </div>`;
+}
 function openChat() {
   setFab(false);
   if ($('#ai-panel')) { $('#ai-panel').remove(); return; }
   ui.aiSeen = true; renderFab();
-  if (!ui.chat.length) ui.chat.push({ bot: true, html: `Hi ${esc(me().name.split(' ')[0])}! I'm the Q-BITS assistant. Ask me anything about EDRMS, or pick one of the questions below.` });
+  if (!ui.chat.length) ui.chat.push({ bot: true, html: `Hi ${esc(me().name.split(' ')[0])}. I'm the Q-BITS assistant. Pick a question, open the user guide, or get support – or type your own question.` });
   const p = document.createElement('section'); p.className = 'ai-panel glass'; p.id = 'ai-panel'; p.setAttribute('aria-label', 'AI chat');
   p.innerHTML = `${mHead('sparkles', 'Q-BITS AI', 'Answers from the EDRMS user guide')}<div class="ai-msgs" id="ai-msgs" aria-live="polite"></div><div class="faq-chips" id="ai-chips"></div>
     <form class="ai-input" onsubmit="ACT.aiSend();return false"><input class="input" id="ai-q" placeholder="Ask a question…" aria-label="Ask a question" autocomplete="off"><button class="btn btn-primary btn-icon" aria-label="Send">${ic('send')}</button></form>`;
@@ -2266,6 +2281,7 @@ function drawChat() {
   m.innerHTML = ui.chat.map(c => `<div class="bubble ${c.bot ? 'bot' : 'me'} ${c.typing ? 'typing' : ''}">${c.html}</div>`).join('');
   m.scrollTop = m.scrollHeight;
   const asked = ui.chat.filter(c => !c.bot).map(c => c.q);
+  if (!asked.length) { m.insertAdjacentHTML('beforeend', aiStart('aiFaq')); $('#ai-chips').innerHTML = ''; return; }
   $('#ai-chips').innerHTML = FAQS.filter(f => !asked.includes(f.q)).slice(0, 4).map(f => `<button data-act="aiFaq" data-q="${esc(f.q)}">${esc(f.q)}</button>`).join('');
 }
 function aiAnswer(q) {
@@ -2302,7 +2318,7 @@ function aipMsgs() {
   if (!ui.chat.some(c => !c.bot)) return `<div class="aip-empty">
       <img src="assets/qbits-mark-on-mint.png" alt="" class="aip-mark">
       <h2>Ask Q-BITS</h2><p>Ask about files, letters and how EDRMS works. Answers come from the user guide and the files you can see.</p>
-      <div class="aip-starters">${['What needs my attention today?', ...FAQS.slice(0, 3).map(f => f.q)].map(q => `<button class="aip-starter" data-act="aipAsk" data-q="${esc(q)}">${ic('chevR')}<span>${esc(q)}</span></button>`).join('')}</div>
+      ${aiStart('aipAsk')}
     </div>`;
   return ui.chat.map(c => `<div class="bubble ${c.bot ? 'bot' : 'me'} ${c.typing ? 'typing' : ''}">${c.bot ? '<img src="assets/qbits-mark-on-mint.png" alt="" class="aip-av">' : ''}<div>${c.html}</div></div>`).join('');
 }
@@ -2828,6 +2844,7 @@ const ACT = {
   aipSend: () => { const i = $('#aip-q'); const q = i.value; i.value = ''; aipAsk(q); },
   aipNew: () => { ui.chat = []; render(); },
   fabCapture: () => captureScreen(),
+  closeChatSoft: () => { $('#ai-panel')?.remove(); },
   closeChat: () => { $('#ai-panel')?.remove(); $('.qb-side-ai')?.classList.remove('is-active'); },
   aiFaq: el => aiAsk(el.dataset.q),
   aiSend: () => { const i = $('#ai-q'); aiAsk(i.value); i.value = ''; },
@@ -2933,6 +2950,7 @@ document.addEventListener('change', e => {
   if (k === 'recReg') { ui.rec.reg = t.value; render(); }
   if (k === 'extOn') { S.outside.on = t.checked; save(); render(); toast(t.checked ? 'Accepting submissions from SAGAS' : 'The link is switched off'); }
   if (k === 'extAs') { S.outside.shownAs = t.value; save(); toast('Saved'); }
+  if (k === 'lsHr') { const sel = $('#ls-to'); if (sel) { if (t.checked) { sel.value = 'dhr'; sel.disabled = true; } else { sel.disabled = false; sel.value = ''; } } }
   if (k === 'letterFilePick') { ui.lfFile = t.value; render(); setTimeout(() => $('#lf-file')?.focus(), 0); }
   if (k === 'cnCovers') ui.census.covers = t.value;
   if (k === 'pickUpload') { ui.upload.files = [...t.files].map(asUpload); ui.upload.err = ''; render(); }

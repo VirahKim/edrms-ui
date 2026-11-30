@@ -2833,3 +2833,24 @@ html { zoom: var(--z); }
 [data-theme="dark"] .up-stamped { color: #8fe3da; background: rgba(143,227,218,.1); }
 .xt-inputs { grid-template-columns: 1.7fr 1fr auto; }
 @media (max-width: 640px) { .xt-inputs { grid-template-columns: 1fr; } }
+/* Send to a Marking Officer: HR Correspondence */
+.hr-check { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 16px; background: rgba(0,127,123,.06); cursor: pointer; }
+.hr-check input { width: 18px; height: 18px; margin-top: 2px; accent-color: #007f7b; flex: none; }
+.hr-check span { display: grid; gap: 2px; }
+.hr-check small { color: var(--ink-2); font-size: 13px; line-height: 1.4; }
+[data-theme="dark"] .hr-check { background: rgba(143,227,218,.08); }
+/* Chat start: FAQ, user guide, support */
+.ai-start { display: grid; gap: 12px; margin-top: 4px; }
+.ai-start section { padding: 12px 14px; border-radius: 18px; background: var(--surface, #fff); border: 1px solid rgba(0,0,0,.06); }
+.ai-start h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 13.5px; font-weight: 700; color: #00625f; }
+.ai-start h3 svg { width: 16px; height: 16px; }
+.ai-start-faq { display: flex; flex-wrap: wrap; gap: 6px; }
+.ai-start-faq button { padding: 7px 12px; border-radius: 999px; border: 1px solid rgba(0,127,123,.3); background: rgba(0,127,123,.06); color: var(--ink); font: inherit; font-size: 13px; cursor: pointer; text-align: left; }
+.ai-start-faq button:hover { background: rgba(0,127,123,.14); }
+.ai-start-links { display: grid; gap: 2px; }
+.ai-start-links a, .ai-start-links button { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: 12px; border: 0; background: none; color: var(--ink); font: inherit; font-size: 13.5px; text-decoration: none; cursor: pointer; text-align: left; }
+.ai-start-links a:hover, .ai-start-links button:hover { background: rgba(0,127,123,.08); }
+.ai-start-links svg { width: 15px; height: 15px; color: var(--ink-2); flex: none; }
+.aip-empty .ai-start { width: min(560px, 100%); text-align: left; margin: 14px auto 0; }
+[data-theme="dark"] .ai-start section { background: rgba(255,255,255,.04); border-color: rgba(255,255,255,.1); }
+[data-theme="dark"] .ai-start h3 { color: #8fe3da; }

@@ -23,7 +23,7 @@ const PEOPLE = {
   otieno:   { id: 'otieno',   name: 'Brian Otieno',    title: 'Head, Public Communication',          role: 'action',   registry: 'main', dept: 'Public Communication' },
   /* The five Marking Officers, shown by title: CS, PS, DG, Director HR and Secretary */
   cs:       { id: 'cs',       name: 'Grace Mutua',     title: 'Cabinet Secretary',                   role: 'marking',  registry: 'main', dept: 'Office of the Cabinet Secretary' },
-  dhr:      { id: 'dhr',      name: 'Peter Njoroge',   title: 'Director, Human Resources',           role: 'marking',  registry: 'hr',   dept: 'Directorate of Human Resource Management' },
+  dhr:      { id: 'dhr',      name: 'Peter Njoroge',   title: 'Director, Human Resource Management & Development',           role: 'marking',  registry: 'hr',   dept: 'Directorate of Human Resource Management' },
   sec:      { id: 'sec',      name: 'Lucy Atieno',     title: 'Secretary',                           role: 'marking',  registry: 'main', dept: 'Office of the Secretary, Medical Services' },
 };
 /* Marking Officers in the order they are offered */
