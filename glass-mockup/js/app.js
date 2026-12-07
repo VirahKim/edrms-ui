@@ -573,7 +573,7 @@ const tile = (icon, title, sub, target, badge) => {
 /* Registry Overview: two sections – Correspondences (letters and documents) and Files */
 function tileGroups() {
   const grp = (id, title, sub, href, items) => `<section class="tile-group" aria-labelledby="tg-${id}">
-      <div class="tg-h"><div><h2 id="tg-${id}">${title}</h2><p>${sub}</p></div>${href ? `<a class="btn btn-light btn-sm tg-all" href="${href}">View all ${ic('chevR')}</a>` : ''}</div>
+      <div class="tg-h"><div><h2 id="tg-${id}">${title}</h2><p>${sub}</p></div>${href ? `<a class="btn btn-light btn-sm tg-all" href="${href}">View more ${ic('chevR')}</a>` : ''}</div>
       <div class="tiles">${items.join('')}</div></section>`;
   const hr = me().registry === 'hr';
   return [
