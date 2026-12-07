@@ -122,9 +122,9 @@ function seedFiles() {
   ];
   const files = [
     {
-      id: 'f1', name: 'IT Documents', ref: 'IT/2026/2024', vol: '1', registry: 'main', type: 'ordinary', priority: true,
+      id: 'f1', name: 'IT Documents', ref: 'IT/2026/2024', vol: '1', registry: 'main', type: 'original', priority: true,
       cover: { color: 'blue', dept: 'Directorate of ICT' }, createdBy: 'henry', created: daysAgo(16),
-      visibility: 'organization', confidentiality: 'Internal',
+      visibility: 'organization', confidentiality: 'Restricted',
       description: 'ICT systems documentation, user lists and correspondence on the EDRMS roll-out.',
       stage: 'action', withUser: 'virah', sentBy: 'henry', markedTo: 'virah', updated: daysAgo(13, 10, 32), starred: true,
       instruction: 'Send it to Verah', cabinet: 'Cabinet 4', shelf: 'Shelf B',
@@ -146,9 +146,9 @@ function seedFiles() {
       ],
     },
     {
-      id: 'f2', name: 'Admin Letters', ref: 'ADMIN/10/2026', vol: '1', registry: 'main', type: 'ordinary',
+      id: 'f2', name: 'Admin Letters', ref: 'ADMIN/10/2026', vol: '1', registry: 'main', type: 'original',
       cover: { color: 'manila', dept: 'HQS - Administration' }, createdBy: 'henry', created: daysAgo(12),
-      visibility: 'department', confidentiality: 'Internal', description: 'General administration correspondence.',
+      visibility: 'department', confidentiality: 'Restricted', description: 'General administration correspondence.',
       stage: 'action', withUser: 'erickson', sentBy: 'henry', markedTo: 'erickson', updated: daysAgo(9, 9, 26),
       movements: [{ date: daysAgo(10, 9), from: 'henry', to: 'vera' }, { date: daysAgo(10, 12), from: 'vera', to: 'registry' }, { date: daysAgo(9, 9, 26), from: 'henry', to: 'erickson' }],
       docs: [
@@ -159,7 +159,7 @@ function seedFiles() {
       ],
     },
     {
-      id: 'f3', name: 'CodexAI', ref: 'MOH/ADM/1/1/200/1', vol: '1', registry: 'main', type: 'ordinary',
+      id: 'f3', name: 'CodexAI', ref: 'MOH/ADM/1/1/200/1', vol: '1', registry: 'main', type: 'original',
       cover: { color: 'purple', dept: 'HQS - Administration' }, createdBy: 'henry', created: daysAgo(9),
       visibility: 'organization', confidentiality: 'Confidential', description: 'Vendor file – CodexAI Company Limited.',
       stage: 'returned_action', withUser: 'registry', sentBy: 'otieno', markedTo: 'otieno', updated: daysAgo(4, 5, 56),
@@ -170,9 +170,9 @@ function seedFiles() {
       ],
     },
     {
-      id: 'f4', name: 'EDRMS Documents', ref: 'MOH/ADMIN/EDRMS1/1', vol: '1', registry: 'main', type: 'ordinary',
+      id: 'f4', name: 'EDRMS Documents', ref: 'MOH/ADMIN/EDRMS1/1', vol: '1', registry: 'main', type: 'original',
       cover: { color: 'green', dept: 'Records Management Unit' }, createdBy: 'henry', created: daysAgo(9),
-      visibility: 'organization', confidentiality: 'Internal',
+      visibility: 'organization', confidentiality: 'Restricted',
       description: 'Project documents for the Electronic Document and Records Management System.',
       stage: 'action', withUser: 'virah', sentBy: 'henry', markedTo: 'virah', updated: daysAgo(6, 2, 21),
       instruction: 'Review the training schedule and respond to the vendor.',
@@ -185,9 +185,9 @@ function seedFiles() {
       ],
     },
     {
-      id: 'f5', name: 'Mbagathi Hospital', ref: 'MOH/MGT/001', vol: '1', registry: 'main', type: 'ordinary',
+      id: 'f5', name: 'Mbagathi Hospital', ref: 'MOH/MGT/001', vol: '1', registry: 'main', type: 'original',
       cover: { color: 'yellow', dept: 'Directorate of Curative Services' }, createdBy: 'john', created: daysAgo(3),
-      visibility: 'organization', confidentiality: 'Internal', description: 'Correspondence with Mbagathi County Referral Hospital.',
+      visibility: 'organization', confidentiality: 'Restricted', description: 'Correspondence with Mbagathi County Referral Hospital.',
       stage: 'registry', withUser: 'registry', sentBy: 'john', updated: daysAgo(1, 11, 4), movements: [],
       docs: [
         doc('d19', '1', 'Request for Additional Vaccines', 'letter', 'Mbagathi Hospital', 1, { subject: 'REQUEST FOR ADDITIONAL MEASLES-RUBELLA VACCINE DOSES' }),
@@ -195,9 +195,9 @@ function seedFiles() {
       ],
     },
     {
-      id: 'f6', name: 'Senate of Kenya', ref: 'MOH/ADM/005', vol: '1', registry: 'main', type: 'ordinary', priority: true,
+      id: 'f6', name: 'Senate of Kenya', ref: 'MOH/ADM/005', vol: '1', registry: 'main', type: 'original', priority: true,
       cover: { color: 'red', dept: 'Office of the Principal Secretary' }, createdBy: 'john', created: daysAgo(4),
-      visibility: 'organization', confidentiality: 'Internal', description: 'Parliamentary questions and Senate committee correspondence.',
+      visibility: 'organization', confidentiality: 'Restricted', description: 'Parliamentary questions and Senate committee correspondence.',
       stage: 'marking', withUser: 'vera', sentBy: 'john', updated: daysAgo(0, 9, 12),
       movements: [{ date: daysAgo(0, 9, 12), from: 'john', to: 'vera' }],
       docs: [
@@ -206,14 +206,14 @@ function seedFiles() {
       ],
     },
     {
-      id: 'f7', name: 'ACME Company Ltd', ref: 'MOH/ADM/011', vol: '1', registry: 'main', type: 'ordinary',
+      id: 'f7', name: 'ACME Company Ltd', ref: 'MOH/ADM/011', vol: '1', registry: 'main', type: 'original',
       cover: { color: 'orange', dept: 'Supply Chain Management' }, createdBy: 'john', created: daysAgo(5),
-      visibility: 'department', confidentiality: 'Internal', description: 'Supplier file.',
+      visibility: 'department', confidentiality: 'Restricted', description: 'Supplier file.',
       stage: 'registry', withUser: 'registry', sentBy: 'john', updated: daysAgo(2, 14), movements: [],
       docs: [doc('d23', '1', 'Delivery Note – Cold Chain Boxes', 'attachment', 'ACME Company Ltd', 2, { mime: 'PDF' })],
     },
     {
-      id: 'f8', name: '2026 Contracts', ref: 'MOH/CONTRACTS/2026/001/1', vol: '1', registry: 'hr', type: 'ordinary',
+      id: 'f8', name: '2026 Contracts', ref: 'MOH/CONTRACTS/2026/001/1', vol: '1', registry: 'hr', type: 'original',
       cover: { color: 'pink', dept: 'Human Resource Management' }, createdBy: 'rachael', created: daysAgo(14),
       visibility: 'department', confidentiality: 'Confidential', description: 'Staff contracts for 2026.',
       stage: 'filed', withUser: 'registry', sentBy: 'achieng', updated: daysAgo(5, 10),
@@ -221,36 +221,36 @@ function seedFiles() {
       docs: [doc('d24', '1', 'Contract Renewal – Nurses Cohort 4', 'letter', 'Human Resource Management', 12, { signed: true }), doc('d25', '2', 'Signed Contracts Schedule', 'attachment', 'Supply Chain Management', 6, { mime: 'PDF', pages: 14, sizeKB: 2200 })],
     },
     {
-      id: 'f9', name: 'Q4 Documents', ref: 'Testing', vol: '1', registry: 'main', type: 'ty',
+      id: 'f9', name: 'Q4 Documents', ref: 'Testing', vol: '1', registry: 'main', type: 'original',
       cover: { color: 'grey', dept: 'Planning Unit' }, createdBy: 'john', created: daysAgo(6),
-      visibility: 'personal', confidentiality: 'Internal', description: 'Temporary file for Q4 working papers.',
+      visibility: 'personal', confidentiality: 'Restricted', description: 'Q4 working papers.',
       stage: 'registry', withUser: 'registry', sentBy: 'john', updated: daysAgo(5, 12), movements: [],
       docs: [doc('d26', '1', 'Q4 Workplan', 'memo', 'Planning Unit', 5)],
     },
     {
-      id: 'f10', name: 'Minutes of the EDRMS Overview Meeting', ref: 'CDX/MOH-MIN/1910.2026', vol: '1', registry: 'main', type: 'ordinary',
+      id: 'f10', name: 'Minutes of the EDRMS Overview Meeting', ref: 'CDX/MOH-MIN/1910.2026', vol: '1', registry: 'main', type: 'original',
       cover: { color: 'white', dept: 'Records Management Unit' }, createdBy: 'henry', created: daysAgo(10),
-      visibility: 'organization', confidentiality: 'Internal', description: 'Minutes of the 19 October EDRMS overview meeting.',
+      visibility: 'organization', confidentiality: 'Restricted', description: 'Minutes of the 19 October EDRMS overview meeting.',
       stage: 'filed', withUser: 'registry', sentBy: 'henry', updated: daysAgo(8, 10), movements: [],
       docs: [doc('d27', '1', 'Minutes – 19 Oct 2026', 'memo', 'Records Management Unit', 8, { pages: 4 })],
     },
     {
-      id: 'f11', name: 'Q2 Invoices', ref: 'HR 2026', vol: '1', registry: 'hr', type: 'ordinary',
+      id: 'f11', name: 'Q2 Invoices', ref: 'HR 2026', vol: '1', registry: 'hr', type: 'original',
       cover: { color: 'manila', dept: 'Finance' }, createdBy: 'rachael', created: daysAgo(40),
-      visibility: 'department', confidentiality: 'Internal', description: 'Supplier invoices for Q2.',
+      visibility: 'department', confidentiality: 'Restricted', description: 'Supplier invoices for Q2.',
       stage: 'registry', withUser: 'registry', sentBy: 'rachael', updated: daysAgo(19, 10), movements: [],
       docs: [doc('d28', '1', 'Invoice 0042 – Printing', 'attachment', 'ACME Company Ltd', 19, { mime: 'PDF' })],
     },
     {
-      id: 'f12', name: 'Health Products and Technologies Bill 2026', ref: 'MOH/LEG/2026/4', vol: '1', registry: 'main', type: 'ordinary', draft: true,
+      id: 'f12', name: 'Health Products and Technologies Bill 2026', ref: 'MOH/LEG/2026/4', vol: '1', registry: 'main', type: 'original', draft: true,
       cover: { color: 'blue', dept: 'Directorate of Health Products and Technologies' }, createdBy: 'john', created: daysAgo(1, 16),
       visibility: 'department', confidentiality: 'Confidential', description: 'Drafting notes and stakeholder comments on the Bill.',
       stage: 'registry', withUser: 'registry', sentBy: 'john', updated: daysAgo(1, 16), movements: [], docs: [],
     },
     {
-      id: 'f13', name: 'Staff Welfare Committee', ref: '', vol: '1', registry: 'hr', type: 'ty', draft: true,
+      id: 'f13', name: 'Staff Welfare Committee', ref: '', vol: '1', registry: 'hr', type: 'original', draft: true,
       cover: { color: 'green', dept: 'Human Resource Management' }, createdBy: 'rachael', created: daysAgo(3, 11),
-      visibility: 'department', confidentiality: 'Internal', description: 'Temporary file for committee minutes.',
+      visibility: 'department', confidentiality: 'Restricted', description: 'Committee minutes.',
       stage: 'registry', withUser: 'registry', sentBy: 'rachael', updated: daysAgo(3, 11), movements: [], docs: [],
     },
   ];
@@ -288,9 +288,9 @@ function seedFiles() {
   d('f10', 'd27').status = 'archived';                          // archived
   // Returned from action: Virah finished and sent it back with a signed response
   files.push({
-    id: 'f14', name: 'Measles-Rubella Campaign', ref: 'MOH/NVIP/2026/7', vol: '1', registry: 'main', type: 'ordinary',
+    id: 'f14', name: 'Measles-Rubella Campaign', ref: 'MOH/NVIP/2026/7', vol: '1', registry: 'main', type: 'original',
     cover: { color: 'green', dept: 'National Vaccines and Immunization Programme' }, createdBy: 'john', created: daysAgo(9),
-    visibility: 'organization', confidentiality: 'Internal', description: 'Planning letters for the national measles-rubella campaign.',
+    visibility: 'organization', confidentiality: 'Restricted', description: 'Planning letters for the national measles-rubella campaign.',
     stage: 'returned_action', withUser: 'registry', markedTo: 'virah', sentBy: 'virah', updated: daysAgo(0, 10, 15),
     instruction: 'Prepare the county allocation and reply to KEMSA.',
     movements: [{ date: daysAgo(8, 9), from: 'john', to: 'vera' }, { date: daysAgo(7, 12), from: 'vera', to: 'registry' }, { date: daysAgo(7, 14), from: 'john', to: 'virah' }, { date: daysAgo(0, 10, 15), from: 'virah', to: 'registry' }],
@@ -317,10 +317,9 @@ const FAQS = [
   { q: 'What does "Returned from marking" mean?', keys: ['returned', 'marking', 'status', 'stage'], a: 'The Marking Officer has written instructions and sent the file back. The Registry now sends it to the Action Officer the file was marked to.', guide: 'journey' },
   { q: 'How do I add a comment on a letter?', keys: ['comment', 'minute', 'ink', 'font', 'resize', 'move'], a: 'Open the file, scroll to the folio and press <b>Add comment</b>. Type, pick an ink colour and hand, then press ✓. Drag it anywhere on the page and pull the corner to resize. It is numbered (I, II, III…), dated and signed for you.', guide: 'annotate' },
   { q: 'How do sticky notes work?', keys: ['sticky', 'note', 'fold', 'assign', 'remove'], a: 'Press <b>Sticky note</b> on a folio, choose a colour and who it is for (everyone, or one person). Drag it where you want. Fold it with the corner to read what is behind it, or remove it with ×.', guide: 'annotate' },
-  { q: 'How do I respond using a template?', keys: ['respond', 'response', 'template', 'reply', 'download', 'send'], a: 'When a file is with you as Action Officer, press <b>Responses</b>. Pick a template, fill in the subject and body, then <b>View template</b> to check it. From the preview you can <b>Download</b> it or <b>Send</b> it into the file as the next sub-folio (1a, 1b…).', guide: 'action' },
+  { q: 'How do I respond using a template?', keys: ['respond', 'response', 'template', 'reply', 'download', 'send'], a: 'When a file is with you as Action Officer, press <b>Responses</b>. Pick a template, fill in the subject and body, then <b>View template</b> to check it. From the preview you can <b>Download</b> it or <b>Send</b> it into the file as the next folio (every letter is a folio of its own).', guide: 'action' },
   { q: 'Why can’t I see the Upload button?', keys: ['upload', 'button', 'missing', 'see'], a: 'Only Registry Officers upload letters into files. Marking and Action Officers add comments, sticky notes and responses instead.', guide: 'registry' },
   { q: 'How do I change a file cover?', keys: ['change cover', 'colour', 'color', 'department'], a: 'Open the file and choose the <b>Cover</b> tab on the right. Changing the colour, department or wording updates the real cover straight away.', guide: 'registry' },
-  { q: 'What is a TY file?', keys: ['ty', 'temporary'], a: 'A Temporary (TY) file holds papers until a permanent file is opened. It shows a TY badge on its cover and card.', guide: 'glossary' },
   { q: 'How do I report a problem?', keys: ['report', 'issue', 'bug', 'problem', 'screenshot', 'capture'], a: 'Open <b>Q-BITS AI → Capture screen</b>. Highlight the problem on the screenshot, describe it and press <b>Submit</b>. Your reports are listed in Settings.', guide: 'support' },
 ];
 
@@ -336,7 +335,7 @@ const GUIDE = [
     <ol><li><b>Registry</b> sends the file to the Marking Officer.</li><li><b>Marking Officer</b> reads the folios, writes minutes and marks the file to an Action Officer. It returns to the Registry (<i>Returned from marking</i>).</li><li><b>Registry</b> sends it to the Action Officer it was marked to.</li><li><b>Action Officer</b> responds, requests files or delegates, then presses <b>Done</b> (<i>Returned from action</i>).</li><li><b>Registry</b> files it away, or sends it round again.</li></ol>
     <p>Each move is written on the movement sheet of the cover: Date, From, Officer to see and Officer's initials.</p>` },
   { id: 'registry', title: 'Registry Officer', icon: 'building', body: `
-    <h4>Creating a file</h4><p>Press <b>New File</b>. Choose Ordinary or Temporary (TY), enter the name, volume and a unique reference (or leave it for the next number in the series). Under <b>File cover</b>, type the department and pick a colour – the preview on the right is the real cover that will appear on the file and in All Files.</p>
+    <h4>Creating a file</h4><p>Press <b>New File</b>. A new file needs an approved file-opening request (Files &amp; Records → Requests); choose it and the reference number is filled in. A new volume of a full file needs no approval: choose <b>New volume of a file</b>. Under <b>File cover</b>, type the department and pick a colour – the preview on the right is the real cover that will appear on the file and in All Files.</p>
     <h4>Changing a cover</h4><p>Open the file and use the <b>Cover</b> tab. Changes show on the cover at the top of the file immediately.</p>
     <h4>Uploading letters</h4><p>Use <b>Upload</b> for a single document, bulk files or email attachments. Uploads go to the <b>Landing Queue</b> for checking; press <b>Validate</b> to add them to the file as the next folio.</p>
     <h4>Registers and diary</h4><ul><li><b>Inward Register</b> – mail received and where it was filed.</li><li><b>Outward Register</b> – responses ready to dispatch.</li><li><b>Bring-up Diary</b> – files that need to come back on a date.</li><li><b>Access Requests</b> – read-only access with an expiry date.</li></ul>` },
@@ -348,14 +347,14 @@ const GUIDE = [
     <p>Add comments and sticky notes, then press <b>Mark file</b>. Choose the Action Officer and write the instruction. The file returns to the Registry with your instruction on it.</p>` },
   { id: 'action', title: 'Action Officer', icon: 'reply', body: `
     <p>Your dashboard shows files for your registry that are routed to you.</p>
-    <h4>Responses</h4><p>Press <b>Responses</b>. Pick a template (Official letter, Internal memo, Circular or Acknowledgement), fill in the addressee, subject and body, then:</p><ul><li><b>View template</b> – preview the finished document.</li><li><b>Download</b> – save it as a Word document.</li><li><b>Send</b> – add it to the file as the next sub-folio (1a, 1b…), signed and stamped if you choose.</li></ul>
+    <h4>Responses</h4><p>Press <b>Responses</b>. Pick a template (Official letter, Internal memo, Circular or Acknowledgement), fill in the addressee, subject and body, then:</p><ul><li><b>View template</b> – preview the finished document.</li><li><b>Download</b> – save it as a Word document.</li><li><b>Send</b> – add it to the file as the next folio (every letter is a folio of its own), signed and stamped if you choose.</li></ul>
     <h4>Other actions</h4><ul><li><b>Request files</b> – ask the Registry for another file you need.</li><li><b>Delegate</b> – hand it to a colleague; they return it to the Registry when done.</li><li><b>Done – return to Registry</b> – use last, with a closing minute.</li></ul>` },
   { id: 'files', title: 'All Files', icon: 'folders', body: `
-    <ul><li><b>Registries</b> – Main and HR registries at the top; click one to show only its files.</li><li><b>Sort</b> – most recent, oldest, largest or smallest, or name.</li><li><b>Show</b> – files and registries, only files, only registries, starred or TY files.</li><li><b>Grid / List</b> – the list is a table of Title, Reference, Folio, Type, Created by, Status, Confidentiality and Modified. Click a column heading to sort by it.</li></ul>` },
+    <ul><li><b>Registries</b> – Main and HR registries at the top; click one to show only its files.</li><li><b>Sort</b> – most recent, oldest, largest or smallest, or name.</li><li><b>Show</b> – files and registries, only files, only registries, starred or draft files.</li><li><b>Grid / List</b> – the list is a table of Title, Reference, Folio, Type, Created by, Status, Confidentiality and Modified. Click a column heading to sort by it.</li></ul>` },
   { id: 'support', title: 'Reporting a problem', icon: 'scan', body: `
     <p>Open <b>Q-BITS AI → Capture screen</b>. A screenshot of the page you are on opens. Drag on it to highlight the problem, describe what went wrong and press <b>Submit</b>. You can also download the screenshot. Your reports are listed under <b>Settings</b>.</p>` },
   { id: 'glossary', title: 'Glossary', icon: 'book', body: `
-    <dl class="gloss"><dt>Folio</dt><dd>A numbered document in a file. Responses to folio 1 are 1a, 1b…</dd><dt>Minute</dt><dd>A numbered, signed comment on a folio (I, II, III…).</dd><dt>Movement sheet</dt><dd>The table on the file cover recording every move.</dd><dt>TY file</dt><dd>A temporary file.</dd><dt>Landing Queue</dt><dd>Uploads waiting to be checked before they join a file.</dd><dt>Bring-up</dt><dd>A date when a file should be brought back to an officer.</dd></dl>` },
+    <dl class="gloss"><dt>Folio</dt><dd>A numbered document in a file. Every letter, reply or correspondence is a new folio – there are no 1a, 1b sub-folios.</dd><dt>Minute</dt><dd>A numbered, signed comment on a folio (I, II, III…).</dd><dt>Movement sheet</dt><dd>The table on the file cover recording every move.</dd><dt>Volume</dt><dd>A file that is full continues in a new volume (Vol. 2, 3…). Opening one needs no approval.</dd><dt>Semi-active</dt><dd>A closed file, once the Director of Records approves the closing.</dd><dt>Dormant</dt><dd>A file whose subject matter no longer exists.</dd><dt>Legal hold</dt><dd>A file suspended from disposal.</dd><dt>Landing Queue</dt><dd>Uploads waiting to be checked before they join a file.</dd><dt>Bring-up</dt><dd>A date when a file should be brought back to an officer.</dd></dl>` },
 ];
 
 /* ---- Everything else ---------------------------------------------------- */

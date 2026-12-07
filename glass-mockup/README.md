@@ -419,3 +419,21 @@ An open file has three views beside **Folios**: the folio table, scroll through 
 
 ## Notification pop-up
 The pop-up has one action, **View**, which opens the document (or the file, letter or page the notification is about); every action, such as Send to Action Officer, is there. **Mark as unread** stays on the left.
+
+## Records review changes (December 2026)
+- **Correspondence:** the *Received* tab is now **Pending circulation**. The Upload page is titled **Mail management**.
+- **Folios:** every letter, reply or correspondence is a folio of its own – there are no 1a, 1b sub-folios. Older sub-folios were renumbered to the next whole numbers.
+- **Folio transfer slip:** moving a folio that was filed in the wrong file (folio table → select → Move) asks who approved it. The letter takes the newest folio number in the right file; a **Folio transfer slip** stays in its old place with: From (old file) subject, file ref. No. and folio No.; To (new file) subject, file ref. No. and folio ref. No.; the correspondence name and ref. No.; the date; and the initiator's and approver's names and signatures. The slip format follows the draft shared; it changes easily when the final one comes.
+- **Confidentiality levels:** Top Secret, Secret, Confidential, Restricted (Public and Internal are gone; they became Restricted).
+- **File types:** every file is an **original** file; temporary (TY) files are removed.
+- **Opening files:** every new file needs an approved file-opening request (Files & Records → Requests). A **new volume** is the exception: New File → *New volume of a file* opens it straight away.
+- **Maximum folios:** a volume is full at 200 folios (Settings → Files & Records). A full volume takes no more uploads and offers *Open new volume*.
+- **Closing:** the Director, Records Management approves the closing; the file then becomes **semi-active**.
+- **Dormant:** a file whose subject matter no longer exists (set by the Registry – *Mark dormant*).
+- **Legal hold:** a file under legal hold is suspended from disposal.
+- **Disposal / National Archives:** files transferred to the National Archives record their **archival carton box number**. A disposal is complete only when the **certificate from the National Archives** is uploaded.
+- **Classification:** Settings → **Classification Scheme** – upload the scheme as CSV (Code, Class, Sub-class). Uploads choose a **classification and sub-classification**.
+- **HR files:** letters in HR files need an **HR letter category** (Appointment, Promotion, Leave, Discipline…).
+- **Designations** are listed in order of seniority everywhere officers are listed.
+- **Font style:** Settings → Preferences has Font style (Urbanist, Classic, Easy reading, Serif) beside Font size, for each user.
+- **Stars** are gold whenever selected, including in the list view of files.

@@ -13,7 +13,7 @@ function ensureLive() {
   if (!S.approvals) S.approvals = [
     { id: 'ap22', no: 22, type: 'Document (EDMS) - HR Document', title: 'Staff establishment returns – October', approver: 'registry', by: 'virah', at: daysAgo(24, 10), due: daysAgo(23, 17), status: 'open', steps: 1, done: 0, fileId: 'f1' },
     { id: 'ap8', no: 8, type: 'Records - File opening request', title: 'Cold Chain Equipment Maintenance', approver: 'registry', by: 'henry', at: daysAgo(16, 9), due: daysAgo(15, 17), status: 'open', steps: 1, done: 0 },
-    { id: 'ap11', no: 11, type: 'Records - File opening request', title: 'HR – Temporary personnel files', approver: 'registry', by: 'rachael', at: daysAgo(9, 11), due: daysAgo(8, 17), status: 'open', steps: 1, done: 0 },
+    { id: 'ap11', no: 11, type: 'Records - File opening request', title: 'HR – Personnel files for new recruits', approver: 'registry', by: 'rachael', at: daysAgo(9, 11), due: daysAgo(8, 17), status: 'open', steps: 1, done: 0 },
     { id: 'ap13', no: 13, type: 'Document Upload Approval', title: 'Bulk upload – Supply Chain invoices (12 documents)', approver: 'registry', by: 'achieng', at: daysAgo(2, 14), due: daysAhead(1), status: 'open', steps: 2, done: 1, fileId: 'f11' },
     { id: 'ap14', no: 14, type: 'Records - File closing request', title: 'ICT Handover Report', approver: 'marking', by: 'john', at: daysAgo(1, 14), due: daysAhead(2), status: 'open', steps: 1, done: 0, fileId: 'f10' },
     { id: 'ap15', no: 15, type: 'Records - File disposal request', title: 'Q2 Invoices – retention ended', approver: 'marking', by: 'rachael', at: daysAgo(3, 10), due: daysAhead(4), status: 'open', steps: 2, done: 0, fileId: 'f11' },
@@ -344,7 +344,7 @@ function viewReports() {
     ['clock', 'SLA breaches', sla.length, 'Files held by an officer for more than 7 days', '#/routing', 'critical'],
     ['calendar', 'Access expiring soon', expiring.length, 'Approved access ending within 30 days', '#/access', 'warning'],
     ['scan', 'Missing documents', missing.length, 'Marked missing in a file census', '#/census', 'serious'],
-    ['lock', 'Under legal hold', 0, 'Files that cannot be closed or disposed of', '#/records?tab=files', 'warning'],
+    ['lock', 'Under legal hold', S.files.filter(f => f.legalHold).length, 'Files suspended from disposal', '#/records?tab=files', 'warning'],
     ['trash', 'Awaiting disposal', disposal.length, 'Disposal requests not yet completed', '#/records', 'warning'],
   ];
   const attList = `<ul class="att">${att.map(([i, l, n, d, h, sev]) => `<li><a href="${h}" class="${n ? 'sev-' + sev : 'sev-ok'}"><span class="att-ic">${ic(n ? i : 'checkCircle')}</span><span class="att-t"><b>${l}</b><small>${d}</small></span><span class="att-n">${n}</span><span class="att-s">${n ? { critical: 'Act now', serious: 'Check', warning: 'Watch' }[sev] : 'Clear'}</span></a></li>`).join('')}</ul>`;
@@ -511,13 +511,40 @@ function shareModal(what, link) {
     <div class="modal-f"><button class="btn btn-light" data-act="shCopy">${ic('layers')} Copy link</button><button class="btn btn-primary" data-act="shSend">${ic('send')} Send</button></div>`);
 }
 
-function bkTransfer(fromId, toId, move) {
+/* Moving a folio that was filed in the wrong file: it takes the newest folio number in the right file,
+   and a folio transfer slip stays in its place in the old file, saying where it went. */
+function moveFolioModal(fid) {
+  const n = fSel(fid).length;
+  modal(`${mHead('swap', 'Move to the right file', `${plural(n, 'folio')} go${n === 1 ? 'es' : ''} to the right file and take its newest folio number${n === 1 ? '' : 's'}. A folio transfer slip stays in ${n === 1 ? 'its place' : 'their places'} here.`)}
+    <div class="modal-b"><div class="field"><label for="pf-f">Move to (the right file)</label><select class="select" id="pf-f">${S.files.filter(x => !x.draft && x.id !== fid && x.state !== 'Disposed').map(x => `<option value="${x.id}" ${typeof isFull === 'function' && isFull(x) ? 'disabled' : ''}>${esc(x.name)} — ${esc(x.ref)}${typeof isFull === 'function' && isFull(x) ? ' (full)' : ''}</option>`).join('')}</select></div>
+      <div class="field"><label for="pf-ap">Approved by <span class="req">*</span></label><select class="select" id="pf-ap"><option value="">Choose the officer who approved it…</option>${peopleOpts(p => p.id !== meId())}</select><span class="hint">You are the initiator. Both names and signatures go on the transfer slip.</span></div>
+      <div class="field"><label for="pf-why">Why it is moving <span class="muted" style="font-weight:500">(optional)</span></label><input class="input" id="pf-why" placeholder="e.g. Filed in the wrong file"></div>
+      <p class="form-err" id="pf-err" role="alert" hidden></p></div>
+    <div class="modal-f"><button class="btn btn-light" data-act="close">Cancel</button><button class="btn btn-primary" data-act="bkMoveSave" data-id="${fid}">${ic('swap')} Move and leave a slip</button></div>`, '', '#pf-f');
+}
+function slipHTML(f, d) {
+  const x = d.slip || {}, sig = id => id ? `<div class="slip-sig">${signSVG(person(id))}</div>` : '<div class="slip-sig empty"></div>';
+  const row = (l, v, mono) => `<div class="slip-row"><span>${l}</span><b class="${mono ? 'mono' : ''}">${esc(v || '—')}</b></div>`;
+  return `<div class="slip"><h2>FOLIO TRANSFER SLIP</h2><p class="slip-lead">This folio has been moved to another file. It now sits in the file below.</p>
+    <div class="slip-cols"><section><h3>From (old file)</h3>${row('File subject', x.fromName)}${row('File ref. No.', x.fromRef, 1)}${row('Folio No.', x.fromFolio, 1)}</section>
+      <section><h3>To (new file)</h3>${row('File subject', x.toName)}${row('File ref. No.', x.toRef, 1)}${row('Folio ref. No.', x.toFolio, 1)}</section></div>
+    <section class="slip-corr"><h3>Correspondence</h3>${row('Name / subject', x.corrName)}${row('Correspondence ref. No.', x.corrRef, 1)}${x.reason ? row('Reason', x.reason) : ''}</section>
+    ${row('Date', fmtLong(x.date || d.date))}
+    <div class="slip-signs"><div><span>Initiator</span><b>${esc(person(x.by).fullName || person(x.by).name)}</b><small>${esc(person(x.by).title || '')}</small>${sig(x.by)}</div>
+      <div><span>Approver</span><b>${esc(person(x.approver).fullName || person(x.approver).name)}</b><small>${esc(person(x.approver).title || '')}</small>${sig(x.approver)}</div></div></div>`;
+}
+function bkTransfer(fromId, toId, move, info = {}) {
   const a = getFile(fromId), b = getFile(toId), ds = selDocs(fromId);
+  if (typeof maxFolios === 'function' && liveDocs(b).length + ds.length > maxFolios()) { toast(`${b.name} cannot take ${plural(ds.length, 'more folio')} – the volume is full. Open a new volume first.`); return; }
   let fo = parseInt(nextFolio(b), 10);
-  ds.forEach(d => { const c = move ? d : { ...JSON.parse(JSON.stringify(d)), id: nid('d') }; c.folio = String(fo++); b.docs.push(c); });
-  if (move) a.docs = a.docs.filter(d => !ds.includes(d));
+  const slips = [];
+  ds.forEach(d => { const c = move ? d : { ...JSON.parse(JSON.stringify(d)), id: nid('d') }; const old = d.folio; c.folio = String(fo++); b.docs.push(c);
+    if (move) slips.push({ id: nid('d'), folio: old, kind: 'slip', title: `Folio transfer slip – ${d.title}`, from: person(meId()).fullName || me().name, date: new Date().toISOString(), edms: d.edms, pages: 1, sizeKB: 20,
+      minutes: [], stickies: [], comments: [], signed: true, status: 'filed', uploadedBy: meId(),
+      slip: { fromName: a.name, fromRef: a.ref, fromFolio: old, toName: b.name, toRef: b.ref, toFolio: c.folio, toFile: b.id, toDoc: c.id, corrName: d.title, corrRef: d.senderRef || d.edms, date: new Date().toISOString(), by: meId(), approver: info.approver, reason: info.reason } }); });
+  if (move) { a.docs = a.docs.filter(d => !ds.includes(d)); a.docs.push(...slips); a.updated = new Date().toISOString(); }
   b.updated = new Date().toISOString(); ui.fsel[fromId] = []; save(); closeModal(); render();
-  toast(`${move ? 'Moved' : 'Copied'} ${plural(ds.length, 'folio')} to ${b.name}`);
+  toast(move ? `Moved ${plural(ds.length, 'folio')} to ${b.name}. A folio transfer slip stays in its place here.` : `Copied ${plural(ds.length, 'folio')} to ${b.name}`);
 }
 /* ---------- routes, actions and inputs ---------- */
 LIVE_ROUTES = { approvals: viewApprovals, messages: viewMessages, correspondence: viewCorrMovement, letter: viewLetterItem, incoming: viewIncoming, reports: viewReports, 'mycorrespondence': viewMyCorrespondence, 'requestfiles': viewRequestFiles };
@@ -622,9 +649,11 @@ Object.assign(ACT, {
   bkStar: el => { const ds = selDocs(el.dataset.id), on = !ds.every(d => d.starred); ds.forEach(d => { d.starred = on; }); save(); render(); toast(on ? `Starred ${plural(ds.length, 'folio')}` : 'Unstarred'); },
   bkDownload: el => toast(`Downloading ${plural(selDocs(el.dataset.id).length, 'document')} as a zip`),
   bkShare: el => { const ds = selDocs(el.dataset.id); shareModal(ds.length === 1 ? ds[0].title : plural(ds.length, 'document'), `${location.origin}${location.pathname}#/file/${el.dataset.id}/letter/${ds[0].id}`); },
-  bkMove: el => pickFileModal('Move', `${plural(fSel(el.dataset.id).length, 'folio')} go to another file and take its next folio numbers.`, 'bkMoveSave', el.dataset.id),
+  bkMove: el => moveFolioModal(el.dataset.id),
   bkCopy: el => pickFileModal('Copy to File', `A copy goes into the other file; the original stays here.`, 'bkCopySave', el.dataset.id),
-  bkMoveSave: el => bkTransfer(el.dataset.id, $('#pf-f').value, true),
+  bkMoveSave: el => { const to = $('#pf-f').value, ap = $('#pf-ap').value, err = $('#pf-err');
+    if (!ap) { err.textContent = 'Choose who approved the transfer – their name and signature go on the slip.'; err.hidden = false; return; }
+    bkTransfer(el.dataset.id, to, true, { approver: ap, reason: $('#pf-why').value.trim() }); },
   bkCopySave: el => bkTransfer(el.dataset.id, $('#pf-f').value, false),
   bkRemove: el => { const n = fSel(el.dataset.id).length; modal(`${mHead('trash', 'Remove from the file?', plural(n, 'folio'))}<div class="modal-b"><p style="margin-top:0">They are taken out of this file. Folio numbers already given are not reused.</p></div>
     <div class="modal-f"><button class="btn btn-light" data-act="close">Cancel</button><button class="btn btn-outline danger" data-act="bkRemoveSave" data-id="${el.dataset.id}">${ic('trash')} Remove</button></div>`); },

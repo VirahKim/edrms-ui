@@ -2993,3 +2993,46 @@ html { zoom: var(--z); }
 .folio-panel:has(+ .flip-view) { padding-bottom: 14px; }
 .folio-panel:has(+ .flip-view) .panel-h { margin-bottom: 0; }
 .folio-panel + .flip-view { margin-top: 16px; }
+
+/* ---------- Folio transfer slip: stays in the old file where the moved letter was ---------- */
+.page .content .slip { font-family: var(--font); color: #1b1b1b; font-size: 1.9cqw; line-height: 1.45; }
+.slip h2 { margin: 0 0 1cqw; font-size: 3.4cqw; letter-spacing: .12em; text-align: center; border-bottom: .3cqw solid #1b1b1b; padding-bottom: 1.4cqw; }
+.slip h3 { margin: 0 0 1.2cqw; font-size: 1.8cqw; letter-spacing: .1em; text-transform: uppercase; color: #6b5310; }
+.slip-lead { text-align: center; margin: 0 0 3cqw !important; color: #555; font-size: 1.7cqw; }
+.slip-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 3cqw; margin-bottom: 3cqw; }
+.slip-cols section, .slip-corr { border: .2cqw solid #c9b98a; border-radius: 1cqw; padding: 2cqw 2.4cqw; background: #fffaf0; }
+.slip-corr { margin-bottom: 3cqw; }
+.slip-row { display: grid; grid-template-columns: 40% 1fr; gap: 1.6cqw; padding: .9cqw 0; border-bottom: .15cqw dotted #b8ad8c; }
+.slip-row:last-child { border-bottom: 0; }
+.slip-row > span { color: #555; }
+.slip-row .mono { font-family: var(--mono, monospace); font-size: 1.75cqw; }
+.slip > .slip-row { margin-bottom: 3cqw; border-bottom: .15cqw dotted #b8ad8c; }
+.slip-signs { display: grid; grid-template-columns: 1fr 1fr; gap: 4cqw; }
+.slip-signs > div { display: grid; gap: .4cqw; }
+.slip-signs span { font-size: 1.6cqw; letter-spacing: .1em; text-transform: uppercase; color: #6b5310; font-weight: 700; }
+.slip-signs small { color: #555; font-size: 1.6cqw; }
+.slip-sig { margin-top: 1cqw; border-bottom: .2cqw solid #1b1b1b; min-height: 9cqw; }
+.slip-sig .stp-svg { width: 100%; max-width: 30cqw; display: block; }
+.page:has(.slip) { background: #fffdf6; }
+
+/* ---------- Files & Records: lifecycle ---------- */
+.lc-rules { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 14px; padding: 12px 14px; border-radius: 16px; background: rgba(255,255,255,.6); font-size: 14px; line-height: 1.5; color: var(--ink-2); }
+.lc-rules svg { flex: none; width: 18px; height: 18px; margin-top: 2px; color: var(--primary, #007F7B); }
+.lc-foot { align-items: center; gap: 14px; }
+.lc-who { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; margin-right: auto; }
+.lc-who svg { width: 16px; height: 16px; }
+.btn-hold { background: #fde8e8; color: #9b1c1c; border-color: transparent; }
+.rec-cert { cursor: pointer; position: relative; }
+.instruction.vol-full { align-items: center; }
+.instruction.vol-full .btn { margin-left: auto; flex: none; }
+.set-max { max-width: 520px; margin-top: 18px; }
+.set-max-row { display: flex; gap: 10px; align-items: center; }
+.set-max-row .input { max-width: 140px; }
+
+/* ---------- Preferences: font style ---------- */
+.pref-opt.fs .po-l small { display: block; font-size: 12px; font-weight: 500; color: var(--ink-3); margin-top: 2px; }
+
+/* ---------- Stars: gold whenever selected, everywhere ---------- */
+.star.on, .star-btn.on, .star-filter.on { color: #c98a00 !important; }
+.star.on svg, .star-btn.on svg, .star-filter.on svg { fill: #f5b301 !important; stroke: #b07800 !important; }
+.fname .star-btn { flex: none; }

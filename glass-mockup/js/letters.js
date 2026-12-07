@@ -40,7 +40,7 @@ const letterNo = l => `IN/26/${String(l.serial).padStart(3, '0')}`;
 
 function ensureLetters() {
   if (S.letters) return;
-  const L = (id, serial, title, from, ref, d, stage, extra = {}) => ({ id, serial, title, from, senderRef: ref, received: daysAgo(d, 9, 5), pages: 2, conf: 'Internal', stage, uploadedBy: 'john', movements: [], ...extra });
+  const L = (id, serial, title, from, ref, d, stage, extra = {}) => ({ id, serial, title, from, senderRef: ref, received: daysAgo(d, 9, 5), pages: 2, conf: 'Restricted', stage, uploadedBy: 'john', movements: [], ...extra });
   S.letters = [
     L('L1', 31, 'Quotation for Vaccine Carriers', 'Afya Bora Medical Supplies Ltd', 'ABMS/Q/2026/1184', 0, 'registry', { fileName: '02-Afya-Bora-Quotation-Vaccine-Carriers.pdf', pages: 1 }),
     L('L2', 30, 'Request for Cold Chain Equipment', 'Kilima County Department of Health', 'KCDH/CC/2026/041', 1, 'marking', { fileName: '01-Kilima-County-Cold-Chain-Request.pdf', pages: 1,
@@ -143,7 +143,7 @@ function letterNotesPanel(l) {
     <button class="btn btn-light btn-sm" data-act="letterComment" data-id="${l.id}" style="margin-top:8px">${ic('send')} Post comment</button>`}</section>`;
 }
 /* ---------- Correspondence (Registry): movement to and from the officers ---------- */
-const CORR_TABS = { received: 'Received', marking: 'Marking Officer', action: 'Action Officer' };
+const CORR_TABS = { received: 'Pending circulation', marking: 'Marking Officer', action: 'Action Officer' };
 const CORR_SUB = {
   marking: {
     all: 'All letters sent for marking, and the ones that came back.',
@@ -488,7 +488,7 @@ Object.assign(ACT, {
           <div class="field"><label for="xr-ref">Reference number ${ic('lock')}</label><input class="input auto-val" id="xr-ref" value="${esc(x.ref)}" readonly aria-readonly="true" aria-describedby="xr-ref-h"><span class="hint" id="xr-ref-h">Set when the SAGA sent it. It cannot be changed.</span></div></div>
         <div class="field"><label for="xr-subj">Subject <span class="req">*</span></label><input class="input" id="xr-subj" value="${esc(x.subject)}"></div>
         <div class="two"><div class="field"><label for="xr-date">Date received</label><input class="input auto-val" id="xr-date" value="${fmtDT(x.at)}" readonly aria-readonly="true"></div>
-          <div class="field"><label for="xr-conf">Confidentiality</label><select class="select" id="xr-conf">${CONF_LEVELS.map(c => `<option ${c === 'Internal' ? 'selected' : ''}>${c}</option>`).join('')}</select></div></div>
+          <div class="field"><label for="xr-conf">Confidentiality</label><select class="select" id="xr-conf">${CONF_LEVELS.map(c => `<option ${c === 'Restricted' ? 'selected' : ''}>${c}</option>`).join('')}</select></div></div>
         <div class="field"><label for="xr-enc">Enclosures <span class="muted" style="font-weight:500">(optional)</span></label><input class="input" id="xr-enc" placeholder="e.g. Annual report – 2 copies"></div>
         <div class="two"><div class="field"><label for="xr-xref">Cross-reference <span class="muted" style="font-weight:500">(optional)</span></label><input class="input" id="xr-xref" placeholder="Type a reference, e.g. MOH/ADM/1/23"></div>
           <div class="field"><label for="xr-xnote">Note on the cross-reference</label><input class="input" id="xr-xnote" placeholder="e.g. Earlier request on the same matter"></div></div>
@@ -500,7 +500,7 @@ Object.assign(ACT, {
     x.subject = subj;
     const serial = Math.max(0, ...(S.letters || []).map(l => l.serial), S.files.flatMap(ff => ff.docs).filter(d => d.kind !== 'response').length) + 1;
     const xr = val('xr-xref').trim(), enc = val('xr-enc').trim();
-    const l = { id: nid('L'), serial, title: x.subject, from: x.org, senderRef: x.ref, received: x.at, pages: extPages(x).length, conf: val('xr-conf') || 'Internal', stage: 'registry', uploadedBy: meId(), movements: [], fileName: x.files[0], fromSaga: x.id, forWho: x.forWho,
+    const l = { id: nid('L'), serial, title: x.subject, from: x.org, senderRef: x.ref, received: x.at, pages: extPages(x).length, conf: val('xr-conf') || 'Restricted', stage: 'registry', uploadedBy: meId(), movements: [], fileName: x.files[0], fromSaga: x.id, forWho: x.forWho,
       xrefsTyped: xr ? [{ ref: xr, note: val('xr-xnote').trim() }] : [], enclosures: enc ? [enc] : [] };
     letterDoc(l); if (x.marks) l.doc.marks = JSON.parse(JSON.stringify(x.marks));
     S.letters = [l, ...(S.letters || [])]; x.status = 'registered'; x.letterId = l.id;

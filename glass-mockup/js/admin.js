@@ -35,9 +35,12 @@ ensureAdmin();
 
 /* ---- Preferences: theme and font size (this browser only) ---- */
 const FONT_SIZES = [['90', 'Small'], ['100', 'Default'], ['112', 'Large'], ['125', 'Extra large']];
-let fontPref = '100', themePref = 'light';
+/* Font style: Urbanist is the Q-BITS default; the others are installed on every computer, so they need no download */
+const FONT_STYLES = [['urbanist', 'Urbanist', "'Urbanist', system-ui, sans-serif", 'Q-BITS default'], ['classic', 'Classic', "'Segoe UI', 'Helvetica Neue', Arial, sans-serif", 'Familiar office type'], ['easy', 'Easy reading', "Verdana, Tahoma, 'DejaVu Sans', sans-serif", 'Wide, clear letters'], ['serif', 'Serif', "Georgia, 'Times New Roman', serif", 'Like printed letters']];
+let fontPref = '100', themePref = 'light', fontStyle = 'urbanist';
+try { fontStyle = localStorage.getItem('edrms-font-style') || 'urbanist'; } catch (e) { /* storage blocked */ }
 try { fontPref = localStorage.getItem('edrms-font') || '100'; themePref = localStorage.getItem('edrms-theme-pref') || localStorage.getItem('edrms-theme') || 'light'; } catch (e) { /* storage blocked */ }
-function applyFont() { document.documentElement.style.setProperty('--ui-zoom', +fontPref / 100); document.documentElement.dataset.fz = fontPref; }
+function applyFont() { const r = document.documentElement, st = FONT_STYLES.find(x => x[0] === fontStyle) || FONT_STYLES[0]; r.style.setProperty('--ui-zoom', +fontPref / 100); r.dataset.fz = fontPref; r.dataset.fs = st[0]; if (st[0] === 'urbanist') r.style.removeProperty('--font'); else r.style.setProperty('--font', st[2]); }
 function applyThemePref() {
   const dark = themePref === 'system' ? matchMedia('(prefers-color-scheme: dark)').matches : themePref === 'dark';
   theme = dark ? 'dark' : 'light'; document.documentElement.dataset.theme = theme;
@@ -50,7 +53,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => { 
 
 const ADMIN_TABS = [
   ['alldocs', 'file', 'All Documents'], ['types', 'fileEdit', 'Document Types'], ['retention', 'calendar', 'Retention Rules'],
-  ['locations', 'building', 'Physical Locations'], ['templates', 'pen', 'Correspondence Templates'], ['covers', 'book', 'File Covers'],
+  ['classes', 'listChecks', 'Classification Scheme'], ['locations', 'building', 'Physical Locations'], ['templates', 'pen', 'Correspondence Templates'], ['covers', 'book', 'File Covers'],
 ];
 const retName = id => (S.admin.rules.find(r => r.id === id) || {}).name || '—';
 
@@ -62,7 +65,7 @@ function adminTab(tab, head) {
     return head('file', 'All Documents', `<a class="btn btn-primary btn-sm" href="#/upload">${ic('upload')} Upload</a>`) + `<p class="set-note">Every document in every file, with governance actions: approvals, locking, retention, access grants, OCR and AI assist.</p>`
       + simpleTable(['Title', 'File', 'Folio', 'Type', 'Status', 'Confidentiality', 'Retention', 'OCR', 'Received', ''], rows.map(({ f, d }) => { const [sl, sc] = st(d);
         return `<tr><td><b>${esc(d.title)}</b><small class="sub mono">${esc(d.edms)}</small></td><td>${esc(f.name)}</td><td class="mono">${esc(d.folio)}</td><td>${KIND[d.kind]?.[0] || 'Letter'}</td><td data-v="${sl}"><span class="chip ${sc}">${sl}</span></td>
-          <td>${esc(d.confidentiality || f.confidentiality || 'Internal')}</td><td>${esc(retName(d.retention || 'rr1'))}</td><td>${d.status === 'landing' ? 'Waiting' : 'Read'}</td><td data-d="${d.date}">${fmtDay(d.date)}</td>
+          <td>${esc(d.confidentiality || f.confidentiality || 'Restricted')}</td><td>${esc(retName(d.retention || 'rr1'))}</td><td>${d.status === 'landing' ? 'Waiting' : 'Read'}</td><td data-d="${d.date}">${fmtDay(d.date)}</td>
           <td><div class="row-acts"><a class="btn btn-light btn-xs" href="#/file/${f.id}/letter/${d.id}">${ic('eye')} Open</a>${reg ? `<button class="btn btn-light btn-xs" data-act="adLock" data-f="${f.id}" data-d="${d.id}">${ic('lock')} ${d.locked ? 'Unlock' : 'Lock'}</button><button class="btn btn-light btn-xs" data-act="adRet" data-f="${f.id}" data-d="${d.id}">${ic('calendar')} Retention</button>` : ''}</div></td></tr>`; }),
         'No documents yet.', { key: 'ad-docs', paged: true, search: 'Search documents – title, reference, file or folio', date: [8, 'Received from', 'Received to'], facets: [[1, 'File'], [3, 'Type'], [4, 'Status'], [5, 'Confidentiality'], [6, 'Retention']] });
   }
@@ -88,6 +91,12 @@ function adminTab(tab, head) {
         <fieldset class="tpl-opts"><legend>Sections on the ${kinds.find(k => k[0] === cur)[1].toLowerCase()}</legend>${[['logo', 'Coat of arms and logo'], ['letterhead', 'Letterhead (address and contacts)'], ['signature', 'Signature block'], ['stamp', 'Official stamp']].map(([k, l]) => `<label class="sw-row"><span>${l}</span><input type="checkbox" role="switch" data-tplopt="${cur}:${k}" ${o[k] ? 'checked' : ''} ${reg ? '' : 'disabled'}></label>`).join('')}</fieldset></div>
       <div class="tpl-prev"><div class="page${o.logo ? '' : ' no-logo'}${o.letterhead ? '' : ' no-lh'}"><div class="content">${tplHTML(cur === 'minutes' || cur === 'notice' ? 'memo' : cur, ctx)}</div></div></div></div>`;
   }
+  if (tab === 'classes') {
+    const C = S.classes || [];
+    return head('listChecks', 'Classification Scheme', reg ? `<span class="row-btns"><button class="btn btn-light btn-sm" data-act="clsTemplate">${ic('download')} Download template</button><label class="btn btn-primary btn-sm">${ic('upload')} Upload classification<input type="file" class="sr" accept=".csv,text/csv" data-change="clsUpload"></label></span>` : '')
+      + `<p class="set-note">The classes and sub-classes used to classify correspondence when it is uploaded. Upload the scheme as a CSV file with three columns – <b>Code, Class, Sub-class</b> – one row per sub-class. From Excel, use <b>Save As → CSV</b>. Uploading replaces the current scheme.</p>
+      ${simpleTable(['Code', 'Class', 'Sub-classes'], C.map(c => `<tr><td class="mono"><b>${esc(c.code)}</b></td><td>${esc(c.name)}</td><td><div class="x-chips">${c.subs.map(x => `<span class="chip ghost">${esc(x)}</span>`).join('')}</div></td></tr>`), 'No classification scheme yet. Upload one.', { key: 'classes', search: 'Search classes – code, class or sub-class' })}`;
+  }
   if (tab === 'covers') {
     const c = A.cover, sample = { id: 'cover-sample', ref: 'MOH/ADM/001/2026', vol: '1', name: 'Sample file subject', cover: { h1: c.h1, h2: c.h2, dept: 'Directorate of Administration', color: c.color }, movements: [] };
     return head('book', 'File Covers') + `<p class="set-note">The wording printed on every file cover and the default cover colour for new files.</p>
@@ -103,6 +112,7 @@ function prefsTab(head) {
   const t = themePref;
   return head('settings', 'Preferences') + `<p class="set-note">These apply to you, in this browser.</p>
     <div class="pref"><h3>Theme</h3><div class="pref-opts" role="radiogroup" aria-label="Theme">${[['light', 'Light', 'sun'], ['dark', 'Dark', 'moon'], ['system', 'Match my device', 'settings']].map(([k, l, i]) => `<button role="radio" aria-checked="${t === k}" class="pref-opt th-${k} ${t === k ? 'on' : ''}" data-act="prefTheme" data-k="${k}"><span class="po-prev"></span><span class="po-l">${l}</span></button>`).join('')}</div></div>
+    <div class="pref"><h3>Font style</h3><div class="pref-opts" role="radiogroup" aria-label="Font style">${FONT_STYLES.map(([k, l, ff, sub]) => `<button role="radio" aria-checked="${fontStyle === k}" class="pref-opt fs ${fontStyle === k ? 'on' : ''}" data-act="prefFontStyle" data-k="${k}"><span class="po-aa" style="font-family:${ff.replace(/"/g, '&quot;')};font-size:26px">Aa</span><span class="po-l">${l}<small>${sub}</small></span></button>`).join('')}</div></div>
     <div class="pref"><h3>Font size</h3><div class="pref-opts" role="radiogroup" aria-label="Font size">${FONT_SIZES.map(([k, l]) => `<button role="radio" aria-checked="${fontPref === k}" class="pref-opt fz ${fontPref === k ? 'on' : ''}" data-act="prefFont" data-k="${k}"><span class="po-aa" style="font-size:${Math.round(+k * .22)}px">Aa</span><span class="po-l">${l}</span></button>`).join('')}</div>
       <p class="muted" style="margin:10px 0 0;font-size:14px">Makes everything on the page larger or smaller, including buttons and tables.</p></div>`;
 }
@@ -130,6 +140,8 @@ function adRuleModal(r) {
 
 Object.assign(ACT, {
   prefTheme: el => { themePref = el.dataset.k; const root = document.documentElement; root.classList.add('qb-theme-transition'); applyThemePref(); setTimeout(() => root.classList.remove('qb-theme-transition'), 500); render(); },
+  prefFontStyle: el => { fontStyle = el.dataset.k; try { localStorage.setItem('edrms-font-style', fontStyle); } catch (e) { /* storage blocked */ } applyFont(); render(); toast(`Font style: ${FONT_STYLES.find(f => f[0] === fontStyle)[1]}`); },
+  clsTemplate: () => saveFile('Classification scheme template.csv', ['Code,Class,Sub-class', ...(S.classes || []).flatMap(c => c.subs.map(x => [c.code, c.name, x].map(v => `"${v.replace(/"/g, '""')}"`).join(',')))].join('\n'), 'text/csv'),
   prefFont: el => { fontPref = el.dataset.k; try { localStorage.setItem('edrms-font', fontPref); } catch (e) { /* storage blocked */ } applyFont(); render(); toast(`Font size: ${FONT_SIZES.find(f => f[0] === fontPref)[1]}`); },
   adLock: el => { const d = getFile(el.dataset.f).docs.find(x => x.id === el.dataset.d); d.locked = !d.locked; save(); render(); toast(d.locked ? `${d.title} locked – it can no longer be edited` : `${d.title} unlocked`); },
   adRet: el => { const d = getFile(el.dataset.f).docs.find(x => x.id === el.dataset.d);
@@ -154,6 +166,21 @@ Object.assign(ACT, {
   adTplUpload: () => toast('Choose a .docx with the letterhead – it becomes the template (mockup)'),
   adCoverCol: el => { S.admin.cover.color = el.dataset.v; render(); },
   adCoverSave: () => { S.admin.cover.h1 = $('#cv-h1').value.trim() || 'Republic of Kenya'; S.admin.cover.h2 = $('#cv-h2').value.trim() || 'Ministry of Health'; save(); render(); toast('Cover wording saved – used on every file cover'); },
+});
+/* Upload a classification scheme: CSV with Code, Class, Sub-class */
+document.addEventListener('change', e => {
+  if (e.target.dataset.change !== 'clsUpload' || !e.target.files?.[0]) return;
+  const file = e.target.files[0];
+  if (!/\.csv$/i.test(file.name)) { toast('Upload the scheme as a CSV file. In Excel, use Save As → CSV.'); return; }
+  file.text().then(txt => {
+    const cells = line => { const out = []; let cur = '', q = false; for (const ch of line) { if (ch === '"') q = !q; else if (ch === ',' && !q) { out.push(cur.trim()); cur = ''; } else cur += ch; } out.push(cur.trim()); return out; };
+    const rows = txt.split(/\r?\n/).map(cells).filter(r => r.some(Boolean));
+    if (rows.length && /code/i.test(rows[0][0])) rows.shift();
+    const map = new Map();
+    rows.forEach(([code, name, sub]) => { if (!code || !name) return; const c = map.get(code.toUpperCase()) || { code: code.toUpperCase(), name, subs: [] }; if (sub && !c.subs.includes(sub)) c.subs.push(sub); map.set(c.code, c); });
+    if (!map.size) { toast('No classes found. Check the file has Code, Class and Sub-class columns.'); return; }
+    S.classes = [...map.values()]; save(); render(); toast(`Classification uploaded: ${map.size} classes, ${S.classes.reduce((a, c) => a + c.subs.length, 0)} sub-classes.`);
+  });
 });
 document.addEventListener('change', e => { const k = e.target.dataset.tplopt; if (!k) return; const [kind, opt] = k.split(':'); S.admin.tpls[kind][opt] = e.target.checked; save(); render(); });
 document.addEventListener('input', e => { const k = e.target.dataset.cv; if (!k) return; const s2 = { id: 'cover-sample', ref: 'MOH/ADM/001/2026', vol: '1', name: 'Sample file subject', cover: { h1: $('#cv-h1').value, h2: $('#cv-h2').value, dept: 'Directorate of Administration', color: S.admin.cover.color }, movements: [] }; $('#cv-prev').innerHTML = coverHTML(s2, 6); });
