@@ -570,6 +570,26 @@ const tile = (icon, title, sub, target, badge) => {
   const inner = `${art ? `<span class="tile-ic art"><img src="assets/tiles/${art}.svg" alt=""></span>` : `<span class="tile-ic"><i></i><span>${ic(icon)}</span></span>`}${badge ? `<span class="badge tile-badge">${badge}</span>` : ''}<b>${title}</b><span class="sub">${sub}</span>`;
   return target.startsWith('#') ? `<a class="tile" href="${target}">${inner}</a>` : `<button class="tile" data-act="${target}">${inner}</button>`;
 };
+/* Registry Overview: two sections – Correspondences (letters and documents) and Files */
+function tileGroups() {
+  const grp = (id, title, sub, href, items) => `<section class="tile-group" aria-labelledby="tg-${id}">
+      <div class="tg-h"><div><h2 id="tg-${id}">${title}</h2><p>${sub}</p></div>${href ? `<a class="btn btn-light btn-sm tg-all" href="${href}">View all ${ic('chevR')}</a>` : ''}</div>
+      <div class="tiles">${items.join('')}</div></section>`;
+  const hr = me().registry === 'hr';
+  return [
+    hr ? grp('trays', 'My trays', 'Files to act on and files you have worked on', '#/queue', [
+      tile('inboxIn', 'In Tray', 'Files to act on', '#/queue', S.files.filter(f => f.registry === 'hr' && !f.draft && ['registry', 'returned_action', 'returned_marking'].includes(f.stage)).length),
+      tile('checkCircle', 'Out Tray', 'Files I have worked on', '#/queue?tab=subs', S.files.filter(f => f.registry === 'hr' && !f.draft && (f.movements || []).some(m => m.from === meId())).length)]) : '',
+    grp('corr', 'Correspondences', 'Letters and documents', '#/correspondence', [
+      tile('upload', 'Upload Document', 'Add a letter or document', '#/upload'),
+      tile('penLine', 'Correspondence', 'Letters to and from officers', '#/correspondence', typeof lettersWaiting === 'function' ? lettersWaiting() : 0),
+      tile('inboxIn', 'Inward Register', 'Mail received and registered', '#/inward', landingDocs().length)]),
+    grp('files', 'Files', 'Registries, file requests and movement', '#/files', [
+      tile('folders', 'Registries and Files', 'View all registries and files', '#/files'),
+      tile('enter', 'Files Requested', 'Letter & File Access', '#/access', S.access.filter(a => a.status === 'open').length),
+      tile('swap', 'File Movement Register', 'Where every file is', '#/routing')]),
+  ].join('');
+}
 function tiles() {
   const r = role();
   const notes = notesForMe().length;
@@ -664,7 +684,7 @@ function viewDashboard() {
     </div>`;
   const notes = myNotifs().slice(0, 3);
   return pageHead({ hero }) + `<div class="dash2 dash-stack">
-    <section class="tiles" aria-label="Quick actions">${tiles().join('')}</section>
+    ${r === 'registry' ? `<div class="tiles-wrap">${tileGroups()}</div>` : `<section class="tiles" aria-label="Quick actions">${tiles().join('')}</section>`}
     <div class="dash-left" role="region" aria-label="Notifications and AI suggestions">
       <section class="notif-panel card dash-notif" aria-label="Recent notifications"><div class="np-h"><h2>Recent Notifications</h2><button class="link-btn" data-act="openNotifs">View all</button></div>
         <div class="np-list">${notes.length ? notes.map(notifCard).join('') : '<p class="muted">You are all caught up.</p>'}</div></section>${aiCard()}</div>

@@ -2854,3 +2854,16 @@ html { zoom: var(--z); }
 .aip-empty .ai-start { width: min(560px, 100%); text-align: left; margin: 14px auto 0; }
 [data-theme="dark"] .ai-start section { background: rgba(255,255,255,.04); border-color: rgba(255,255,255,.1); }
 [data-theme="dark"] .ai-start h3 { color: #8fe3da; }
+/* Registry Overview: grouped tiles (Correspondences, Files) */
+.dash-stack > .tiles-wrap { display: grid; gap: 22px; min-width: 0; }
+.tile-group { display: grid; gap: 12px; }
+.tg-h { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.tg-h h2 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: .01em; }
+.tg-h p { margin: 2px 0 0; font-size: 13.5px; color: var(--ink-2); }
+.tg-all svg { width: 15px; height: 15px; }
+.tile-group .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.tile-group .tile { min-height: 222px; }
+@media (max-width: 699px) { .tile-group .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } .tile-group .tile { min-height: 172px; } }
+@media (max-width: 380px) { .tile-group .tiles { grid-template-columns: minmax(0, 1fr); } }
+
+@media (min-width: 1200px) { .dash-stack > .tiles-wrap { grid-area: tiles; } }

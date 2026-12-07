@@ -392,3 +392,6 @@ Nine tiles: Upload Document, **Correspondence** (new, with the count of letters 
 - **Send to a Marking Officer** has a checkbox **HR Correspondence** – "Document is about an employee - goes to Director Human Resource Management & Development". Ticking it chooses that office.
 - **Q-BITS AI chat** (pop-up and the Q-BITS AI page) starts with three groups, as in the Q-BITS design system: **Frequently asked questions**, **User guide** (getting started, how a file moves, your role, the full guide) and **Support** (report a problem with a screenshot, my reported problems).
 - **HR Registry Overview** starts with **In Tray** (Files to act on) and **Out Tray** (Files I have worked on).
+
+### Registry Overview in two sections
+The Registry Officer's Overview groups the tiles: **Correspondences** – letters and documents (Upload Document, Correspondence, Inward Register; *View all* opens Correspondence) and **Files** (Registries and Files, Files Requested, File Movement Register; *View all* opens Registries & Files). HR Registry Officers also get **My trays** (In Tray, Out Tray) first. Outward Register, My Tasks and Bring Up Diary stay in the side menu.
