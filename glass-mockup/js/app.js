@@ -450,14 +450,14 @@ function sideSections(active) {
   const q = myQueue().length + notesForMe().length, inc = typeof incomingForMe === 'function' ? incomingForMe().filter(x => !x.seen).length : 0;
   if (r === 'registry') return [
     ['Overview', [L('dashboard', '#/', 'Overview', 'grid'), L('queue', '#/queue', 'My Queue', 'listChecks', q), L('incoming', '#/incoming', 'Incoming for me', 'inboxIn', inc), L('bringup', '#/bringup', 'Bring Up Diary', 'calendar', bringupsDue().length)]],
-    ['Correspondence', [L('upload', '#/upload', 'Upload Document', 'upload'), corrGroup(on, L), L('inward', '#/inward', 'Inward Register', 'inboxIn', landingDocs().length), L('outward', '#/outward', 'Outward Register', 'send')]],
-    ['Files', [L('files', '#/files', 'Registries & Files', 'folders'), L('routing', '#/routing', 'File Movement Register', 'swap'), L('access', '#/access', 'Access Requests', 'lock', S.access.filter(a => a.status === 'open').length), L('census', '#/census', 'File Census', 'listChecks'), L('records', '#/records', 'Files & Records', 'layers', S.recReqs.filter(x => x.status === 'Awaiting approval').length)]],
+    ['Mail management', [L('upload', '#/upload', 'Upload Document', 'upload'), corrGroup(on, L), L('inward', '#/inward', 'Inward Register', 'inboxIn', landingDocs().length), L('outward', '#/outward', 'Outward Register', 'send')]],
+    ['File management', [L('files', '#/files', 'Registries & Files', 'folders'), L('routing', '#/routing', 'File Movement Register', 'swap'), L('access', '#/access', 'Access Requests', 'lock', S.access.filter(a => a.status === 'open').length), L('census', '#/census', 'File Census', 'listChecks'), L('records', '#/records', 'Files & Records', 'layers', S.recReqs.filter(x => x.status === 'Awaiting approval').length)]],
     ['Reports', [L('reports', '#/reports', 'Reports Dashboard', 'zap')]],
   ];
   return [
     ['Overview', [L('dashboard', '#/', 'Overview', 'grid'), L('queue', '#/queue', 'My Queue', 'listChecks', q), L('incoming', '#/incoming', 'Incoming for me', 'inboxIn', inc)]],
-    ['Correspondence', [L('upload', '#/upload', 'Upload Document', 'upload'), L('mycorrespondence', '#/mycorrespondence', 'My correspondence', 'fileEdit', (S.corr || []).filter(c => c.from === meId() && c.status === 'returned').length)]],
-    ['Files', [L('requestfiles', '#/requestfiles', 'Request files', 'filePlus'), L('bringup', '#/bringup', 'Bring Up Diary', 'calendar', bringupsDue().length)]],
+    ['Mail management', [L('upload', '#/upload', 'Upload Document', 'upload'), L('mycorrespondence', '#/mycorrespondence', 'My correspondence', 'fileEdit', (S.corr || []).filter(c => c.from === meId() && c.status === 'returned').length)]],
+    ['File management', [L('requestfiles', '#/requestfiles', 'Request files', 'filePlus'), L('bringup', '#/bringup', 'Bring Up Diary', 'calendar', bringupsDue().length)]],
     ['Reports', [L('reports', '#/reports', 'Reports Dashboard', 'zap')]],
   ];
 }

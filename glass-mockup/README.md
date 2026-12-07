@@ -394,7 +394,7 @@ Nine tiles: Upload Document, **Correspondence** (new, with the count of letters 
 - **HR Registry Overview** starts with **In Tray** (Files to act on) and **Out Tray** (Files I have worked on).
 
 ### Side menu in sections
-The side menu is grouped under small headings with a thin line between them. Registry: **Overview** (Overview, My Queue, Incoming for me, Bring Up Diary) · **Correspondence** (Upload Document, Correspondence, Inward Register, Outward Register) · **Files** (Registries & Files, Access Requests, Physical Files, Files & Records) · **Reports** · Recent Notifications. Marking and Action Officers: Overview · Correspondence (Upload Document, My correspondence) · Files (Request files, Bring Up Diary) · Reports.
+The side menu is grouped under small headings with a thin line between them. Registry: **Overview** (Overview, My Queue, Incoming for me, Bring Up Diary) · **Mail management** (Upload Document, Correspondence, Inward Register, Outward Register) · **File management** (Registries & Files, File Movement Register, Access Requests, File Census, Files & Records) · **Reports** · Recent Notifications. Marking and Action Officers: Overview · Mail management (Upload Document, My correspondence) · File management (Request files, Bring Up Diary) · Reports.
 
 ### Registry Overview in two sections
 The Registry Officer's Overview groups the tiles: **Mail management** – letters and documents (Upload Document, Correspondence, Inward Register; *View more* opens Correspondence) and **File management** (Registries and Files, Files Requested, File Movement Register; *View more* opens Registries & Files). HR Registry Officers also get **My trays** (In Tray, Out Tray) first. Outward Register, My Tasks and Bring Up Diary stay in the side menu.
