@@ -386,6 +386,9 @@ function notifModal(n) {
     f && !f.virtual ? btn(`#/file/${f.id}`, 'View file', 'folder', !act && !doc) : '',
     f && !f.virtual && doc ? btn(docHref, 'View document', 'eye', !act) : '',
     !f && !l && n.href && !act ? btn(n.href, ({ '#/incoming': 'Open Incoming for me', '#/queue': 'Open My Queue', '#/bringup': 'Open the Bring Up Diary', '#/correspondence': 'Open Correspondence', '#/access': 'Open Access Requests' })[n.href.split('?')[0]] || 'Open', 'arrowR', true) : ''].join('');
+  /* One clear way forward: View opens the document (or file, letter or page) where every action is */
+  const viewTo = docHref || (f && !f.virtual ? `#/file/${f.id}` : '') || n.href || '';
+  const view = viewTo ? btn(viewTo, 'View', 'eye', true) : xs ? `<button type="button" class="btn btn-primary" data-act="stpView" data-id="${xs.id}">${ic('eye')} View</button>` : '';
   const prev = docHref ? docPreview(f && !f.virtual ? f : null, doc, l, docHref) : '';
   const xi = n.extId && S.outside?.items.find(y => y.id === n.extId);
   const prevX = !prev && xi ? `<button type="button" class="nm-prev" data-act="stpView" data-id="${xi.id}" aria-label="View the document"><span class="nm-prev-page" aria-hidden="true"><img src="${extPages(xi)[0]}" alt=""></span><span class="nm-prev-cta">${ic('eye')} View document</span></button>` : '';
@@ -399,7 +402,7 @@ function notifModal(n) {
         <p>${esc(n.text)}</p></div>${prev || prevX}</div>
       <p class="nm-at">${ic('clock')} Delivered ${fmtDT(n.at)}</p>
     </div>
-    <div class="modal-f nm-f"><button type="button" class="btn btn-light left" data-act="notifUnread" data-id="${n.id}">${ic('mail')} Mark as unread</button>${opens}${act.replace(/btn-xs/g, '')}</div>`, 'notif-modal');
+    <div class="modal-f nm-f"><button type="button" class="btn btn-light left" data-act="notifUnread" data-id="${n.id}">${ic('mail')} Mark as unread</button>${view}</div>`, 'notif-modal');
 }
 ACT.notifUnread = el => { const n = S.notifications.find(x => x.id === el.dataset.id); if (n) { n.read = false; save(); } closeModal(); render(); toast('Marked as unread'); };
 
