@@ -2922,3 +2922,19 @@ html { zoom: var(--z); }
 .nav .nav-grp-h:hover { background: rgba(255,255,255,.55); }
 .nav .nav-grp-h > svg:first-child { width: 20px; height: 20px; }
 .nav .nav-grp-h.has-on { color: #00625f; font-weight: 600; }
+/* Responsive: From SAGAS toolbar wraps inside its card */
+.up-card.ext-list, .up-card.ext-top { min-width: 0; }
+.up-card.ext-list > *, .up-card.ext-top > * { min-width: 0; max-width: 100%; }
+.ext-bar { width: 100%; box-sizing: border-box; }
+.ext-q { flex: 1 1 260px; min-width: 0; max-width: 100%; }
+/* Responsive: Overview tiles on tablets - smaller icon so two-line titles never run into it */
+@media (min-width: 641px) and (max-width: 1199px) {
+  .tile-group .tile-ic { top: 22px; left: 20px; transform: scale(.7); transform-origin: top left; }
+  .tile-group .tile { min-height: 236px; padding: 20px 20px 24px; }
+  .tile-group .tile b { font-size: 18px; }
+  .tile-group .tile .sub { font-size: 14px; }
+}
+/* Responsive: queue switch labels stay on one line; the bar scrolls sideways when narrow */
+.queue-switch { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.queue-switch::-webkit-scrollbar { display: none; }
+.queue-switch > * { white-space: nowrap; flex-shrink: 0; }

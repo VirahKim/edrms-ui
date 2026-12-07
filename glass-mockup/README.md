@@ -406,3 +406,10 @@ The User Manual (Q-BITS AI › User Manual) opens with a **Guide / Tutorial mode
 
 ### Side menu: Correspondence drill-down, File Movement Register, File Census
 Registry side menu: **Correspondence** opens and closes to show **Movement** (the Correspondence page), **From Officers** and **From SAGAS** (the Upload page on that tab, at `#/fromofficers` and `#/fromsagas`); it opens by itself when you are on one of them. **Files** now lists Registries & Files, **File Movement Register**, Access Requests, **File Census** (instead of Physical Files) and Files & Records.
+
+## Responsive
+Checked at 360, 390, 768, 1024, 1280 and 1920 px for the Registry, Marking and Action roles: no page scrolls sideways.
+- Tablets (641–1199 px): Overview tiles use a smaller icon so two-line titles never run into it.
+- The From SAGAS toolbar wraps inside its card.
+- The My Queue / File Movement / Pending Approvals switch keeps labels on one line and scrolls sideways when narrow.
+- Wide tables scroll inside their own card.
