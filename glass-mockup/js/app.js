@@ -424,6 +424,26 @@ function viewLogin() {
 const QB_MARK = cls => `<svg class="qb-mark-svg ${cls}" viewBox="100 140 1770 1240" fill="none" stroke-width="44" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M800 1355H135V168H1071V772" stroke="#b7e4df"/><circle cx="1313" cy="772" r="242" stroke="#b7e4df"/><path d="M1157 168H1850V1355H913V772" stroke="#187f7b"/><circle cx="669" cy="772" r="242" stroke="#187f7b"/></svg>`;
 /* Light / dark toggle from the Q-BITS design skill (sun & clouds <-> moon & stars) */
 const themeToggle = (cls = '') => `<button class="qb-theme-toggle ${cls} ${theme === 'dark' ? 'is-dark' : ''}" role="switch" aria-checked="${theme === 'dark'}" aria-label="Dark mode" data-act="toggleTheme"><span class="qb-tt-stars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="qb-tt-clouds" aria-hidden="true"><i></i><i></i></span><span class="qb-tt-knob" aria-hidden="true"><span class="qb-tt-crater"></span><span class="qb-tt-crater"></span><span class="qb-tt-crater"></span></span></button>`;
+/* Side menu in sections, with a thin line between them */
+function sideSections(active) {
+  const r = role(), cur = parseHash().parts[0];
+  const on = k => active === k || cur === k || (k === 'correspondence' && cur === 'letter' && r === 'registry');
+  const L = (k, h, l, i, n) => k === 'requestAny' ? `<button type="button" data-act="requestAny">${ic(i)} ${l}</button>`
+    : `<a href="${h}" class="${on(k) ? 'on' : ''}" ${on(k) ? 'aria-current="page"' : ''}>${ic(i)} ${l}${n ? `<span class="count">${n}</span>` : ''}</a>`;
+  const q = myQueue().length + notesForMe().length, inc = typeof incomingForMe === 'function' ? incomingForMe().filter(x => !x.seen).length : 0;
+  if (r === 'registry') return [
+    ['Overview', [L('dashboard', '#/', 'Overview', 'grid'), L('queue', '#/queue', 'My Queue', 'listChecks', q), L('incoming', '#/incoming', 'Incoming for me', 'inboxIn', inc), L('bringup', '#/bringup', 'Bring Up Diary', 'calendar', bringupsDue().length)]],
+    ['Correspondence', [L('upload', '#/upload', 'Upload Document', 'upload'), L('correspondence', '#/correspondence', 'Correspondence', 'mail', typeof lettersWaiting === 'function' ? lettersWaiting() : 0), L('inward', '#/inward', 'Inward Register', 'inboxIn', landingDocs().length), L('outward', '#/outward', 'Outward Register', 'send')]],
+    ['Files', [L('files', '#/files', 'Registries & Files', 'folders'), L('access', '#/access', 'Access Requests', 'lock', S.access.filter(a => a.status === 'open').length), L('physical', '#/physical', 'Physical Files', 'archive'), L('records', '#/records', 'Files & Records', 'layers', S.recReqs.filter(x => x.status === 'Awaiting approval').length)]],
+    ['Reports', [L('reports', '#/reports', 'Reports Dashboard', 'zap')]],
+  ];
+  return [
+    ['Overview', [L('dashboard', '#/', 'Overview', 'grid'), L('queue', '#/queue', 'My Queue', 'listChecks', q), L('incoming', '#/incoming', 'Incoming for me', 'inboxIn', inc)]],
+    ['Correspondence', [L('upload', '#/upload', 'Upload Document', 'upload'), L('mycorrespondence', '#/mycorrespondence', 'My correspondence', 'fileEdit', (S.corr || []).filter(c => c.from === meId() && c.status === 'returned').length)]],
+    ['Files', [L('requestfiles', '#/requestfiles', 'Request files', 'filePlus'), L('bringup', '#/bringup', 'Bring Up Diary', 'calendar', bringupsDue().length)]],
+    ['Reports', [L('reports', '#/reports', 'Reports Dashboard', 'zap')]],
+  ];
+}
 function sidebar(active) {
   const r = role();
   const items = navItems().filter(([k]) => k !== 'settings'); // Settings stays by your name at the bottom
@@ -435,13 +455,12 @@ function sidebar(active) {
       <button class="side-search" data-act="palette">${ic('search')} Search</button>
     </div>
     <a class="qb-side-ai ${active === 'ai' ? 'is-active' : ''}" href="#/ai" ${active === 'ai' ? 'aria-current="page"' : ''} title="Q-BITS AI"><span class="qb-side-ai__rim" aria-hidden="true"></span>${QB_MARK('qb-side-ai__mark')}<span class="qb-side-ai__label">Q-BITS AI</span></a>
-    <div class="side-scroll">
-      <div class="side-h">Navigation</div>
-      <nav class="nav">${items.map(([k, h, l, c, i]) => k === 'request' ? `<button type="button" data-act="requestAny">${ic(i)} ${l}</button>` : `<a href="${h}" class="${active === k ? 'on' : ''}" ${active === k ? 'aria-current="page"' : ''}>${ic(i)} ${l}${c ? `<span class="count">${c}</span>` : ''}</a>`).join('')}</nav>
-      ${r === 'registry' ? `<div class="side-h">Registry</div>
-      <nav class="nav" aria-label="Registry pages">${REG_PAGES().map(([k, h, l, c, i]) => `<a href="${h}" class="${active === k ? 'on' : ''}" ${active === k ? 'aria-current="page"' : ''}>${ic(i)} ${l}${c ? `<span class="count">${c}</span>` : ''}</a>`).join('')}</nav>` : ''}
+    <div class="side-scroll" data-sectioned="1">
+      ${sideSections(active).map(([h, links]) => `<div class="side-sec"><div class="side-h">${h}</div><nav class="nav" aria-label="${h}">${links.join('')}</nav></div>`).join('')}
+      <div class="side-sec side-sec-notes">
       <div class="side-h">Recent Notifications</div>
       ${recent.length ? recent.map(notifCard).join('') : '<p class="muted" style="margin:0 8px;font-size:14px">You are all caught up.</p>'}
+      </div>
     </div>
     <div class="side-bottom">
       <div class="side-user">${avatar(meId(), 'av-lg')}<div><b>${esc(me().name)}</b><span>${ROLE_LABEL[r]}</span></div>

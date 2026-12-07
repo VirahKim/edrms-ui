@@ -419,7 +419,7 @@ function seedState() {
    Officer, with an Action Officer, returned from action. */
 const TUTORIAL = [
   { id: 'start', icon: 'compass', title: 'Getting around', who: 'Everyone', role: null, summary: 'Overview, side navigation, search, theme and Q-BITS AI', steps: [
-    { id: 's-overview', title: 'Your Overview', text: 'The tiles are the things you do most. The numbers show what is waiting for you.', path: '/', target: '.tiles' },
+    { id: 's-overview', title: 'Your Overview', text: 'The tiles are the things you do most. The numbers show what is waiting for you.', path: '/', target: '.tiles-wrap, .tiles' },
     { id: 's-notifs', title: 'What needs you today', text: 'Recent Notifications and AI Suggestions show what changed and what to look at first.', path: '/', target: '.notif-panel, .ai-sugg' },
     { id: 's-nav', title: 'Side navigation', text: 'Every other page has the side navigation, with the same items as the top navigation on the Overview. Everything else is under Settings.', path: '/files', target: '.sidebar .nav' },
     { id: 's-search', title: 'Search everything', text: 'Search finds files, letters and pages. Type a subject, reference, folio or sender.', path: '/files', target: '.side-search' },

@@ -376,6 +376,7 @@ function decorateOverview(root) {
 }
 /* Registry side navigation: the live Correspondence and Reports pages */
 function decorateSide(root) {
+  if (root.querySelector('.sidebar [data-sectioned]')) return;   /* the side menu is already built in sections */
   const reg = root.querySelector('.sidebar nav[aria-label="Registry pages"]');
   const cur = parseHash().parts[0];
   const isOn = k => cur === k || (k === 'correspondence' && cur === 'letter' && role() === 'registry');
@@ -392,21 +393,44 @@ function decorateSide(root) {
 /* ---------- User Manual in a side panel (opened from the Q-BITS AI hub) ---------- */
 ui.man = ui.man || { q: '', open: false };
 const MAN_FOR = () => ({ registry: 'registry', marking: 'marking', action: 'action' })[role()] || 'start';
+/* Which guide section belongs to the page you are on ("This page") */
+function manHere() {
+  const cur = parseHash().parts[0] || '', r = role();
+  if (!cur || cur === 'dashboard') return 'start';
+  if (['files', 'file', 'records', 'physical'].includes(cur)) return 'files';
+  if (['routing'].includes(cur)) return 'journey';
+  if (['settings', 'guide', 'tutorial'].includes(cur)) return 'support';
+  if (['letter', 'correspondence', 'upload', 'inward', 'outward', 'access', 'bringup', 'queue', 'incoming', 'reports'].includes(cur)) return ({ registry: 'registry', marking: 'marking', action: 'action' })[r] || 'start';
+  return 'start';
+}
 function manualPanelHTML() {
+  const mode = ui.man.mode || 'guide', here = manHere();
   const t = ui.man.q.trim().toLowerCase(), strip = h => h.replace(/<[^>]+>/g, ' ').toLowerCase();
   const secs = GUIDE.filter(g => !t || g.title.toLowerCase().includes(t) || strip(g.body).includes(t));
+  const openId = t ? null : (ui.man.openId === undefined ? here : ui.man.openId);
+  const seg = `<div class="man-seg" role="tablist" aria-label="Manual mode">
+      <button role="tab" aria-selected="${mode === 'guide'}" class="${mode === 'guide' ? 'on' : ''}" data-act="manMode" data-m="guide">${ic('listChecks')} Guide</button>
+      <button role="tab" aria-selected="${mode === 'tour'}" class="${mode === 'tour' ? 'on' : ''}" data-act="manMode" data-m="tour">${ic('play')} Tutorial mode</button></div>`;
+  const guide = `<label class="input-icon man-search">${ic('search')}<input class="input" id="man-q" value="${esc(ui.man.q)}" placeholder="Search the guide…" autocomplete="off"><span class="sr">Search the guide</span></label>
+    <div class="man-acc" id="man-body">${secs.length ? secs.map(g => { const open = t || openId === g.id;
+      return `<section class="man-item ${open ? 'open' : ''}" id="man-${g.id}">
+        <button type="button" class="man-q" data-act="manToggle" data-id="${g.id}" aria-expanded="${!!open}" aria-controls="man-a-${g.id}"><span class="mi">${ic(g.icon)}</span><b>${esc(g.title)}</b>${g.id === here ? '<span class="man-here">This page</span>' : ''}<span class="chev">${ic('chevD')}</span></button>
+        <div class="man-a" id="man-a-${g.id}" ${open ? '' : 'hidden'}>${g.body}</div></section>`; }).join('') : '<p class="muted man-none">Nothing in the guide matches that. Try Q-BITS AI › Chat.</p>'}</div>`;
+  const tours = `<p class="man-tip">${ic('info')}<span>The tutorial moves through the real pages for you. Do the highlighted action, or press <b>Next</b>, and it goes on to the next page.</span></p>
+    <div class="man-tours">${TUTORIAL.map(j => `<button type="button" class="man-tour" data-act="manTourGo" data-id="${j.id}">
+      <span class="mi">${ic(j.icon)}</span><span class="mt"><b>${esc(j.title)}</b><small>${esc(j.who)} · ${plural(j.steps.length, 'step')}</small><small class="ms">${esc(j.summary)}</small></span><span class="go">${ic('play')}</span></button>`).join('')}</div>`;
   return `${mHead('book', 'User Manual', 'Keep it open while you work')}
-    <div class="man-tools"><label class="input-icon">${ic('search')}<input class="input" id="man-q" value="${esc(ui.man.q)}" placeholder="Search the manual…" autocomplete="off"><span class="sr">Search the manual</span></label>
-      <div class="man-toc">${GUIDE.map(g => `<button type="button" data-act="manGo" data-id="${g.id}" class="${g.id === MAN_FOR() ? 'on' : ''}">${g.title}</button>`).join('')}</div></div>
-    <div class="man-body" id="man-body">${secs.length ? secs.map(g => `<article id="man-${g.id}"><h3><span class="ic">${ic(g.icon)}</span>${g.title}</h3>${g.body}</article>`).join('') : '<p class="muted">Nothing in the manual matches that. Try Q-BITS AI → Chat.</p>'}</div>
-    <div class="modal-f"><button class="btn btn-light btn-sm" data-act="manTour">${ic('play')} Tutorial mode</button><a class="btn btn-primary btn-sm" href="#/guide" data-act="manFull">${ic('book')} Open full manual</a></div>`;
+    <div class="man-top">${seg}</div>
+    <div class="man-scroll">${mode === 'guide' ? guide : tours}</div>
+    <div class="modal-f"><a class="btn btn-light btn-sm" href="#/tutorial" data-act="manFull">${ic('image')} Tutorial with screenshots</a><a class="btn btn-primary btn-sm" href="#/guide" data-act="manFull">${ic('book')} Open full manual</a></div>`;
 }
 function openManual(scrollTo) {
   let p = $('#man-panel');
   if (!p) { p = document.createElement('aside'); p.id = 'man-panel'; p.className = 'man-panel glass'; p.setAttribute('aria-label', 'User Manual'); document.body.appendChild(p); }
   p.innerHTML = manualPanelHTML(); ui.man.open = true; document.body.classList.add('man-open');
   p.querySelector('[data-act=close]').dataset.act = 'manClose';
-  const id = scrollTo || MAN_FOR(); setTimeout(() => { const a = $('#man-' + id); if (a) $('#man-body').scrollTop = a.offsetTop - $('#man-body').offsetTop; $('#man-q')?.focus({ preventScroll: true }); }, 0);
+  if (scrollTo) { ui.man.openId = scrollTo; ui.man.mode = 'guide'; p.innerHTML = manualPanelHTML(); p.querySelector('[data-act=close]').dataset.act = 'manClose'; }
+  setTimeout(() => { $('#man-' + (ui.man.openId || manHere()))?.scrollIntoView({ block: 'nearest' }); $('#man-q')?.focus({ preventScroll: true }); }, 0);
 }
 function closeManual() { $('#man-panel')?.remove(); ui.man.open = false; document.body.classList.remove('man-open'); }
 
@@ -609,7 +633,10 @@ Object.assign(ACT, {
   fabGuide: () => { setFab(false); if ($('#man-panel')) closeManual(); else openManual(); },
   manClose: () => closeManual(),
   manGo: el => { $$('.man-toc button').forEach(b => b.classList.toggle('on', b === el)); const a = $('#man-' + el.dataset.id), body = $('#man-body'); if (!a) { ui.man.q = ''; openManual(el.dataset.id); return; } body.scrollTo({ top: a.offsetTop - body.offsetTop, behavior: 'smooth' }); },
-  manTour: () => { closeManual(); ui.guideMode = 'tour'; go('#/guide'); },
+  manTour: () => { ui.man.mode = 'tour'; openManual(); },
+  manMode: el => { ui.man.mode = el.dataset.m; openManual(); },
+  manToggle: el => { const id = el.dataset.id, cur = ui.man.openId === undefined ? manHere() : ui.man.openId; ui.man.openId = cur === id ? null : id; openManual(); },
+  manTourGo: el => { closeManual(); startTour(el.dataset.id); },
   manFull: () => { closeManual(); },
   corrStart: () => corrStartModal(),
   corrStartGo: () => {
@@ -655,10 +682,9 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('input', e => {
   if (e.target.id !== 'man-q') return;
-  ui.man.q = e.target.value;
-  const t = ui.man.q.trim().toLowerCase(), strip = h => h.replace(/<[^>]+>/g, ' ').toLowerCase(), body = $('#man-body');
-  const secs = GUIDE.filter(g => !t || g.title.toLowerCase().includes(t) || strip(g.body).includes(t));
-  body.innerHTML = secs.length ? secs.map(g => `<article id="man-${g.id}"><h3><span class="ic">${ic(g.icon)}</span>${g.title}</h3>${g.body}</article>`).join('') : '<p class="muted">Nothing in the manual matches that. Try Q-BITS AI → Chat.</p>';
+  ui.man.q = e.target.value; const pos = e.target.selectionStart;
+  const tmp = document.createElement('div'); tmp.innerHTML = manualPanelHTML();
+  const fresh = tmp.querySelector('#man-body'), body = $('#man-body'); if (fresh && body) body.replaceWith(fresh);
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#man-panel') && !$('#overlay')) closeManual(); });
 document.addEventListener('submit', e => {

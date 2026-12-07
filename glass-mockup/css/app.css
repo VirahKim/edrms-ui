@@ -2867,3 +2867,44 @@ html { zoom: var(--z); }
 @media (max-width: 380px) { .tile-group .tiles { grid-template-columns: minmax(0, 1fr); } }
 
 @media (min-width: 1200px) { .dash-stack > .tiles-wrap { grid-area: tiles; } }
+/* Side menu sections with a thin line between them */
+.side-sec { padding: 12px 0 10px; border-top: 1px solid rgba(14,21,37,.1); }
+.side-sec:first-child { border-top: 0; padding-top: 2px; }
+.side-sec .side-h { margin: 2px 8px 8px; font-size: 12.5px; font-weight: 600; letter-spacing: .02em; color: var(--ink-2); }
+.side-sec .nav { margin: 0; }
+[data-theme="dark"] .side-sec { border-top-color: rgba(255,255,255,.12); }
+.side-mini .sidebar .side-sec { padding: 8px 0; }
+/* User Manual panel: Guide / Tutorial mode, search, sections that open and close */
+.man-top { padding: 0 18px 10px; }
+.man-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 5px; border-radius: 999px; background: rgba(14,21,37,.06); }
+.man-seg button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 42px; border: 0; border-radius: 999px; background: none; color: var(--ink); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; transition: background .2s, color .2s; }
+.man-seg button svg { width: 17px; height: 17px; }
+.man-seg button.on { background: #0b4f4c; color: #fff; box-shadow: 0 4px 12px rgba(4,48,46,.25); }
+.man-seg button:focus-visible { outline: 3px solid #007f7b; outline-offset: 2px; }
+.man-scroll { flex: 1; overflow: auto; padding: 4px 18px 14px; }
+.man-search { display: flex; margin-bottom: 8px; }
+.man-search .input { height: 48px; border-radius: 18px; }
+.man-item { border-bottom: 1px solid rgba(14,21,37,.1); }
+.man-q { display: flex; align-items: center; gap: 12px; width: 100%; padding: 16px 4px; border: 0; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.man-q b { font-size: 16px; font-weight: 600; }
+.man-q .mi svg { width: 20px; height: 20px; color: #007f7b; display: block; }
+.man-q .chev { margin-left: auto; transition: transform .2s; } .man-q .chev svg { width: 18px; height: 18px; }
+.man-item.open .man-q .chev { transform: rotate(180deg); }
+.man-here { padding: 3px 10px; border-radius: 999px; background: #d68c00; color: #fff; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.man-a { padding: 0 6px 16px 36px; font-size: 14.5px; line-height: 1.55; color: var(--ink-2); }
+.man-a h4 { margin: 12px 0 4px; font-size: 14.5px; color: var(--ink); }
+.man-a p, .man-a ul, .man-a ol { margin: 0 0 8px; } .man-a ul, .man-a ol { padding-left: 18px; }
+.man-none { padding: 16px 4px; }
+.man-tip { display: flex; gap: 10px; margin: 0 0 12px; padding: 12px 14px; border-radius: 16px; background: rgba(0,127,123,.08); font-size: 14px; }
+.man-tip svg { width: 18px; height: 18px; flex: none; color: #00625f; margin-top: 1px; }
+.man-tours { display: grid; gap: 8px; }
+.man-tour { display: grid; grid-template-columns: 40px 1fr 36px; gap: 12px; align-items: center; padding: 12px; border: 1px solid rgba(14,21,37,.1); border-radius: 18px; background: var(--surface, #fff); color: var(--ink); font: inherit; text-align: left; cursor: pointer; transition: border-color .15s, transform .15s; }
+.man-tour:hover { border-color: #007f7b; transform: translateY(-1px); }
+.man-tour .mi { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: rgba(0,127,123,.1); color: #00625f; } .man-tour .mi svg { width: 20px; height: 20px; }
+.man-tour .mt { display: grid; gap: 2px; } .man-tour b { font-size: 15px; } .man-tour small { font-size: 12.5px; color: var(--ink-2); } .man-tour .ms { color: var(--ink-3, var(--ink-2)); }
+.man-tour .go { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: #007f7b; color: #fff; } .man-tour .go svg { width: 16px; height: 16px; }
+[data-theme="dark"] .man-seg { background: rgba(255,255,255,.08); }
+[data-theme="dark"] .man-seg button.on { background: #2db8b0; color: #062624; }
+[data-theme="dark"] .man-item { border-color: rgba(255,255,255,.12); }
+[data-theme="dark"] .man-q .mi svg { color: #8fe3da; }
+[data-theme="dark"] .man-tour { background: rgba(255,255,255,.04); border-color: rgba(255,255,255,.12); }

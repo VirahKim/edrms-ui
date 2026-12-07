@@ -204,7 +204,7 @@ window.QBits = (function () {
     function closeZoom() { if (zoom) { zoom.remove(); zoom = null; } }
     function end(silent) {
       clearInterval(timer); closeZoom(); ring.remove(); tip.remove();
-      removeEventListener('keydown', onKey); removeEventListener('resize', position); removeEventListener('scroll', position, true);
+      removeEventListener('keydown', onKey); removeEventListener('resize', position); removeEventListener('scroll', position, true); document.removeEventListener('click', onAct, true);
       try { sessionStorage.removeItem('qb-tour'); } catch (e) { /* ignore */ }
       tourNow = null; if (!silent && opts.onEnd) opts.onEnd();
     }
@@ -225,6 +225,13 @@ window.QBits = (function () {
         zoom.addEventListener('click', closeZoom); document.body.appendChild(zoom);
       }
     });
+    /* Follow the user's actions: pressing the highlighted button or link moves the tutorial on (and to the next page) */
+    function onAct(e) {
+      if (!target || tip.contains(e.target) || i >= steps.length - 1) return;
+      var hit = e.target.closest && e.target.closest('a[href], button, [data-act], [role=tab]');
+      if (hit && (target === hit || target.contains(hit))) { var k = i; setTimeout(function () { if (tourNow && i === k) go(i + 1); }, 450); }
+    }
+    document.addEventListener('click', onAct, true);
     addEventListener('keydown', onKey); addEventListener('resize', position); addEventListener('scroll', position, true);
     var timer = setInterval(tick, 200);
     go(i);

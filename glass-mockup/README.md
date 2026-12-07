@@ -393,5 +393,13 @@ Nine tiles: Upload Document, **Correspondence** (new, with the count of letters 
 - **Q-BITS AI chat** (pop-up and the Q-BITS AI page) starts with three groups, as in the Q-BITS design system: **Frequently asked questions**, **User guide** (getting started, how a file moves, your role, the full guide) and **Support** (report a problem with a screenshot, my reported problems).
 - **HR Registry Overview** starts with **In Tray** (Files to act on) and **Out Tray** (Files I have worked on).
 
+### Side menu in sections
+The side menu is grouped under small headings with a thin line between them. Registry: **Overview** (Overview, My Queue, Incoming for me, Bring Up Diary) · **Correspondence** (Upload Document, Correspondence, Inward Register, Outward Register) · **Files** (Registries & Files, Access Requests, Physical Files, Files & Records) · **Reports** · Recent Notifications. Marking and Action Officers: Overview · Correspondence (Upload Document, My correspondence) · Files (Request files, Bring Up Diary) · Reports.
+
 ### Registry Overview in two sections
 The Registry Officer's Overview groups the tiles: **Correspondences** – letters and documents (Upload Document, Correspondence, Inward Register; *View all* opens Correspondence) and **Files** (Registries and Files, Files Requested, File Movement Register; *View all* opens Registries & Files). HR Registry Officers also get **My trays** (In Tray, Out Tray) first. Outward Register, My Tasks and Bring Up Diary stay in the side menu.
+
+### User Manual panel: Guide and Tutorial mode
+The User Manual (Q-BITS AI › User Manual) opens with a **Guide / Tutorial mode** switch.
+- **Guide:** search the guide, then sections that open and close, each with its icon. The section for the page you are on is open and marked **This page**.
+- **Tutorial mode:** the journeys (Getting around, Receive and file a letter, Submit a file for marking, Mark, Act, Close the loop, Paper files). Starting one closes the panel and the tutorial moves through the real pages: press **Next**, or do the highlighted action yourself, and it goes on to the next step and page.
