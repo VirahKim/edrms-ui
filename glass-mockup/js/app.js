@@ -364,6 +364,8 @@ function render() {
     case 'routing': view = viewRouting(q); nav = 'queue'; break;
     case 'queue': view = viewQueue(q); nav = 'queue'; break;
     case 'upload': view = viewUpload(q); nav = 'upload'; break;
+    /* Correspondence › From Officers / From SAGAS open the Upload page on that tab */
+    case 'fromofficers': case 'fromsagas': { const k = parts[0] === 'fromofficers' ? 'officers' : 'outside'; if (ui.upload.tab !== k) { ui.upload.tab = k; ui.upload.files = []; ui.upload.step = 1; ui.upload.err = ''; } view = viewUpload(q); nav = parts[0]; break; }
     case 'ai': view = viewAI(); nav = 'ai'; after = () => $('#aip-q')?.focus(); break;
     case 'inward': view = viewInward(); nav = 'inward'; break;
     case 'outward': view = viewOutward(); nav = 'outward'; break;
@@ -424,17 +426,28 @@ function viewLogin() {
 const QB_MARK = cls => `<svg class="qb-mark-svg ${cls}" viewBox="100 140 1770 1240" fill="none" stroke-width="44" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M800 1355H135V168H1071V772" stroke="#b7e4df"/><circle cx="1313" cy="772" r="242" stroke="#b7e4df"/><path d="M1157 168H1850V1355H913V772" stroke="#187f7b"/><circle cx="669" cy="772" r="242" stroke="#187f7b"/></svg>`;
 /* Light / dark toggle from the Q-BITS design skill (sun & clouds <-> moon & stars) */
 const themeToggle = (cls = '') => `<button class="qb-theme-toggle ${cls} ${theme === 'dark' ? 'is-dark' : ''}" role="switch" aria-checked="${theme === 'dark'}" aria-label="Dark mode" data-act="toggleTheme"><span class="qb-tt-stars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="qb-tt-clouds" aria-hidden="true"><i></i><i></i></span><span class="qb-tt-knob" aria-hidden="true"><span class="qb-tt-crater"></span><span class="qb-tt-crater"></span><span class="qb-tt-crater"></span></span></button>`;
+/* Correspondence drills down to Movement, From Officers and From SAGAS */
+function corrGroup(on, L) {
+  const kids = [['correspondence', '#/correspondence', 'Movement', 'route', typeof lettersWaiting === 'function' ? lettersWaiting() : 0],
+    ['fromofficers', '#/fromofficers', 'From Officers', 'users', (S.corr || []).filter(c => c.status === 'waiting').length],
+    ['fromsagas', '#/fromsagas', 'From SAGAS', 'globe', (S.outside?.items || []).filter(x => x.status === 'new').length]];
+  const anyOn = kids.some(k => on(k[0])), open = ui.corrOpen === undefined ? anyOn : ui.corrOpen || anyOn;
+  const total = kids.reduce((a, k) => a + (k[4] || 0), 0);
+  return `<div class="nav-grp ${open ? 'open' : ''}"><button type="button" class="nav-grp-h ${anyOn ? 'has-on' : ''}" data-act="corrToggle" aria-expanded="${open}" aria-controls="nav-corr">${ic('mail')} Correspondence${!open && total ? `<span class="count">${total}</span>` : ''}<span class="chev">${ic('chevD')}</span></button>
+    <div class="nav-sub" id="nav-corr" ${open ? '' : 'hidden'}>${kids.map(([k, h, l, i, n]) => L(k, h, l, i, n)).join('')}</div></div>`;
+}
 /* Side menu in sections, with a thin line between them */
 function sideSections(active) {
   const r = role(), cur = parseHash().parts[0];
-  const on = k => active === k || cur === k || (k === 'correspondence' && cur === 'letter' && r === 'registry');
+  const KEYS = ['dashboard', 'queue', 'incoming', 'bringup', 'upload', 'correspondence', 'fromofficers', 'fromsagas', 'inward', 'outward', 'files', 'routing', 'access', 'census', 'records', 'reports', 'mycorrespondence', 'requestfiles'];
+  const on = k => (k === 'correspondence' && cur === 'letter' && r === 'registry') || (KEYS.includes(cur) ? cur === k : active === k);
   const L = (k, h, l, i, n) => k === 'requestAny' ? `<button type="button" data-act="requestAny">${ic(i)} ${l}</button>`
     : `<a href="${h}" class="${on(k) ? 'on' : ''}" ${on(k) ? 'aria-current="page"' : ''}>${ic(i)} ${l}${n ? `<span class="count">${n}</span>` : ''}</a>`;
   const q = myQueue().length + notesForMe().length, inc = typeof incomingForMe === 'function' ? incomingForMe().filter(x => !x.seen).length : 0;
   if (r === 'registry') return [
     ['Overview', [L('dashboard', '#/', 'Overview', 'grid'), L('queue', '#/queue', 'My Queue', 'listChecks', q), L('incoming', '#/incoming', 'Incoming for me', 'inboxIn', inc), L('bringup', '#/bringup', 'Bring Up Diary', 'calendar', bringupsDue().length)]],
-    ['Correspondence', [L('upload', '#/upload', 'Upload Document', 'upload'), L('correspondence', '#/correspondence', 'Correspondence', 'mail', typeof lettersWaiting === 'function' ? lettersWaiting() : 0), L('inward', '#/inward', 'Inward Register', 'inboxIn', landingDocs().length), L('outward', '#/outward', 'Outward Register', 'send')]],
-    ['Files', [L('files', '#/files', 'Registries & Files', 'folders'), L('access', '#/access', 'Access Requests', 'lock', S.access.filter(a => a.status === 'open').length), L('physical', '#/physical', 'Physical Files', 'archive'), L('records', '#/records', 'Files & Records', 'layers', S.recReqs.filter(x => x.status === 'Awaiting approval').length)]],
+    ['Correspondence', [L('upload', '#/upload', 'Upload Document', 'upload'), corrGroup(on, L), L('inward', '#/inward', 'Inward Register', 'inboxIn', landingDocs().length), L('outward', '#/outward', 'Outward Register', 'send')]],
+    ['Files', [L('files', '#/files', 'Registries & Files', 'folders'), L('routing', '#/routing', 'File Movement Register', 'swap'), L('access', '#/access', 'Access Requests', 'lock', S.access.filter(a => a.status === 'open').length), L('census', '#/census', 'File Census', 'listChecks'), L('records', '#/records', 'Files & Records', 'layers', S.recReqs.filter(x => x.status === 'Awaiting approval').length)]],
     ['Reports', [L('reports', '#/reports', 'Reports Dashboard', 'zap')]],
   ];
   return [
@@ -2883,6 +2896,7 @@ const ACT = {
   aipSend: () => { const i = $('#aip-q'); const q = i.value; i.value = ''; aipAsk(q); },
   aipNew: () => { ui.chat = []; render(); },
   fabCapture: () => captureScreen(),
+  corrToggle: () => { const g = document.querySelector('.nav-grp'); ui.corrOpen = !(g && g.classList.contains('open')); render(); },
   closeChatSoft: () => { $('#ai-panel')?.remove(); },
   closeChat: () => { $('#ai-panel')?.remove(); $('.qb-side-ai')?.classList.remove('is-active'); },
   aiFaq: el => aiAsk(el.dataset.q),

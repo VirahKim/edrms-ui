@@ -403,3 +403,6 @@ The Registry Officer's Overview groups the tiles: **Correspondences** – letter
 The User Manual (Q-BITS AI › User Manual) opens with a **Guide / Tutorial mode** switch.
 - **Guide:** search the guide, then sections that open and close, each with its icon. The section for the page you are on is open and marked **This page**.
 - **Tutorial mode:** the journeys (Getting around, Receive and file a letter, Submit a file for marking, Mark, Act, Close the loop, Paper files). Starting one closes the panel and the tutorial moves through the real pages: press **Next**, or do the highlighted action yourself, and it goes on to the next step and page.
+
+### Side menu: Correspondence drill-down, File Movement Register, File Census
+Registry side menu: **Correspondence** opens and closes to show **Movement** (the Correspondence page), **From Officers** and **From SAGAS** (the Upload page on that tab, at `#/fromofficers` and `#/fromsagas`); it opens by itself when you are on one of them. **Files** now lists Registries & Files, **File Movement Register**, Access Requests, **File Census** (instead of Physical Files) and Files & Records.
