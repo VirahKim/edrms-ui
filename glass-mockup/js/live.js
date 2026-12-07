@@ -422,7 +422,7 @@ function manualPanelHTML() {
   return `${mHead('book', 'User Manual', 'Keep it open while you work')}
     <div class="man-top">${seg}</div>
     <div class="man-scroll">${mode === 'guide' ? guide : tours}</div>
-    <div class="modal-f"><a class="btn btn-light btn-sm" href="#/tutorial" data-act="manFull">${ic('image')} Tutorial with screenshots</a><a class="btn btn-primary btn-sm" href="#/guide" data-act="manFull">${ic('book')} Open full manual</a></div>`;
+    <div class="modal-f"><a class="btn btn-primary btn-sm" href="#/guide" data-act="manFull">${ic('book')} Open full manual</a></div>`;
 }
 function openManual(scrollTo) {
   let p = $('#man-panel');

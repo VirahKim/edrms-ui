@@ -2908,3 +2908,4 @@ html { zoom: var(--z); }
 [data-theme="dark"] .man-item { border-color: rgba(255,255,255,.12); }
 [data-theme="dark"] .man-q .mi svg { color: #8fe3da; }
 [data-theme="dark"] .man-tour { background: rgba(255,255,255,.04); border-color: rgba(255,255,255,.12); }
+.man-panel .modal-f { justify-content: flex-end; }
