@@ -606,7 +606,7 @@ const tile = (icon, title, sub, target, badge) => {
   const inner = `${art ? `<span class="tile-ic art"><img src="assets/tiles/${art}.svg" alt=""></span>` : `<span class="tile-ic"><i></i><span>${ic(icon)}</span></span>`}${badge ? `<span class="badge tile-badge">${badge}</span>` : ''}<b>${title}</b><span class="sub">${sub}</span>`;
   return target.startsWith('#') ? `<a class="tile" href="${target}">${inner}</a>` : `<button class="tile" data-act="${target}">${inner}</button>`;
 };
-/* Registry Overview: two sections – Correspondences (letters and documents) and Files */
+/* Registry Overview: two sections – Mail management (letters and documents) and File management */
 function tileGroups() {
   const grp = (id, title, sub, href, items) => `<section class="tile-group" aria-labelledby="tg-${id}">
       <div class="tg-h"><div><h2 id="tg-${id}">${title}</h2><p>${sub}</p></div>${href ? `<a class="btn btn-light btn-sm tg-all" href="${href}">View more ${ic('chevR')}</a>` : ''}</div>
@@ -616,11 +616,11 @@ function tileGroups() {
     hr ? grp('trays', 'My trays', 'Files to act on and files you have worked on', '#/queue', [
       tile('inboxIn', 'In Tray', 'Files to act on', '#/queue', S.files.filter(f => f.registry === 'hr' && !f.draft && ['registry', 'returned_action', 'returned_marking'].includes(f.stage)).length),
       tile('checkCircle', 'Out Tray', 'Files I have worked on', '#/queue?tab=subs', S.files.filter(f => f.registry === 'hr' && !f.draft && (f.movements || []).some(m => m.from === meId())).length)]) : '',
-    grp('corr', 'Correspondences', 'Letters and documents', '#/correspondence', [
+    grp('corr', 'Mail management', 'Letters and documents', '#/correspondence', [
       tile('upload', 'Upload Document', 'Add a letter or document', '#/upload'),
       tile('penLine', 'Correspondence', 'Letters to and from officers', '#/correspondence', typeof lettersWaiting === 'function' ? lettersWaiting() : 0),
       tile('inboxIn', 'Inward Register', 'Mail received and registered', '#/inward', landingDocs().length)]),
-    grp('files', 'Files', 'Registries, file requests and movement', '#/files', [
+    grp('files', 'File management', 'Registries, file requests and movement', '#/files', [
       tile('folders', 'Registries and Files', 'View all registries and files', '#/files'),
       tile('enter', 'Files Requested', 'Letter & File Access', '#/access', S.access.filter(a => a.status === 'open').length),
       tile('swap', 'File Movement Register', 'Where every file is', '#/routing')]),
@@ -915,7 +915,7 @@ function viewFile(f, q, target) {
     ${f.instruction && ['returned_marking', 'action', 'returned_action'].includes(f.stage) ? (() => { const im = instructionMinute(f); return `<div class="instruction">${ic('sticky')}<div><b>Marking instruction</b> – ${esc(f.instruction)}${f.markedTo ? ` <span class="muted">(marked to ${esc(person(f.markedTo).name)})</span>` : ''}${im ? ` <a href="#" class="ins-link" data-act="seeMinute" data-file="${f.id}" data-doc="${im.d.id}" data-n="${im.m.n}">See minute ${esc(im.m.n)} on folio ${esc(im.d.folio)} ${ic('arrowR')}</a>` : ''}</div></div>`; })() : ''}
     <section class="panel glass folio-panel" aria-labelledby="ft-h">
       <div class="panel-h"><h2 id="ft-h">Folios</h2><span class="n">${docs.length}</span>
-        <div class="seg icons" role="group" aria-label="How to view the folios">${[['table', 'list', 'Folio table'], ['pages', 'scrollDown', 'Scroll through the pages']].map(([k, i, l]) => `<button class="${ui.fileView === k ? 'on' : ''}" data-act="fileView" data-k="${k}" aria-pressed="${ui.fileView === k}" aria-label="${l}" title="${l}">${ic(i)}</button>`).join('')}</div>
+        <div class="seg icons" role="group" aria-label="How to view the folios">${[['table', 'list', 'Folio table'], ['pages', 'scrollDown', 'Scroll through the pages'], ['flip', 'book', 'Flip through the file']].map(([k, i, l]) => `<button class="${ui.fileView === k ? 'on' : ''}" data-act="fileView" data-k="${k}" aria-pressed="${ui.fileView === k}" aria-label="${l}" title="${l}">${ic(i)}</button>`).join('')}</div>
         <div class="fp-acts">${role() === 'registry' || canAnnotate(f) ? `<a class="btn btn-primary btn-sm" href="#/upload?file=${f.id}">${ic('upload')} Upload to this file</a>` : ''}</div>
 </div>
       ${(() => { const n = sentToMe(f).size; return n ? `<p class="to-me-legend"><span class="sw"></span>${n === 1 ? 'The document sent to you is' : `The ${n} documents sent to you are`} highlighted — ${role() === 'marking' ? 'mark' : 'act on'} ${n === 1 ? 'it' : 'these'}.</p>` : ''; })()}
@@ -931,7 +931,55 @@ function viewFile(f, q, target) {
         ${docs.map(d => `<div class="pg-wrap" id="pg-${d.id}">${folioBar(f, d)}${pageHTML(f, d)}</div>`).join('') || `<div class="card empty">${ic('file')}<p>No folios yet. <a href="#/upload?file=${f.id}">Upload the first document</a>.</p></div>`}
       </div>
       <aside class="side-panel glass" id="side">${sidePanel(f)}</aside>
-    </div>` : ''}`;
+    </div>` : ''}
+    ${ui.fileView === 'flip' ? flipHTML(f, docs) : ''}`;
+}
+/* Flip view: the file opens like a real folder – one page at a time, turned like paper.
+   Arrows, the page chips, the keyboard (← →) or a swipe turn the pages. */
+function flipHTML(f, docs) {
+  const n = docs.length + 1, at = Math.min((ui.flipAt || {})[f.id] || 0, n - 1);
+  const leaf = (i, inner) => `<div class="flip-leaf ${i < at ? 'past' : i === at ? 'cur' : ''}" data-i="${i}" style="z-index:${i < at ? i + 1 : i === at ? 150 : 100 - i}"><div class="flip-front">${inner}</div><div class="flip-back" aria-hidden="true"></div></div>`;
+  const chip = (i, label) => `<button class="flip-chip ${i === at ? 'on' : ''}" data-act="flipTo" data-i="${i}" aria-label="Go to ${label}" aria-current="${i === at}">${label}</button>`;
+  return `<section class="flip-view panel glass" aria-label="Flip through ${esc(f.name)}" data-f="${f.id}" data-n="${n}">
+    <div class="flip-top"><div class="flip-bar" id="flip-bar">${flipBar(f, docs, at)}</div></div>
+    <div class="flip-row">
+      <button class="flip-nav prev" data-act="flipGo" data-dir="-1" aria-label="Previous page" ${at === 0 ? 'disabled' : ''}>${ic('chevL')}</button>
+      <div class="flip-stage" id="flip-stage"><div class="flip-folder" aria-hidden="true"></div>
+        ${leaf(0, coverHTML(f))}${docs.map((d, i) => leaf(i + 1, pageHTML(f, d))).join('')}
+      </div>
+      <button class="flip-nav next" data-act="flipGo" data-dir="1" aria-label="Next page" ${at === n - 1 ? 'disabled' : ''}>${ic('chevR')}</button>
+    </div>
+    <div class="flip-foot"><span class="flip-count" id="flip-count" aria-live="polite">${at === 0 ? 'Cover' : `Page ${at} of ${n - 1}`}</span>
+      <div class="flip-chips" role="group" aria-label="Pages">${chip(0, 'Cover')}${docs.map((d, i) => chip(i + 1, esc(d.folio))).join('')}</div>
+      <span class="muted flip-hint">Use ← → or swipe to turn pages</span></div>
+  </section>`;
+}
+function flipBar(f, docs, at) {
+  if (at === 0) return `<div class="folio-bar glass"><span class="fn">Cover</span><b>${esc(f.name)}</b><span class="muted" style="font-size:13px">${plural(f.docs.length, 'folio')} · movement sheet</span><div class="tools"><button class="btn btn-light btn-xs" data-act="print">${ic('printer')} Print</button></div></div>`;
+  return folioBar(f, docs[at - 1]);
+}
+/* Turn to page i without re-rendering, so the paper animates */
+function flipTurn(i) {
+  const v = $('.flip-view'); if (!v) return;
+  const f = getFile(v.dataset.f), n = +v.dataset.n; i = Math.max(0, Math.min(n - 1, i));
+  const from = (ui.flipAt = ui.flipAt || {})[f.id] || 0; if (i === from) return;
+  ui.flipAt[f.id] = i;
+  const docs = [...f.docs].filter(d => !(role() === 'marking' && f.stage === 'marking' && (f.keptBack || []).includes(d.id))).sort((a, b) => (b.date || '').localeCompare(a.date || '') || byFolio(b, a));
+  const lo = Math.min(i, from), hi = Math.max(i, from), fwd = i > from;
+  $$('.flip-leaf', v).forEach(l => {
+    const k = +l.dataset.i, moving = (fwd ? k >= from && k < i : k >= i && k < from);
+    l.classList.toggle('past', k < i); l.classList.toggle('cur', k === i);
+    if (moving) { l.classList.add('turning'); l.style.zIndex = 200 + (fwd ? k - lo : hi - k); l.style.transitionDelay = `${(fwd ? k - from : from - 1 - k) * 90}ms`; }
+    else { l.style.zIndex = k < i ? k + 1 : k === i ? 150 : 100 - k; l.style.transitionDelay = ''; }
+  });
+  clearTimeout(flipTurn.t);
+  flipTurn.t = setTimeout(() => $$('.flip-leaf.turning', v).forEach(l => { const k = +l.dataset.i; l.classList.remove('turning'); l.style.transitionDelay = ''; l.style.zIndex = k < i ? k + 1 : k === i ? 150 : 100 - k; }), 760 + (hi - lo) * 90);
+  $('#flip-bar').innerHTML = flipBar(f, docs, i);
+  $('#flip-count').textContent = i === 0 ? 'Cover' : `Page ${i} of ${n - 1}`;
+  $$('.flip-chip', v).forEach(c => { const on = +c.dataset.i === i; c.classList.toggle('on', on); c.setAttribute('aria-current', on); });
+  $$('.flip-chip.on', v)[0]?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+  $('.flip-nav.prev', v).disabled = i === 0; $('.flip-nav.next', v).disabled = i === n - 1;
+  $('.flip-leaf.cur .flip-front', v)?.scrollTo(0, 0);
 }
 /* Folio table: the first thing on an open file. A row opens that folio in the pages below. */
 const curLetter = () => { const { parts } = parseHash(); const f = getFile(parts[1]); return { f, d: getDoc(f, parts[3]) }; };
@@ -2565,6 +2613,8 @@ const ACT = {
 
   /* file view */
   fileTab: el => { ui.fileTab = el.dataset.k; const f = currentFile(); refreshSide(f); if (ui.fileTab === 'cover' && $('#side')) { $('#side').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); scrollToPage('cover'); } },
+  flipGo: el => flipTurn(((ui.flipAt || {})[$('.flip-view')?.dataset.f] || 0) + +el.dataset.dir),
+  flipTo: el => flipTurn(+el.dataset.i),
   fileView: el => { ui.fileView = el.dataset.k; render(); if (ui.fileView === 'pages') requestAnimationFrame(() => $('.folio-panel')?.scrollIntoView({ block: 'start', behavior: 'smooth' })); },
   openFolio: el => { ui.fileView = 'pages'; render(); requestAnimationFrame(() => scrollToPage(el.dataset.pg, true)); },
   toastMsg: el => toast(el.dataset.msg),
@@ -2934,6 +2984,16 @@ document.addEventListener('click', e => {
   const h = e.target.closest('[data-href]');
   if (h && (h.tagName === 'BUTTON' || !e.target.closest('a,button,input,select,label'))) go(h.dataset.href);
 });
+/* Flip view: arrow keys and swipe turn the pages */
+document.addEventListener('keydown', e => {
+  if (!$('.flip-view') || /input|textarea|select/i.test(e.target.tagName) || e.target.isContentEditable || $('#overlay')) return;
+  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); flipTurn(((ui.flipAt || {})[$('.flip-view').dataset.f] || 0) + (e.key === 'ArrowRight' ? 1 : -1)); }
+});
+(() => { let x0 = null, y0 = 0;
+  document.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('#flip-stage') && e.pointerType !== 'mouse') { x0 = e.clientX; y0 = e.clientY; } });
+  document.addEventListener('pointerup', e => { if (x0 === null) return; const dx = e.clientX - x0, dy = e.clientY - y0; x0 = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) flipTurn(((ui.flipAt || {})[$('.flip-view')?.dataset.f] || 0) + (dx < 0 ? 1 : -1)); });
+})();
 document.addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k' && S.session) { e.preventDefault(); paletteModal(); }
   if (e.key === 'Escape' && $('#acct-menu')) { closeAcct(true); return; }

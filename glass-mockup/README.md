@@ -397,7 +397,7 @@ Nine tiles: Upload Document, **Correspondence** (new, with the count of letters 
 The side menu is grouped under small headings with a thin line between them. Registry: **Overview** (Overview, My Queue, Incoming for me, Bring Up Diary) · **Correspondence** (Upload Document, Correspondence, Inward Register, Outward Register) · **Files** (Registries & Files, Access Requests, Physical Files, Files & Records) · **Reports** · Recent Notifications. Marking and Action Officers: Overview · Correspondence (Upload Document, My correspondence) · Files (Request files, Bring Up Diary) · Reports.
 
 ### Registry Overview in two sections
-The Registry Officer's Overview groups the tiles: **Correspondences** – letters and documents (Upload Document, Correspondence, Inward Register; *View all* opens Correspondence) and **Files** (Registries and Files, Files Requested, File Movement Register; *View all* opens Registries & Files). HR Registry Officers also get **My trays** (In Tray, Out Tray) first. Outward Register, My Tasks and Bring Up Diary stay in the side menu.
+The Registry Officer's Overview groups the tiles: **Mail management** – letters and documents (Upload Document, Correspondence, Inward Register; *View more* opens Correspondence) and **File management** (Registries and Files, Files Requested, File Movement Register; *View more* opens Registries & Files). HR Registry Officers also get **My trays** (In Tray, Out Tray) first. Outward Register, My Tasks and Bring Up Diary stay in the side menu.
 
 ### User Manual panel: Guide and Tutorial mode
 The User Manual (Q-BITS AI › User Manual) opens with a **Guide / Tutorial mode** switch.
@@ -413,3 +413,6 @@ Checked at 360, 390, 768, 1024, 1280 and 1920 px for the Registry, Marking and A
 - The From SAGAS toolbar wraps inside its card.
 - The My Queue / File Movement / Pending Approvals switch keeps labels on one line and scrolls sideways when narrow.
 - Wide tables scroll inside their own card.
+
+## Flip view on a file
+An open file has three views beside **Folios**: the folio table, scroll through the pages, and **Flip through the file**. Flip view shows the file in a manila folder one page at a time, starting at the cover; each turn rotates the page over its left edge like paper in a file. Turn pages with the arrow buttons, the folio chips under the folder (jumping several pages turns them one after another), the ← → keys, or a swipe on phones. The folio bar above the folder changes with the page, so View letter details, comments, stamp and sign still work. Motion is switched off for people who ask their device for reduced motion.
