@@ -2989,3 +2989,7 @@ html { zoom: var(--z); }
 .flip-foot > * { min-width: 0; max-width: 100%; }
 .flip-view { min-width: 0; overflow: hidden; }
 @media (max-width: 760px) { .flip-chips { width: 100%; justify-content: flex-start; } }
+/* Flip view: the Folios bar holds only the view switch, so it sits tight */
+.folio-panel:has(+ .flip-view) { padding-bottom: 14px; }
+.folio-panel:has(+ .flip-view) .panel-h { margin-bottom: 0; }
+.folio-panel + .flip-view { margin-top: 16px; }

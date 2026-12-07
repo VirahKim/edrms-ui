@@ -415,7 +415,7 @@ Checked at 360, 390, 768, 1024, 1280 and 1920 px for the Registry, Marking and A
 - Wide tables scroll inside their own card.
 
 ## Flip view on a file
-An open file has three views beside **Folios**: the folio table, scroll through the pages, and **Flip through the file**. Flip view shows the file in a manila folder one page at a time, starting at the cover; each turn rotates the page over its left edge like paper in a file. Turn pages with the arrow buttons, the folio chips under the folder (jumping several pages turns them one after another), the ← → keys, or a swipe on phones. The folio bar above the folder changes with the page, so View letter details, comments, stamp and sign still work. Motion is switched off for people who ask their device for reduced motion.
+An open file has three views beside **Folios**: the folio table, scroll through the pages, and **Flip through the file**. Flip view hides the folio table and shows the file in a manila folder one page at a time, starting at the cover; each turn rotates the page over its left edge like paper in a file. Turn pages with the arrow buttons, the folio chips under the folder (jumping several pages turns them one after another), the ← → keys, or a swipe on phones. The folio bar above the folder changes with the page, so View letter details, comments, stamp and sign still work. Motion is switched off for people who ask their device for reduced motion.
 
 ## Notification pop-up
 The pop-up has one action, **View**, which opens the document (or the file, letter or page the notification is about); every action, such as Send to Action Officer, is there. **Mark as unread** stays on the left.

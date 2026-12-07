@@ -919,7 +919,7 @@ function viewFile(f, q, target) {
         <div class="fp-acts">${role() === 'registry' || canAnnotate(f) ? `<a class="btn btn-primary btn-sm" href="#/upload?file=${f.id}">${ic('upload')} Upload to this file</a>` : ''}</div>
 </div>
       ${(() => { const n = sentToMe(f).size; return n ? `<p class="to-me-legend"><span class="sw"></span>${n === 1 ? 'The document sent to you is' : `The ${n} documents sent to you are`} highlighted — ${role() === 'marking' ? 'mark' : 'act on'} ${n === 1 ? 'it' : 'these'}.</p>` : ''; })()}
-      ${pagesView ? '' : `<div id="folio-tbl">${folioTable(f, docs)}</div>`}
+      ${pagesView || ui.fileView === 'flip' ? '' : `<div id="folio-tbl">${folioTable(f, docs)}</div>`}
     </section>
     ${pagesView ? `<div class="fview">
       <div class="pages ${ui.hideNotes ? 'hide-notes' : ''}">
