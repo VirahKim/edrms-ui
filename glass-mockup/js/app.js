@@ -431,7 +431,11 @@ function corrGroup(on, L) {
   const kids = [['correspondence', '#/correspondence', 'Movement', 'route', typeof lettersWaiting === 'function' ? lettersWaiting() : 0],
     ['fromofficers', '#/fromofficers', 'From Officers', 'users', (S.corr || []).filter(c => c.status === 'waiting').length],
     ['fromsagas', '#/fromsagas', 'From SAGAS', 'globe', (S.outside?.items || []).filter(x => x.status === 'new').length]];
-  const anyOn = kids.some(k => on(k[0])), open = ui.corrOpen === undefined ? anyOn : ui.corrOpen || anyOn;
+  const anyOn = kids.some(k => on(k[0])), cur = parseHash().parts[0];
+  /* Opens by itself when you arrive on one of its pages; after that the arrow opens and closes it freely */
+  if (anyOn && ui.corrAt !== cur) ui.corrOpen = true;
+  ui.corrAt = anyOn ? cur : null;
+  const open = ui.corrOpen === undefined ? anyOn : ui.corrOpen;
   const total = kids.reduce((a, k) => a + (k[4] || 0), 0);
   return `<div class="nav-grp ${open ? 'open' : ''}"><button type="button" class="nav-grp-h ${anyOn ? 'has-on' : ''}" data-act="corrToggle" aria-expanded="${open}" aria-controls="nav-corr">${ic('mail')} Correspondence${!open && total ? `<span class="count">${total}</span>` : ''}<span class="chev">${ic('chevD')}</span></button>
     <div class="nav-sub" id="nav-corr" ${open ? '' : 'hidden'}>${kids.map(([k, h, l, i, n]) => L(k, h, l, i, n)).join('')}</div></div>`;
