@@ -328,7 +328,7 @@ const myBringups = () => S.bringups.filter(b => role() === 'registry' ? true : b
 /* Links are written as '#/path?key=value' in the code and turned into plain
    names in the address bar ('#file-f1-doc-d8', '#routing-returnedaction'),
    which is what the claude.ai preview allows. */
-const ROUTE_PARAM = { routing: 'stage', queue: 'tab', guide: 's', upload: 'file', files: 'r', records: 'tab', correspondence: 'tab', letter: 'id' };
+const ROUTE_PARAM = { hrrecords: 'tab', routing: 'stage', queue: 'tab', guide: 's', upload: 'file', files: 'r', records: 'tab', correspondence: 'tab', letter: 'id' };
 const ROUTE_ALIAS = { settings: 'profile' };
 function encodeRoute(h) {
   const [path, qs] = String(h).replace(/^#\/?/, '').split('?');
@@ -399,6 +399,7 @@ function render() {
     case 'physical': view = viewPhysical(q); nav = 'physical'; break;
     case 'records': if (role() !== 'registry') { view = viewDashboard(); break; } view = viewRecords(q); nav = 'records'; break;
     case 'census': view = viewCensus(q); nav = 'physical'; break;
+    case 'hrrecords': view = typeof viewHrRecords === 'function' ? viewHrRecords(q) : ''; nav = 'hrrecords'; break;
     case 'senders': view = viewSenders(); nav = 'more'; break;
     case 'grid': view = viewGrid({ id: parts[1] }); nav = 'files'; break;
     case 'tutorial': view = viewTutorial(parts[1]); nav = 'more'; break;
@@ -458,7 +459,7 @@ const themeToggle = (cls = '') => `<button class="qb-theme-toggle ${cls} ${theme
 function corrGroup(on, L) {
   const kids = [['correspondence', '#/correspondence', 'Movement', 'route', typeof lettersWaiting === 'function' ? lettersWaiting() : 0],
     ['fromofficers', '#/fromofficers', 'From Officers', 'users', (S.corr || []).filter(c => c.status === 'waiting').length],
-    ['fromsagas', '#/fromsagas', 'From SAGAS', 'globe', (S.outside?.items || []).filter(x => x.status === 'new').length]];
+    ['fromsagas', '#/fromsagas', 'From SAGAS', 'globe', (S.outside?.items || []).filter(x => x.status === 'new').length]].filter(k => !(k[0] === 'fromsagas' && typeof isHrHead === 'function' && isHrHead()));   /* no From SAGAS for the Head of HR Records */
   const anyOn = kids.some(k => on(k[0])), cur = parseHash().parts[0];
   /* Opens by itself when you arrive on one of its pages; after that the arrow opens and closes it freely */
   if (anyOn && ui.corrAt !== cur) ui.corrOpen = true;
@@ -471,11 +472,20 @@ function corrGroup(on, L) {
 /* Side menu in sections, with a thin line between them */
 function sideSections(active) {
   const r = role(), cur = parseHash().parts[0];
-  const KEYS = ['dashboard', 'queue', 'incoming', 'bringup', 'upload', 'correspondence', 'fromofficers', 'fromsagas', 'inward', 'outward', 'files', 'routing', 'access', 'census', 'records', 'reports', 'mycorrespondence', 'requestfiles'];
+  const KEYS = ['hrrecords', 'dashboard', 'queue', 'incoming', 'bringup', 'upload', 'correspondence', 'fromofficers', 'fromsagas', 'inward', 'outward', 'files', 'routing', 'access', 'census', 'records', 'reports', 'mycorrespondence', 'requestfiles'];
   const on = k => (k === 'correspondence' && cur === 'letter' && r === 'registry') || (KEYS.includes(cur) ? cur === k : active === k);
   const L = (k, h, l, i, n) => k === 'requestAny' ? `<button type="button" data-act="requestAny">${ic(i)} ${l}</button>`
     : `<a href="${h}" class="${on(k) ? 'on' : ''}" ${on(k) ? 'aria-current="page"' : ''}>${ic(i)} ${l}${n ? `<span class="count">${n}</span>` : ''}</a>`;
   const q = myQueue().length + notesForMe().length, inc = typeof incomingForMe === 'function' ? incomingForMe().filter(x => !x.seen).length : 0;
+  if (r === 'registry' && typeof isHrHead === 'function' && isHrHead()) { const tab = parseHash().q?.tab || new URLSearchParams(location.hash.split('?')[1] || '').get('tab') || 'intray';
+    const H = (t, l, i, n) => `<a href="#/hrrecords?tab=${t}" class="${cur === 'hrrecords' && tab === t ? 'on' : ''}" ${cur === 'hrrecords' && tab === t ? 'aria-current="page"' : ''}>${ic(i)} ${l}${n ? `<span class="count">${n}</span>` : ''}</a>`;
+    return [
+      ['Overview', [L('dashboard', '#/', 'Overview', 'grid'), H('intray', 'In-tray', 'inboxIn', hrToFile().length + hrToSend().length), L('bringup', '#/bringup', 'Bring Up Diary', 'calendar', bringupsDue().length)]],
+      ['HR Records', [H('files', 'Personnel files', 'folders', hrMissing().length), H('incoming', 'Incoming register', 'listChecks'), H('requests', 'File requests', 'lock', S.hr.reqs.filter(x => x.status === 'waiting').length), H('transfers', 'Transfers', 'swap', S.hr.tout.filter(x => x.status === 'waiting').length), H('digits', 'Digit holders', 'users', 10 - Object.keys(S.hr.digits).length)]],
+      ['Mail management', [L('upload', '#/upload', 'Upload Document', 'upload'), corrGroup(on, L), L('mycorrespondence', '#/mycorrespondence', 'My correspondence', 'fileEdit')]],
+      ['File management', [L('routing', '#/routing', 'File Movement Register', 'swap'), L('records', '#/records', 'Files & Records', 'layers', S.recReqs.filter(x => x.status === 'Awaiting approval').length)]],
+      ['Reports', [L('reports', '#/reports', 'Reports Dashboard', 'zap')]],
+    ]; }
   if (r === 'registry') return [
     ['Overview', [L('dashboard', '#/', 'Overview', 'grid'), L('queue', '#/queue', 'My Queue', 'listChecks', q), L('incoming', '#/incoming', 'Incoming for me', 'inboxIn', inc), L('bringup', '#/bringup', 'Bring Up Diary', 'calendar', bringupsDue().length)]],
     ['Mail management', [L('upload', '#/upload', 'Upload Document', 'upload'), corrGroup(on, L), L('inward', '#/inward', 'Inward Register', 'inboxIn', landingDocs().length), L('outward', '#/outward', 'Outward Register', 'send')]],
@@ -508,7 +518,7 @@ function sidebar(active) {
       </div>
     </div>
     <div class="side-bottom">
-      <div class="side-user">${avatar(meId(), 'av-lg')}<div><b>${esc(me().name)}</b><span>${ROLE_LABEL[r]}</span></div>
+      <div class="side-user">${avatar(meId(), 'av-lg')}<div><b>${esc(me().name)}</b><span>${esc(me().title || ROLE_LABEL[r])}</span></div>
         <a class="btn btn-glass btn-icon ${['settings', 'guide'].includes(active) ? 'on' : ''}" href="#/settings" title="Settings" aria-label="Settings">${ic('settings')}</a>
         <button class="btn btn-glass btn-icon" data-act="logout" title="Sign out" aria-label="Sign out">${ic('logout')}</button></div>
     </div>
@@ -657,6 +667,7 @@ function tileGroups() {
 function tiles() {
   const r = role();
   const notes = notesForMe().length;
+  if (r === 'registry' && typeof isHrHead === 'function' && isHrHead()) return hrTiles();
   if (r === 'registry') return [
     /* HR Registry: In Tray and Out Tray first */
     ...(me().registry === 'hr' ? [
@@ -760,7 +771,7 @@ function viewDashboard() {
     </div>`;
   const notes = myNotifs().slice(0, 3);
   return pageHead({ hero }) + `<div class="dash2 dash-stack">
-    <section class="tiles" aria-label="Quick actions">${tiles().join('')}</section>
+    ${typeof isHrHead === 'function' && isHrHead() ? `<div class="tiles-wrap">${hrNextSteps()}<section class="tiles" aria-label="Quick actions">${tiles().join('')}</section></div>` : `<section class="tiles" aria-label="Quick actions">${tiles().join('')}</section>`}
     <div class="dash-left" role="region" aria-label="Notifications and AI suggestions">
       <section class="notif-panel card dash-notif" aria-label="Recent notifications"><div class="np-h"><h2>Recent Notifications</h2><button class="link-btn" data-act="openNotifs">View all</button></div>
         <div class="np-list">${notes.length ? notes.map(notifCard).join('') : '<p class="muted">You are all caught up.</p>'}</div></section>${aiCard()}</div>
@@ -1914,7 +1925,7 @@ function viewUpload(q) {
   const s2 = u.step !== 1;
   return head(`${plural(S.files.length, 'File')} · ${plural(total, 'Document')}${S.drafts.length ? ` · <a style="color:#fff;text-decoration:underline" href="#" data-act="openDrafts">${plural(S.drafts.length, 'draft')}</a>` : ''}`) + `
     <div class="upload-wrap">
-      <div class="up-tabs" role="tablist">${[['single', 'file', 'Single Document'], ['bulk', 'layers', 'Bulk Upload'], ['email', 'mail', 'Import from Email'], ...(role() === 'registry' ? [['officers', 'users', 'From Officers'], ['outside', 'globe', 'From SAGAS']] : [])].map(([k, i, l]) => `<button class="${u.tab === k ? 'on' : ''}" data-act="upTab" data-k="${k}" ${s2 ? 'disabled' : ''}>${ic(i)} <span>${l}</span></button>`).join('')}</div>
+      <div class="up-tabs" role="tablist">${[['single', 'file', 'Single Document'], ['bulk', 'layers', 'Bulk Upload'], ['email', 'mail', 'Import from Email'], ...(role() === 'registry' ? [['officers', 'users', 'From Officers'], ...(typeof isHrHead === 'function' && isHrHead() ? [] : [['outside', 'globe', 'From SAGAS']])] : [])].map(([k, i, l]) => `<button class="${u.tab === k ? 'on' : ''}" data-act="upTab" data-k="${k}" ${s2 ? 'disabled' : ''}>${ic(i)} <span>${l}</span></button>`).join('')}</div>
       ${u.tab === 'outside' && typeof outsideView === 'function' ? outsideView() : u.tab === 'officers' && typeof corrLists === 'function' ? `<section class="up-card glass up-officers"><div class="uo-h"><h2>Correspondence from officers</h2><p class="muted">Letters, memos, circulars and notices officers have started. Record each in the Inward Register and file it, then send it on.</p></div>${corrLists()}</section>` : `<section class="up-card glass">
         <div class="stepper"><span class="bar" style="width:${s2 ? 'calc(100% - 140px)' : '0'}"></span><div class="s on ${s2 ? 'done' : ''}"><i>${s2 ? ic('check') : '1'}</i>${{ email: 'Find Emails' }[u.tab] || 'Upload'}</div><div class="s ${s2 ? 'on' : ''}"><i>2</i>Details</div></div>
         ${step}

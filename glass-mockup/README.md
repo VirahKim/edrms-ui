@@ -443,8 +443,18 @@ The pop-up has one action, **View**, which opens the document (or the file, lett
 Sign in as **peter.njoroge@health.go.ke** (password Edrms@2026) – Peter Njoroge, Director, Human Resource Management & Development, a Marking Officer for HR correspondence.
 - **Overview:** In-tray (files to mark), Out-tray (files I have marked), My tasks, Start new correspondence, Request files, Bring Up Diary. Below them, the **In-tray** table with *Files to mark* and *From SAGAs*; the Out-tray tile switches it to **Files I have marked** with *Marked to:* for each.
 - **Marking:** open a letter → **Write your instruction**: mark to an HR officer (Training, Leave and Welfare, Establishment and Records), choose the hand (*Write in*) and size, write the instruction, add an optional sticky note. It is written on the letter in red with the Director's signature and the date.
-- **Send to HR:** HR correspondence goes straight on to the **HR Registry**, not back to the main Registry. The HR Registry (rachael.nyagah@health.go.ke) files it in the personnel file and sends it to the HR officer.
+- **Send to HR:** HR correspondence goes straight on to the **Head of HR Records**, not back to the main Registry. The Head of HR Records (rachael.nyagah@health.go.ke) files it in the personnel file and sends it to the HR officer.
 - Personnel letters carry the officer's **P/NO** and an **HR letter category**.
 
 ## Demo sign-ins on the login page
 The login page lists every demo account under **Demo sign-ins** (password Edrms@2026). Choosing one fills in the email and password; press **Sign In**.
+
+## Head of HR Records (made easier than the live role)
+Demo sign-ins are now: Registry Officer (John Kimani), Principal Secretary (Vera Wambui), Head, National Vaccination Services – Action Officer (Virah Creates), Director, HR (Peter Njoroge) and **Head of HR Records (rachael.nyagah@health.go.ke)**. The HR Registry Officer and the second Registry Officer logins are removed; digit holders and the system admin come later.
+- **Overview opens on "What needs you now"**: one card per kind of work, most urgent first, each with one button – letters to file, files to send to HR officers, personnel files to open, file requests, transfers, digits with no holder. Tiles below: In-tray, Personnel Files, Incoming Register, File Requests, Transfers, Digit Holders, Start new correspondence, Approvals, Bring Up Diary.
+- **HR Records page** (side menu → HR Records): In-tray · Personnel files · Incoming register · File requests · Transfers · Digit holders.
+- **Filing an HR letter**: the letter marked by the Director, HR comes straight here. The personnel file is found by **P/NO**, so filing is one button ("File as folio 2"); then send it to the HR officer it was marked to. If there is no personnel file yet, the letter says so and offers "Ask to open the personnel file" (or "Open it now" once approved).
+- **New personnel file**: P/NO, name, **Job cadre (required)** and designation; the digit and its holder show as you type the P/NO. The Director of Records approves it; then it opens with one click.
+- **Digit holders**: digits 0–9, each with one holder (the last digit of the P/NO). Digits with no holder are flagged.
+- **File requests**: grant for 3–30 days or decline. **Transfers**: out (authorise, with a document checklist and a warning for missing ones) and in (registers and opens the personnel file).
+- **No From SAGAS** for this role.

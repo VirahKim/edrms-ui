@@ -116,7 +116,7 @@ function viewLetterItem(q) {
     act = `<h3>Next: stamp it and send it to a Marking Officer</h3><p class="muted">Stamp the letter first. Then choose who marks it: they say what should be done and by whom, and send it back to you.</p>
       <p class="lt-stamp-state ${stamped ? 'ok' : ''}">${ic(stamped ? 'checkCircle' : 'stamp')} ${stamped ? 'Stamped' : 'Not stamped yet'}</p>
       <div class="row-btns">${ss.can ? `<button class="btn btn-primary" data-act="letterStamp" data-id="${l.id}">${ic('stamp')} Stamp and sign</button>` : ''}<button class="btn ${stamped ? 'btn-primary' : 'btn-outline'}" data-act="letterSendMark" data-id="${l.id}">${ic('send')} Send to Marking Officer</button></div>`; }
-  else if (r === 'marking' && l.stage === 'marking' && l.hr && isDirHR()) act = `<h3>Write your instruction</h3><p class="muted">It is written on the letter with your name, signature and the date. This is HR correspondence, so it goes straight on to the HR Registry – not back to the main Registry.</p>
+  else if (r === 'marking' && l.stage === 'marking' && l.hr && isDirHR()) act = `<h3>Write your instruction</h3><p class="muted">It is written on the letter with your name, signature and the date. This is HR correspondence, so it goes straight on to the Head of HR Records – not back to the main Registry.</p>
       <div class="field"><label for="lm-to">Mark to (HR officer)</label><select class="select" id="lm-to">${peopleOpts(p => p.role === 'action' && p.registry === 'hr', 'hrtrain')}</select></div>
       <div class="two"><div class="field"><label for="lm-hand">Write in</label><select class="select" id="lm-hand">${HANDS.map(h => `<option value="${h.id}" style="font-family:${h.css.replace(/"/g, '&quot;')}">${h.name}</option>`).join('')}</select></div>
         <div class="field"><label for="lm-size">Size</label><select class="select" id="lm-size">${[12, 14, 16, 18, 20, 24, 28].map(z => `<option ${z === 16 ? 'selected' : ''}>${z}</option>`).join('')}</select></div></div>
@@ -128,6 +128,7 @@ function viewLetterItem(q) {
       <div class="field"><label for="lm-to">Action Officer</label><select class="select" id="lm-to">${peopleOpts(p => p.role === 'action', 'virah')}</select></div>
       <div class="field"><label for="lm-ins">Instruction <span class="req">*</span></label><textarea class="textarea" id="lm-ins" placeholder="e.g. Head NVS – please prepare a response by Friday"></textarea></div>
       <button class="btn btn-primary" data-act="letterMark" data-id="${l.id}">${ic('undo')} Mark and send back to Registry</button>`;
+  else if (r === 'registry' && l.stage === 'marked' && l.hr && typeof hrFileAct === 'function') act = hrFileAct(l);
   else if (r === 'registry' && l.stage === 'marked') {
     const files = inRegistryFiles();
     act = `<h3>Next: file this ${letterKind(l).toLowerCase()}</h3><p class="muted">Choose the file it belongs in. It becomes the next folio there, with the marking as its first minute.</p>
@@ -249,7 +250,7 @@ const lettersToMark = () => (S.letters || []).filter(l => l.stage === 'marking' 
 function hrTrayPanel() {
   const out = ui.hrTray === 'out', sub = ui.hrTrayIn || 'mark';
   const last = l => l.movements[l.movements.length - 1] || {};
-  const where = l => l.stage === 'marking' ? ['With the Marking Officer', 't-blue'] : l.stage === 'marked' ? [l.registry === 'hr' ? 'With the HR Registry' : 'With the Registry', 't-amber'] : l.stage === 'action' ? ['With the Action Officer', 't-teal'] : l.stage === 'filed' ? ['Filed', 't-green'] : LETTER_STAGE[l.stage];
+  const where = l => l.stage === 'marking' ? ['With the Marking Officer', 't-blue'] : l.stage === 'marked' ? [l.registry === 'hr' ? 'With the Head of HR Records' : 'With the Registry', 't-amber'] : l.stage === 'action' ? ['With the Action Officer', 't-teal'] : l.stage === 'filed' ? ['Filed', 't-green'] : LETTER_STAGE[l.stage];
   const row = l => { const [st, tone] = where(l), m = out ? l.movements.find(x => x.to === meId()) || last(l) : last(l);
     return `<tr data-href="${letterOpen(l)}"><td><b>${esc(l.title)}</b><small class="sub mono">${esc(l.senderRef)} · ${letterNo(l)}</small>${out && l.marking ? `<small class="sub">Marked to: ${esc(person(l.marking.to).title)}</small>` : ''}</td>
       <td data-v="${st}"><span class="chip ${tone}">${st}</span></td><td>${l.hrCat ? esc(l.hrCat) : '—'}</td><td>${esc(person(m.from).name)}</td><td data-d="${m.date || ''}">${m.date ? fmtDT(m.date) : '—'}</td>
@@ -313,7 +314,7 @@ Object.assign(ACT, {
     l.marking = { to, ins, by, at: now(), hand }; l.stage = 'marked'; l.registry = 'hr'; l.withUser = undefined;
     l.movements.push({ date: now(), from: by, to: 'rachael' });
     notifyL('registry', 'Marked', `HR correspondence: ${l.title} was marked by the Director, HR to the ${person(to).title}. File it in the personnel file, then send it on.`, l);
-    save(); ui.hrTray = 'in'; go('#/'); toast('Marked, signed and sent straight to the HR Registry.');
+    save(); ui.hrTray = 'in'; go('#/'); toast('Marked, signed and sent straight to the Head of HR Records.');
   },
   trayIn: () => { ui.hrTray = 'in'; render(); $('#hr-tray')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); },
   trayOut: () => { ui.hrTray = 'out'; render(); $('#hr-tray')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); },

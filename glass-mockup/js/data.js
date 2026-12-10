@@ -17,7 +17,7 @@ const PEOPLE = {
   virah:    { id: 'virah',    name: 'Virah Creates',   title: 'Head, National Vaccination Services', role: 'action',   registry: 'main', dept: 'National Vaccines and Immunization Programme' },
   henry:    { id: 'henry',    name: 'Henry Kiprotich', title: 'Registry Officer',                    role: 'registry', registry: 'main', dept: 'Main Registry' },
   erickson: { id: 'erickson', name: 'Erickson Maluki', title: 'Head, ICT',                           role: 'action',   registry: 'main', dept: 'Directorate of ICT' },
-  rachael:  { id: 'rachael',  name: 'Rachael Nyagah',  title: 'Registry Officer',                    role: 'registry', registry: 'hr',   dept: 'HR Registry' },
+  rachael:  { id: 'rachael',  name: 'Rachael Nyagah',  title: 'Head of HR Records',                  role: 'registry', registry: 'hr',   dept: 'HR Registry' },
   dalizu:   { id: 'dalizu',   name: 'John Dalizu',     title: 'Director General for Health',         role: 'marking',  registry: 'main', dept: 'Office of the Director General' },
   achieng:  { id: 'achieng',  name: 'Mercy Achieng',   title: 'Head, Supply Chain Management',       role: 'action',   registry: 'hr',   dept: 'Supply Chain Management Services' },
   otieno:   { id: 'otieno',   name: 'Brian Otieno',    title: 'Head, Public Communication',          role: 'action',   registry: 'main', dept: 'Public Communication' },
@@ -34,9 +34,9 @@ const PEOPLE = {
 const MARKING_ORDER = ['cs', 'vera', 'dalizu', 'dhr', 'sec'];
 const ACCOUNTS = { registry: 'john', marking: 'vera', action: 'virah' };
 /* Mockup sign-in: work email -> account. Every account uses the same demo password. */
-const LOGINS = { 'john.kimani@health.go.ke': 'registry', 'vera.wambui@health.go.ke': 'marking', 'virah.creates@health.go.ke': 'action', 'henry.kiprotich@health.go.ke': 'registry', 'rachael.nyagah@health.go.ke': 'registry', 'peter.njoroge@health.go.ke': 'marking' };
+const LOGINS = { 'john.kimani@health.go.ke': 'registry', 'vera.wambui@health.go.ke': 'marking', 'virah.creates@health.go.ke': 'action', 'peter.njoroge@health.go.ke': 'marking', 'rachael.nyagah@health.go.ke': 'registry' };
 /* Which person each sign-in email is (several Registry Officers share the registry role) */
-const LOGIN_AS = { 'john.kimani@health.go.ke': 'john', 'vera.wambui@health.go.ke': 'vera', 'virah.creates@health.go.ke': 'virah', 'henry.kiprotich@health.go.ke': 'henry', 'rachael.nyagah@health.go.ke': 'rachael', 'peter.njoroge@health.go.ke': 'dhr' };
+const LOGIN_AS = { 'john.kimani@health.go.ke': 'john', 'vera.wambui@health.go.ke': 'vera', 'virah.creates@health.go.ke': 'virah', 'peter.njoroge@health.go.ke': 'dhr', 'rachael.nyagah@health.go.ke': 'rachael' };
 const DEMO_PASSWORD = 'Edrms@2026';
 const ROLE_LABEL = { registry: 'Registry Officer', marking: 'Marking Officer', action: 'Action Officer' };
 
