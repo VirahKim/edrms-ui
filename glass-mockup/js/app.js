@@ -439,6 +439,10 @@ function viewLogin() {
         <div class="or">or</div>
         <button type="button" class="btn btn-white" data-act="login"><span class="ms-logo"><i style="background:#f25022"></i><i style="background:#7fba00"></i><i style="background:#00a4ef"></i><i style="background:#ffb900"></i></span> Continue with Microsoft</button>
       </form>
+      <details class="demo-logins" ${ui.demoOpen === false ? '' : 'open'}><summary>${ic('users')} Demo sign-ins <span class="muted">· password <b class="mono">${DEMO_PASSWORD}</b></span></summary>
+        <p class="muted">Choose an account to fill in the email and password, then press Sign In.</p>
+        <div class="demo-list">${Object.keys(LOGINS).map(email => { const p = PEOPLE[LOGIN_AS[email]]; return `<button type="button" class="demo-acct" data-act="demoFill" data-email="${email}" title="${email}">${avatar(p.id)}<span><b>${esc(p.fullName || p.name)}</b><small>${esc(p.title)}${p.registry === 'hr' ? ' · HR' : ''}</small><small class="mono">${email}</small></span></button>`; }).join('')}</div>
+      </details>
     </section>
   </div></div>`;
 }
@@ -2576,6 +2580,7 @@ const currentFile = () => getFile(parseHash().parts[1]);
 
 const ACT = {
   close: () => closeModal(),
+  demoFill: el => { const e = $('#lg-email'), pw = $('#lg-pass'); e.value = el.dataset.email; pw.value = DEMO_PASSWORD; ui.lgErr = ''; $('.login-err')?.remove(); $('.login-form .btn-primary').focus(); },
   login: () => {
     const email = ($('#lg-email')?.value || '').trim().toLowerCase(), pass = $('#lg-pass')?.value || '';
     ui.lgEmail = email;

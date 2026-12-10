@@ -445,3 +445,6 @@ Sign in as **peter.njoroge@health.go.ke** (password Edrms@2026) – Peter Njorog
 - **Marking:** open a letter → **Write your instruction**: mark to an HR officer (Training, Leave and Welfare, Establishment and Records), choose the hand (*Write in*) and size, write the instruction, add an optional sticky note. It is written on the letter in red with the Director's signature and the date.
 - **Send to HR:** HR correspondence goes straight on to the **HR Registry**, not back to the main Registry. The HR Registry (rachael.nyagah@health.go.ke) files it in the personnel file and sends it to the HR officer.
 - Personnel letters carry the officer's **P/NO** and an **HR letter category**.
+
+## Demo sign-ins on the login page
+The login page lists every demo account under **Demo sign-ins** (password Edrms@2026). Choosing one fills in the email and password; press **Sign In**.
