@@ -3127,3 +3127,22 @@ html { zoom: var(--z); }
 .hr-tabs a.on .n { background: rgba(255,255,255,.25); }
 .hr-miss .btn, .hr-miss .chip { flex: none; }
 .hr-miss .chip { white-space: normal; max-width: 150px; text-align: center; }
+
+/* ---------- Messages: a banner under the top bar that stays until closed ---------- */
+.note-banner { display: flex; align-items: center; gap: 10px; margin: 0 0 16px; padding: 11px 12px 11px 16px; border-radius: 18px; background: #e7f6f1; border: 1px solid rgba(0,127,123,.22); color: #0b3d3a; font-size: 14px; font-weight: 500; box-shadow: 0 6px 16px rgba(4,48,46,.08); animation: nb-in .2s ease-out; }
+.note-banner > svg { flex: none; width: 20px; height: 20px; color: var(--primary, #007F7B); }
+.note-banner > span { flex: 1; min-width: 0; }
+.note-banner .nb-x { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border: 0; border-radius: 999px; background: transparent; color: inherit; cursor: pointer; }
+.note-banner .nb-x:hover { background: rgba(0,127,123,.12); }
+.note-banner .nb-x svg { width: 16px; height: 16px; }
+.note-banner.floating { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 120; width: min(640px, calc(100vw - 32px)); margin: 0; }
+[data-theme="dark"] .note-banner { background: rgba(45,184,176,.14); color: var(--ink); border-color: rgba(45,184,176,.3); }
+@keyframes nb-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+.note-banner.floating { animation: none; }
+@media (prefers-reduced-motion: reduce) { .note-banner { animation: none; } }
+
+/* ---------- Overview: smaller tile icons ---------- */
+.dash-stack .tiles .tile .tile-ic, .tiles-wrap .tiles .tile .tile-ic { top: 22px; left: 20px; transform: scale(.56); transform-origin: top left; }
+.dash-stack > .tiles .tile, .dash-stack > .tiles.many .tile, .tiles-wrap > .tiles .tile { min-height: 168px; }
+@media (min-width: 700px) { .dash-stack > .tiles .tile, .dash-stack > .tiles.many .tile { min-height: 176px; } }
+@media (max-width: 640px) { .dash-stack .tiles .tile .tile-ic, .tiles-wrap .tiles .tile .tile-ic { top: 14px; left: 14px; transform: scale(.46); } .dash-stack > .tiles .tile, .dash-stack > .tiles.many .tile, .tiles-wrap > .tiles .tile { min-height: 140px; } }

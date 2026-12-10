@@ -368,7 +368,7 @@ function render() {
   const { parts, q } = parseHash();
   const root = $('#app');
   renderFab();
-  if (!S.session) { root.innerHTML = viewLogin(); return; }
+  if (!S.session) { root.innerHTML = viewLogin(); if (ui.banner) placeBanner(); return; }
   if (parts[0] === 'login') { go('#/'); return; }
   if (!location.hash || location.hash.startsWith('#/')) { const e = encodeRoute(location.hash || '#/'); if (e !== location.hash) { history.replaceState(null, '', e); } }
   if (parts[0] !== 'file') ui.curFile = null; // entering a file again starts on the folio table
@@ -414,6 +414,9 @@ function render() {
   watchPages();
   if (LIVE_AFTER) LIVE_AFTER(root);
   tfInit(); tfWatch();
+  { const here = location.hash.split('?')[0], B = ui.banner;   /* a message follows you to the page it sent you to, and goes when you move on */
+    if (B && B.shownOn !== here) { if (Date.now() - B.born < 1500) B.shownOn = here; else ui.banner = null; }
+    if (ui.banner) placeBanner(); }
   if (after) requestAnimationFrame(after);
 }
 window.addEventListener('hashchange', () => { ui.sel = null; ui.editing = null; const st = ui.navStack || (ui.navStack = []), h = location.hash; if (st.length > 1 && st[st.length - 2] === h) st.pop(); else if (st[st.length - 1] !== h) { if (st.length && screenName(st[st.length - 1]) === screenName(h)) st[st.length - 1] = h; else st.push(h); } render(); });
@@ -2087,10 +2090,15 @@ function modal(html, cls = '', focus) {
 function closeModal() { $('#overlay')?.remove(); $('#drawer')?.remove(); }
 const mHead = (icon, title, sub) => `<div class="modal-h">${icon ? `<span class="mh-ic">${ic(icon)}</span>` : ''}<div><h3>${title}</h3>${sub ? `<p>${sub}</p>` : ''}</div><button class="btn btn-light btn-icon btn-sm x" data-act="close" aria-label="Close">${ic('x')}</button></div>`;
 const peopleOpts = (filter, sel) => Object.values(PEOPLE).filter(filter).sort(byDesig).map(p => `<option value="${p.id}" ${sel === p.id ? 'selected' : ''}>${esc(p.title || p.name)}</option>`).join('');
-function toast(text) {
-  let w = $('.toast-wrap'); if (!w) { w = document.createElement('div'); w.className = 'toast-wrap'; document.body.appendChild(w); }
-  const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.innerHTML = `${ic('checkCircle')} ${esc(text)}`;
-  w.appendChild(t); while (w.children.length > 2) w.firstChild.remove(); setTimeout(() => t.remove(), 3200);
+/* Messages show as a banner under the top bar and stay until closed, or until the next message or page replaces them */
+function toast(text) { ui.banner = { text, born: Date.now(), shownOn: location.hash.split('?')[0] }; placeBanner(); }
+function placeBanner() {
+  $$('.note-banner').forEach(b => b.remove());
+  const B = ui.banner; if (!B) return;
+  const el = document.createElement('div'); el.className = 'note-banner'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite');
+  el.innerHTML = `${ic('checkCircle')}<span>${esc(B.text)}</span><button type="button" class="nb-x" data-act="bannerClose" aria-label="Close message">${ic('x')}</button>`;
+  const head = $('.main > .topbar, .main > .phead, .main > header');
+  if (head) head.after(el); else { el.classList.add('floating'); document.body.appendChild(el); }
 }
 
 /* --- New File: form on the left, the real cover on the right --- */
@@ -2592,6 +2600,7 @@ const currentFile = () => getFile(parseHash().parts[1]);
 const ACT = {
   close: () => closeModal(),
   demoFill: el => { const e = $('#lg-email'), pw = $('#lg-pass'); e.value = el.dataset.email; pw.value = DEMO_PASSWORD; ui.lgErr = ''; $('.login-err')?.remove(); $('.login-form .btn-primary').focus(); },
+  bannerClose: () => { ui.banner = null; $$('.note-banner').forEach(b => b.remove()); },
   login: () => {
     const email = ($('#lg-email')?.value || '').trim().toLowerCase(), pass = $('#lg-pass')?.value || '';
     ui.lgEmail = email;

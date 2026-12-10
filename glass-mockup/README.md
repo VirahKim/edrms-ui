@@ -458,3 +458,7 @@ Demo sign-ins are now: Registry Officer (John Kimani), Principal Secretary (Vera
 - **Digit holders**: digits 0–9, each with one holder (the last digit of the P/NO). Digits with no holder are flagged.
 - **File requests**: grant for 3–30 days or decline. **Transfers**: out (authorise, with a document checklist and a warning for missing ones) and in (registers and opens the personnel file).
 - **No From SAGAS** for this role.
+
+## Messages and Overview icons
+- Messages (for example "Signed in as…", "Filed as folio 2") show as a **banner under the top bar**. It stays until you close it (×), until the next message replaces it, or until you move to another page.
+- The Overview tile icons are smaller (about half their earlier size), and the tiles are shorter.
