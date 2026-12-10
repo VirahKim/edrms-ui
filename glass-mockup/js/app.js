@@ -298,8 +298,10 @@ function involved(f) {
   const id = meId();
   return f.withUser === id || f.markedTo === id || f.delegatedBy === id || f.movements.some(m => m.from === id || m.to === id);
 }
-const filesToMark = () => S.files.filter(f => f.stage === 'marking' && f.withUser === 'vera');
-const filesMarked = () => S.files.filter(f => f.movements.some(m => m.from === 'vera'));
+const filesToMark = () => S.files.filter(f => f.stage === 'marking' && f.withUser === meId());
+const filesMarked = () => S.files.filter(f => f.movements.some(m => m.from === meId()));
+/* The Director, HR marks HR correspondence and sends it straight on to the HR Registry */
+const isDirHR = () => role() === 'marking' && meId() === 'dhr';
 const filesToAct = () => S.files.filter(f => f.stage === 'action' && f.withUser === meId());
 const filesActed = () => S.files.filter(f => f.movements.some(m => m.from === meId() && m.to === 'registry') && !(f.stage === 'action' && f.withUser === meId()));
 const filesNeedRouting = () => S.files.filter(f => !f.draft && ['registry', 'returned_marking', 'returned_action'].includes(f.stage) && f.withUser === 'registry');
@@ -668,6 +670,16 @@ function tiles() {
     tile('calendar', 'Bring Up Diary', 'Files needed again', '#/bringup', bringupsDue().length),
   ];
   const mk = r === 'marking';
+  /* Director, HR (live system): In-tray, Out-tray, My tasks, Start new correspondence, Request files, Bring Up Diary */
+  if (mk && isDirHR()) { const marked = (S.letters || []).filter(l => l.marking && l.marking.by === meId()).length;
+    return [
+      tile('inboxIn', 'In-tray', 'Files to mark', 'trayIn', myQueue().length),
+      tile('send', 'Out-tray', `Files I have marked · ${marked}`, 'trayOut'),
+      tile('listChecks', 'My tasks', 'Everything assigned to you', '#/queue', myQueue().length),
+      tile('penLine', 'Start new correspondence', 'A letter, memo, circular or notice', '#/mycorrespondence?new=1'),
+      tile('filePlus', 'Request files', 'Ask the Registry for another file or letter', '#/requestfiles'),
+      tile('calendar', 'Bring Up Diary', 'Files needed again', '#/bringup', bringupsDue().length),
+    ]; }
   /* Marking Officer: the six tiles from the agreed layout */
   if (mk) return [
     tile('pen', 'Letters to mark', `${plural(myQueue().length, 'letter')} waiting for you`, '#/queue', myQueue().length),
@@ -700,6 +712,7 @@ function insights() {
     const req = S.requests.filter(x => x.status === 'open').length; if (req) add(`${plural(req, 'officer')} asked for a file`, 'Review', 'Send files', '#/queue?tab=approvals');
     const dr = S.files.filter(f => f.draft).length; if (dr) add(`${plural(dr, 'draft file')} not opened yet`, 'Info', 'See drafts', 'showDrafts');
   } else if (r === 'marking') {
+    if (isDirHR() && typeof lettersToMark === 'function' && lettersToMark().length) add(`${plural(lettersToMark().length, 'file')} waiting for your marking`, 'Today', 'Mark files', '#/queue');
     const tm = filesToMark(); if (tm.length) add(`${plural(tm.length, 'file')} waiting for your marking${tm.some(f => f.priority) ? ', including a priority file' : ''}`, tm.some(f => f.priority) ? 'Urgent' : 'Today', 'Mark files', '#/routing?stage=marking');
     const n = notesForMe().length; if (n) add(`${plural(n, 'sticky note')} addressed to you`, 'Review', 'Read notes', '#/queue?tab=notes');
     const due = bringupsDue(); if (due.length) add(`Bring-up due today: ${getFile(due[0].fileId).name}`, 'Today', 'Open diary', '#/bringup');
@@ -725,6 +738,7 @@ function aiCard() {
 }
 function roleFilesPanel() {
   const mk = role() === 'marking', list = roleQueue();
+  if (mk && isDirHR() && typeof hrTrayPanel === 'function') return hrTrayPanel();
   if (mk) return '';   /* Marking Officers only get letters – the Letters to mark tile already lists them */
   return `<section class="panel glass dense"><div class="panel-h"><h2>${mk ? 'Files to mark' : 'Files to act on'}</h2><span class="n">${list.length}</span></div>
     ${list.length ? simpleTable(['File', 'Stage', 'Documents', 'Sent by', 'Since', ''], list.map(f => { const m = f.movements[f.movements.length - 1] || {}; const n = liveDocs(f).length;
@@ -889,7 +903,7 @@ function actionButtons(f) {
     if (canSendOutside(f)) b.push(`<button class="btn btn-glass" data-act="sendOutside" data-id="${f.id}" ${liveDocs(f).length ? 'title="Send letters outside the Ministry. Recorded in the Outward Mail Register."' : 'disabled title="There are no letters in this file to send."'}>${ic('send')} Send outside</button>`);
     b.push(`<button class="btn btn-glass" data-act="addBringup" data-id="${f.id}">${ic('calendar')} Bring up</button>`);
   }
-  if (r === 'marking' && f.stage === 'marking' && f.withUser === 'vera') b.push(`<button class="btn btn-primary" data-act="markFile" data-id="${f.id}" title="Record what should be done and to whom. The file goes back to the Registry.">${ic('pen')} Mark file</button>`);
+  if (r === 'marking' && f.stage === 'marking' && f.withUser === meId()) b.push(`<button class="btn btn-primary" data-act="markFile" data-id="${f.id}" title="Record what should be done and to whom. The file goes back to the Registry.">${ic('pen')} Mark file</button>`);
   if (r === 'action' && f.stage === 'action' && f.withUser === meId()) b.push(
     `<button class="btn btn-primary" data-act="respond" data-id="${f.id}" title="Answer with a letter, memo or other document - write a new one or upload one.">${ic('reply')} Responses</button>`,
     `<button class="btn btn-glass" data-act="requestFiles" data-id="${f.id}" title="Ask the Registry for more files you need in order to take action.">${ic('filePlus')} Request files</button>`,
@@ -2828,11 +2842,12 @@ const ACT = {
   confirmMark: el => {
     const f = getFile(el.dataset.id), ins = need('mk-ins', 'Instruction'); if (!ins) return;
     const to = val('mk-to'), d = getDoc(f, val('mk-folio')) || liveDocs(f).pop();
-    addMinute(f, d, `${person(to).title} – ${ins}`, 'vera', { ink: 'red' });
-    const st = val('mk-sticky'); if (st && d) d.stickies.push({ id: nid('s'), text: st, by: 'vera', at: now(), x: 63, y: 12, color: 'yellow', to, folded: false });
-    f.stage = 'returned_marking'; f.withUser = 'registry'; f.markedTo = to; f.instruction = ins; f.sentBy = 'vera';
-    move(f, 'vera', 'registry');
-    notify('registry', `Marked to ${person(to).name}. Returned from marking.`, 'vera', f.id);
+    const by = meId();
+    addMinute(f, d, `${person(to).title} – ${ins}`, by, { ink: 'red' });
+    const st = val('mk-sticky'); if (st && d) d.stickies.push({ id: nid('s'), text: st, by, at: now(), x: 63, y: 12, color: 'yellow', to, folded: false });
+    f.stage = 'returned_marking'; f.withUser = 'registry'; f.markedTo = to; f.instruction = ins; f.sentBy = by;
+    move(f, by, 'registry');
+    notify('registry', `Marked to ${person(to).name}. Returned from marking.`, by, f.id);
     save(); closeModal(); render(); toast('Marked and returned to the Registry');
   },
   sign: el => { const f = getFile(el.dataset.f), d = getDoc(f, el.dataset.d); if (!signState(d.marks).can) { toast(role() === 'marking' ? 'You have already signed this document.' : 'This document is already stamped and signed. It cannot be signed again.'); return; } stampEditorDoc(f, d); },

@@ -438,3 +438,10 @@ The pop-up has one action, **View**, which opens the document (or the file, lett
 - **Designations** are listed in order of seniority everywhere officers are listed.
 - **Font style:** Settings → Preferences has Font style (Urbanist, Classic, Easy reading, Serif) beside Font size, for each user.
 - **Stars** are gold whenever selected, including in the list view of files.
+
+## Director, HR (as on the live system)
+Sign in as **peter.njoroge@health.go.ke** (password Edrms@2026) – Peter Njoroge, Director, Human Resource Management & Development, a Marking Officer for HR correspondence.
+- **Overview:** In-tray (files to mark), Out-tray (files I have marked), My tasks, Start new correspondence, Request files, Bring Up Diary. Below them, the **In-tray** table with *Files to mark* and *From SAGAs*; the Out-tray tile switches it to **Files I have marked** with *Marked to:* for each.
+- **Marking:** open a letter → **Write your instruction**: mark to an HR officer (Training, Leave and Welfare, Establishment and Records), choose the hand (*Write in*) and size, write the instruction, add an optional sticky note. It is written on the letter in red with the Director's signature and the date.
+- **Send to HR:** HR correspondence goes straight on to the **HR Registry**, not back to the main Registry. The HR Registry (rachael.nyagah@health.go.ke) files it in the personnel file and sends it to the HR officer.
+- Personnel letters carry the officer's **P/NO** and an **HR letter category**.

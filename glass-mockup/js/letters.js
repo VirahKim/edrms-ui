@@ -60,6 +60,26 @@ function ensureLetters() {
   save();
 }
 ensureLetters();
+/* HR correspondence for the Director, HR (as on the live system): personnel letters the Registry marked as HR Correspondence */
+function ensureHrLetters() {
+  if (!S.letters || S.letters.some(l => l.id === 'H1')) return;
+  const H = (id, serial, title, from, pno, cat, d, h, stage = 'marking', extra = {}) => ({ id, serial, title, from, senderRef: pno, received: daysAgo(d, h, 5), pages: 1, conf: 'Confidential', stage, hr: true, hrCat: cat, uploadedBy: 'henry',
+    withUser: stage === 'marking' ? 'dhr' : undefined, movements: [{ date: daysAgo(d, h, 12), from: 'henry', to: 'dhr' }], ...extra });
+  const marked = (to, ins, d, h) => ({ registry: 'hr', marking: { to, ins, by: 'dhr', at: daysAgo(d, h, 30), hand: 'neat' }, movements: [{ date: daysAgo(d + 1, 9, 12), from: 'henry', to: 'dhr' }, { date: daysAgo(d, h, 31), from: 'dhr', to: 'rachael' }] });
+  S.letters.push(
+    H('H1', 41, 'Application for Annual Leave – John Kamau', 'John Kamau', 'P/NO 1231338', 'Leave', 0, 8),
+    H('H2', 40, 'Request for Training Sponsorship – Hannah Neema', 'Hannah Neema', 'P/NO 1231232', 'Training and development', 0, 8),
+    H('H3', 39, 'Confirmation in Appointment – Kim Wambui', 'Kim Wambui', 'P/NO 1231238', 'Confirmation in appointment', 1, 15),
+    H('H4', 38, 'Request for Transfer – Maria John', 'Maria John', 'P/NO 1231332', 'Transfer and deployment', 1, 11),
+    H('H5', 37, 'Application for Study Leave – Mia Mike', 'Mia Mike', 'P/NO 1231230', 'Training and development', 2, 10, 'marked', marked('hrtrain', 'Check the course is approved under the training policy and advise.', 2, 14)),
+    H('H6', 36, 'Notice of Retirement – David Juma', 'David Juma', 'P/NO 25455323', 'Retirement and exit', 4, 10, 'marked', marked('hrest', 'Process the retirement benefits and update the establishment.', 4, 15)),
+    H('H7', 35, 'Medical Leave Certificate – Henry Woods', 'Henry Woods', 'P/NO 11455323', 'Medical', 6, 9, 'marked', marked('hrleave', 'Record the sick leave and confirm the days remaining.', 6, 12)));
+  const add = n => { if (!S.notifications.some(x => x.id === n.id)) S.notifications.unshift({ read: false, fileId: null, ...n }); };
+  ['H1', 'H2', 'H3', 'H4'].forEach(id => { const l = S.letters.find(x => x.id === id); add({ id: 'nh-' + id, to: 'dhr', kind: 'For marking', text: `For your marking: ${l.title}.`, from: 'henry', letterId: id, href: letterOpen(l), at: l.movements[0].date }); });
+  S.notifications.sort((a, b) => b.at.localeCompare(a.at));
+  save();
+}
+ensureHrLetters();
 /* Seeded letters use the sample documents, so officers see the real pages */
 if (S.letters && !S.lettersSampleDocs) {
   const SD = { L1: ['02-Afya-Bora-Quotation-Vaccine-Carriers.pdf', 'Afya Bora Medical Supplies Ltd', 'ABMS/Q/2026/1184'], L2: ['01-Kilima-County-Cold-Chain-Request.pdf', 'Kilima County Department of Health', 'KCDH/CC/2026/041'], L3: ['08-Health-Sector-Forum-Invitation.pdf', 'Health Sector Partners Forum', 'HSPF/SEC/2026/52'] };
@@ -96,6 +116,14 @@ function viewLetterItem(q) {
     act = `<h3>Next: stamp it and send it to a Marking Officer</h3><p class="muted">Stamp the letter first. Then choose who marks it: they say what should be done and by whom, and send it back to you.</p>
       <p class="lt-stamp-state ${stamped ? 'ok' : ''}">${ic(stamped ? 'checkCircle' : 'stamp')} ${stamped ? 'Stamped' : 'Not stamped yet'}</p>
       <div class="row-btns">${ss.can ? `<button class="btn btn-primary" data-act="letterStamp" data-id="${l.id}">${ic('stamp')} Stamp and sign</button>` : ''}<button class="btn ${stamped ? 'btn-primary' : 'btn-outline'}" data-act="letterSendMark" data-id="${l.id}">${ic('send')} Send to Marking Officer</button></div>`; }
+  else if (r === 'marking' && l.stage === 'marking' && l.hr && isDirHR()) act = `<h3>Write your instruction</h3><p class="muted">It is written on the letter with your name, signature and the date. This is HR correspondence, so it goes straight on to the HR Registry – not back to the main Registry.</p>
+      <div class="field"><label for="lm-to">Mark to (HR officer)</label><select class="select" id="lm-to">${peopleOpts(p => p.role === 'action' && p.registry === 'hr', 'hrtrain')}</select></div>
+      <div class="two"><div class="field"><label for="lm-hand">Write in</label><select class="select" id="lm-hand">${HANDS.map(h => `<option value="${h.id}" style="font-family:${h.css.replace(/"/g, '&quot;')}">${h.name}</option>`).join('')}</select></div>
+        <div class="field"><label for="lm-size">Size</label><select class="select" id="lm-size">${[12, 14, 16, 18, 20, 24, 28].map(z => `<option ${z === 16 ? 'selected' : ''}>${z}</option>`).join('')}</select></div></div>
+      <div class="field"><label for="lm-ins">Your instruction (written on the letter) <span class="req">*</span></label><textarea class="textarea" id="lm-ins" placeholder="e.g. HR Officer, Training – please advise on the sponsorship"></textarea></div>
+      <div class="field"><label for="lm-sticky">Sticky note <span class="muted" style="font-weight:500">(optional)</span></label><input class="input" id="lm-sticky" placeholder="e.g. Urgent – reply by Friday"></div>
+      <p class="form-note">${ic('pen')} Your signature goes under the instruction with the date and time.</p>
+      <div class="row-btns"><button class="btn btn-primary" data-act="letterMarkHR" data-id="${l.id}" title="You have marked it. It is HR correspondence, so it goes straight on to HR, not back to the Registry.">${ic('send')} Send to HR</button><a class="btn btn-light" href="#/requestfiles">${ic('filePlus')} Request files</a></div>`;
   else if (r === 'marking' && l.stage === 'marking') act = `<h3>Mark this ${letterKind(l).toLowerCase()}</h3><p class="muted">Say who should act on it and what they should do. It goes back to the Registry to be filed and sent on.</p>
       <div class="field"><label for="lm-to">Action Officer</label><select class="select" id="lm-to">${peopleOpts(p => p.role === 'action', 'virah')}</select></div>
       <div class="field"><label for="lm-ins">Instruction <span class="req">*</span></label><textarea class="textarea" id="lm-ins" placeholder="e.g. Head NVS – please prepare a response by Friday"></textarea></div>
@@ -217,6 +245,24 @@ function viewCorrMovement(q) {
 const lettersWaiting = () => (S.letters || []).filter(l => ['marked', 'filed'].includes(l.stage)).length;
 /* Letters waiting for the Marking Officer (her My Queue) */
 const lettersToMark = () => (S.letters || []).filter(l => l.stage === 'marking' && (l.withUser || 'vera') === meId());
+/* Director, HR dashboard: In-tray (files to mark, From SAGAs) or Out-tray (files I have marked), as on the live system */
+function hrTrayPanel() {
+  const out = ui.hrTray === 'out', sub = ui.hrTrayIn || 'mark';
+  const last = l => l.movements[l.movements.length - 1] || {};
+  const where = l => l.stage === 'marking' ? ['With the Marking Officer', 't-blue'] : l.stage === 'marked' ? [l.registry === 'hr' ? 'With the HR Registry' : 'With the Registry', 't-amber'] : l.stage === 'action' ? ['With the Action Officer', 't-teal'] : l.stage === 'filed' ? ['Filed', 't-green'] : LETTER_STAGE[l.stage];
+  const row = l => { const [st, tone] = where(l), m = out ? l.movements.find(x => x.to === meId()) || last(l) : last(l);
+    return `<tr data-href="${letterOpen(l)}"><td><b>${esc(l.title)}</b><small class="sub mono">${esc(l.senderRef)} · ${letterNo(l)}</small>${out && l.marking ? `<small class="sub">Marked to: ${esc(person(l.marking.to).title)}</small>` : ''}</td>
+      <td data-v="${st}"><span class="chip ${tone}">${st}</span></td><td>${l.hrCat ? esc(l.hrCat) : '—'}</td><td>${esc(person(m.from).name)}</td><td data-d="${m.date || ''}">${m.date ? fmtDT(m.date) : '—'}</td>
+      <td><a class="btn ${out ? 'btn-light' : 'btn-primary'} btn-xs" href="${letterOpen(l)}">Open</a></td></tr>`; };
+  const head = ['File', 'Stage', 'Category', 'Sent by', 'Since', ''];
+  if (out) { const ls = (S.letters || []).filter(l => l.marking && l.marking.by === meId()).sort((a, b) => b.marking.at.localeCompare(a.marking.at));
+    return `<section class="panel glass hr-tray" id="hr-tray"><div class="panel-h"><div><p class="overline">Out-tray</p><h2>Files I have marked <span class="n-pill">${ls.length}</span></h2></div><button class="btn btn-light btn-sm" data-act="trayIn">${ic('inboxIn')} Back to In-tray</button></div>
+      ${simpleTable(head, ls.map(row), 'You have not marked anything yet.', { key: 'hrout', search: 'Search marked files – name, P/NO or officer' })}</section>`; }
+  const ls = lettersToMark(), sagas = ((S.outside && S.outside.items) || []).filter(x => x.markTo === meId() && x.status !== 'filed');
+  return `<section class="panel glass hr-tray" id="hr-tray"><div class="panel-h"><div><p class="overline">In-tray</p><h2>Files to mark</h2></div></div>
+    <div class="seg solid hr-tray-seg" role="tablist"><button role="tab" aria-selected="${sub === 'mark'}" class="${sub === 'mark' ? 'on' : ''}" data-act="hrTrayTab" data-k="mark">Files to mark <span class="n">${ls.length}</span></button><button role="tab" aria-selected="${sub === 'sagas'}" class="${sub === 'sagas' ? 'on' : ''}" data-act="hrTrayTab" data-k="sagas">From SAGAs <span class="n">${sagas.length}</span></button></div>
+    ${sub === 'sagas' ? `<div class="empty">${ic('globe')}<div>No submissions from SAGAs are waiting for you.</div></div>` : simpleTable(head, ls.map(row), 'Nothing is waiting for your marking.')}</section>`;
+}
 function lettersToMarkPanel() {
   const ls = lettersToMark(); if (!ls.length) return '';
   return `<section class="panel glass lt-tomark"><div class="panel-h"><h2>Letters to mark <span class="n-pill">${ls.length}</span></h2></div>
@@ -257,6 +303,21 @@ Object.assign(ACT, {
     save(); closeModal(); render(); refreshNotifDrawer();
     toast(`${ids.length > 1 ? plural(ids.length, 'letter') : 'Sent'}${ids.length > 1 ? ' sent' : ''} to ${person(to).name}`);
   },
+  letterMarkHR: el => {
+    const l = getLetter(el.dataset.id), ins = need('lm-ins', 'Your instruction'); if (!l || !ins) return;
+    const to = val('lm-to'), hand = val('lm-hand') || 'neat', size = +val('lm-size') || 16, by = meId(), ld = letterDoc(l);
+    addMinute(letterFile(l), ld, `${person(to).title} – ${ins}`, by, { ink: 'red', font: hand, w: Math.round(40 * size / 16) });
+    const st = val('lm-sticky'); if (st) ld.stickies.push({ id: nid('s'), text: st, by, at: now(), x: 63, y: 12, color: 'yellow', to, folded: false });
+    const mm = normMarks(ld.marks) || { page: 0, stamp: { on: false, x: 0, y: 0, w: 28 }, sign: { on: false } };
+    if (!mm.msign) { mm.msign = { on: true, x: 56, y: 84, w: 30, by, at: now() }; ld.marks = mm; }
+    l.marking = { to, ins, by, at: now(), hand }; l.stage = 'marked'; l.registry = 'hr'; l.withUser = undefined;
+    l.movements.push({ date: now(), from: by, to: 'rachael' });
+    notifyL('registry', 'Marked', `HR correspondence: ${l.title} was marked by the Director, HR to the ${person(to).title}. File it in the personnel file, then send it on.`, l);
+    save(); ui.hrTray = 'in'; go('#/'); toast('Marked, signed and sent straight to the HR Registry.');
+  },
+  trayIn: () => { ui.hrTray = 'in'; render(); $('#hr-tray')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); },
+  trayOut: () => { ui.hrTray = 'out'; render(); $('#hr-tray')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); },
+  hrTrayTab: el => { ui.hrTrayIn = el.dataset.k; render(); },
   letterMark: el => {
     const l = getLetter(el.dataset.id), ins = need('lm-ins', 'Instruction'); if (!l || !ins) return;
     const to = val('lm-to');

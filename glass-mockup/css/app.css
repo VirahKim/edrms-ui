@@ -3036,3 +3036,9 @@ html { zoom: var(--z); }
 .star.on, .star-btn.on, .star-filter.on { color: #c98a00 !important; }
 .star.on svg, .star-btn.on svg, .star-filter.on svg { fill: #f5b301 !important; stroke: #b07800 !important; }
 .fname .star-btn { flex: none; }
+
+/* ---------- Director, HR: In-tray / Out-tray panel ---------- */
+.hr-tray .overline { margin: 0 0 2px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+.hr-tray-seg { margin: 0 0 14px; max-width: 100%; overflow-x: auto; }
+.hr-tray-seg button { white-space: nowrap; }
+.hr-tray-seg .n { margin-left: 6px; }
