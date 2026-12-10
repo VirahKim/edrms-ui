@@ -66,21 +66,21 @@ function hrTiles() {
     tile('calendar', 'Bring Up Diary', 'Files needed again', '#/bringup', bringupsDue().length),
   ];
 }
-/* "What needs you now": one card per kind of work, most urgent first, each with one button */
+/* Overview alert, as on the live system: personnel files that must exist before their letters can be filed */
+function hrMissRows(actions) {
+  return hrMissing().map(l => { const p = pnoOf(l), q = pfReq(p), who = holderOf(p) || 'the Registry';
+    const act = !actions ? `<a class="link-btn" href="${letterOpen(l)}">Open the letter</a>`
+      : q && q.status === 'Approved' ? `<button class="btn btn-primary btn-xs" data-act="hrOpenFile" data-id="${q.id}">${ic('folderPlus')} Open file now</button>`
+      : q ? `<span class="chip t-amber">Waiting for the Director of Records</span>`
+      : `<button class="btn btn-light btn-xs" data-act="hrNewPf" data-pno="${esc(p)}" data-name="${esc(l.from)}">${ic('send')} Ask to open it</button>`;
+    return `<li class="pf-row"><span class="pf-row-t"><b>P/NO ${esc(p)}</b> <span>${esc(l.from)}</span> <span class="muted">– letter "${esc(l.title)}", asked by ${esc(who)} on ${fmtDay(l.movements[l.movements.length - 1]?.date || l.received)}</span></span>${act}</li>`; }).join('');
+}
 function hrNextSteps() {
-  const cards = [];
-  const toFile = hrToFile(), toSend = hrToSend(), miss = hrMissing(), reqs = S.hr.reqs.filter(r => r.status === 'waiting'), tr = S.hr.tout.filter(t => t.status === 'waiting');
-  const unassigned = [...Array(10).keys()].filter(d => !S.hr.digits[d]);
-  if (toFile.length) cards.push(['archive', `${plural(toFile.length, 'letter')} to file`, 'Marked by the Director, HR. Each goes into the employee\'s personnel file, found by P/NO.', toFile.map(l => `${esc(l.title)}`).slice(0, 2), ['#/hrrecords?tab=intray', 'File letters']]);
-  if (toSend.length) cards.push(['send', `${plural(toSend.length, 'file')} to send to HR officers`, 'Filed already. Send each to the officer it was marked to.', toSend.map(l => esc(l.title)).slice(0, 2), ['#/hrrecords?tab=intray', 'Send on']]);
-  if (miss.length) cards.push(['folderPlus', `${plural(miss.length, 'personnel file')} to open`, 'Letters are waiting for these employees, but they have no personnel file yet.', miss.map(l => `P/NO ${esc(pnoOf(l))} · ${esc(l.from)}`).slice(0, 2), ['#/hrrecords?tab=files', 'Open files']]);
-  if (reqs.length) cards.push(['lock', `${plural(reqs.length, 'file request')} to decide`, 'HR officers asking to borrow a personnel file.', reqs.map(r => `${esc(r.name)} – ${esc(person(r.by).title)}`).slice(0, 2), ['#/hrrecords?tab=requests', 'Review requests']]);
-  if (tr.length) cards.push(['swap', `${plural(tr.length, 'transfer')} to authorise`, 'Personnel files leaving for another ministry or county.', tr.map(t => `${esc(t.name)} → ${esc(t.to)}`), ['#/hrrecords?tab=transfers', 'Check transfers']]);
-  if (unassigned.length) cards.push(['users', `Digit${unassigned.length === 1 ? '' : 's'} ${unassigned.join(', ')} ${unassigned.length === 1 ? 'has' : 'have'} no holder`, 'Mail for P/NOs ending in these digits has no one to file it.', [], ['#/hrrecords?tab=digits', 'Assign holders']]);
-  return `<section class="panel glass hr-next"><div class="panel-h"><div><p class="overline">Head of HR Records</p><h2>What needs you now</h2></div></div>
-    ${cards.length ? `<div class="hr-cards">${cards.map(([i, h, p, items, [href, cta]], n) => `<article class="hr-card ${n === 0 ? 'first' : ''}"><span class="hr-card-ic">${ic(i)}</span><div><h3>${h}</h3><p>${p}</p>${items.length ? `<ul>${items.map(x => `<li>${x}</li>`).join('')}${items.length > 1 ? '' : ''}</ul>` : ''}<a class="btn ${n === 0 ? 'btn-primary' : 'btn-light'} btn-sm" href="${href}">${cta} ${ic('arrowR')}</a></div></article>`).join('')}</div>`
-      : `<div class="empty">${ic('checkCircle')}<div>You are all caught up. Nothing needs you right now.</div></div>`}
-  </section>`;
+  const n = hrMissing().length; if (!n) return '';
+  return `<section class="pf-alert" role="region" aria-label="Personnel files to open"><h2>${plural(n, 'personnel file')} need${n === 1 ? 's' : ''} to be opened</h2>
+    <p>The digit holder cannot file these letters until the file exists. Request it under Files and records; once approved, open it with New Personnel File.</p>
+    <ul class="pf-rows">${hrMissRows(false)}</ul>
+    <button class="btn pf-alert-btn" data-act="hrNewPf">${ic('filePlus')} Request a personnel file</button></section>`;
 }
 
 /* ---------- HR Records page ---------- */
@@ -109,9 +109,9 @@ function hrFilesTab() {
   const miss = hrMissing(), files = S.files.filter(f => f.personnel && !f.draft);
   const st = ui.hrq || '';
   const shown = files.filter(f => !st || (f.name + ' ' + f.pno).toLowerCase().includes(st.toLowerCase()));
-  return `${miss.length ? `<section class="panel glass hr-missing"><div class="panel-h"><div><h2>${ic('folderPlus')} Personnel files to open</h2><p class="muted">Letters are waiting for these employees. Each new personnel file is approved by the Director of Records first.</p></div></div>
-      <div class="hr-miss-list">${miss.map(l => { const p = pnoOf(l), q = pfReq(p); return `<div class="hr-miss"><div><b>${esc(l.from)}</b><small class="mono">P/NO ${esc(p)} · Digit ${digitOf(p)}</small><small>For: ${esc(l.title)}</small></div>
-        ${q && q.status === 'Approved' ? `<button class="btn btn-primary btn-sm" data-act="hrOpenFile" data-id="${q.id}">${ic('folderPlus')} Open file now</button>` : q ? `<span class="chip t-amber">Waiting for the Director of Records</span>` : `<button class="btn btn-light btn-sm" data-act="hrNewPf" data-pno="${esc(p)}" data-name="${esc(l.from)}">${ic('send')} Ask to open it</button>`}</div>`; }).join('')}</div></section>` : ''}
+  return `${miss.length ? `<section class="pf-alert" role="region" aria-label="Personnel files to open"><h2>${plural(miss.length, 'personnel file')} need${miss.length === 1 ? 's' : ''} to be opened</h2>
+      <p>Letters are waiting for these employees. Ask to open each file; the Director of Records approves it, then you open it here with one click.</p>
+      <ul class="pf-rows">${hrMissRows(true)}</ul></section>` : ''}
     <section class="panel glass"><div class="panel-h"><div><h2>Personnel files</h2><p class="muted">${plural(files.length, 'file')} in the HR Registry, one per employee, found by P/NO.</p></div><button class="btn btn-primary btn-sm" data-act="hrNewPf">${ic('folderPlus')} New personnel file</button></div>
       <div class="input-icon hr-search">${ic('search')}<input class="input" id="hr-q" placeholder="Search P/NO or name" value="${esc(st)}" data-change="hrSearch" aria-label="Search P/NO or name"></div>
       <div class="hr-pf-grid">${shown.map(f => `<a class="hr-pf card" href="#/file/${f.id}"><span class="hr-pf-cover cv-${esc(f.cover.color)}">${esc(digitOf(f.pno))}</span><span><b>${esc(f.name.replace(/\s*\(P\/NO.*\)$/, ''))}</b><small class="mono">P/NO ${esc(f.pno)} · Vol. ${esc(f.vol)}</small><small>${esc(f.cadre || '—')}${f.designation ? ` · ${esc(f.designation)}` : ''}</small><small>${plural(liveDocs(f).length, 'folio')} · ${esc(activity(f))} · Digit holder: ${esc(holderOf(f.pno) || 'none')}</small></span></a>`).join('') || `<div class="empty">${ic('search')}<div>No personnel file matches.</div></div>`}</div>
