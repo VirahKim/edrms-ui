@@ -480,11 +480,11 @@ function sideSections(active) {
   const L = (k, h, l, i, n) => k === 'requestAny' ? `<button type="button" data-act="requestAny">${ic(i)} ${l}</button>`
     : `<a href="${h}" class="${on(k) ? 'on' : ''}" ${on(k) ? 'aria-current="page"' : ''}>${ic(i)} ${l}${n ? `<span class="count">${n}</span>` : ''}</a>`;
   const q = myQueue().length + notesForMe().length, inc = typeof incomingForMe === 'function' ? incomingForMe().filter(x => !x.seen).length : 0;
-  if (r === 'registry' && typeof isHrHead === 'function' && isHrHead()) { const tab = parseHash().q?.tab || new URLSearchParams(location.hash.split('?')[1] || '').get('tab') || 'intray';
-    const H = (t, l, i, n) => `<a href="#/hrrecords?tab=${t}" class="${cur === 'hrrecords' && tab === t ? 'on' : ''}" ${cur === 'hrrecords' && tab === t ? 'aria-current="page"' : ''}>${ic(i)} ${l}${n ? `<span class="count">${n}</span>` : ''}</a>`;
+  if (r === 'registry' && typeof isHrHead === 'function' && isHrHead()) { const tab = parseHash().q?.tab || new URLSearchParams(location.hash.split('?')[1] || '').get('tab') || 'files';
+    const lit = t => cur === 'hrrecords' && (tab === t || (t === 'files' && ['incoming', 'transfers'].includes(tab)));
+    const H = (t, l, i, n) => `<a href="#/hrrecords?tab=${t}" class="${lit(t) ? 'on' : ''}" ${lit(t) ? 'aria-current="page"' : ''}>${ic(i)} ${l}${n ? `<span class="count">${n}</span>` : ''}</a>`;
     return [
-      ['Overview', [L('dashboard', '#/', 'Overview', 'grid'), H('intray', 'In-tray', 'inboxIn', hrToFile().length + hrToSend().length), L('bringup', '#/bringup', 'Bring Up Diary', 'calendar', bringupsDue().length)]],
-      ['HR Records', [H('files', 'Personnel files', 'folders', hrMissing().length), H('incoming', 'Incoming register', 'listChecks'), H('requests', 'File requests', 'lock', S.hr.reqs.filter(x => x.status === 'waiting').length), H('transfers', 'Transfers', 'swap', S.hr.tout.filter(x => x.status === 'waiting').length), H('digits', 'Digit holders', 'users', 10 - Object.keys(S.hr.digits).length)]],
+      ['HR Records', [L('dashboard', '#/', 'Overview', 'grid'), H('files', 'Personnel files', 'folders', hrMissing().length), H('digits', 'Digit holders', 'users', 10 - Object.keys(S.hr.digits).length), H('intray', 'In-tray', 'inboxIn', hrToFile().length + hrToSend().length), H('outtray', 'Out-tray', 'send'), L('bringup', '#/bringup', 'Bring Up Diary', 'calendar', bringupsDue().length), H('requests', 'File requests', 'lock', S.hr.reqs.filter(x => x.status === 'waiting').length)]],
       ['Mail management', [L('upload', '#/upload', 'Upload Document', 'upload'), corrGroup(on, L), L('mycorrespondence', '#/mycorrespondence', 'My correspondence', 'fileEdit')]],
       ['File management', [L('routing', '#/routing', 'File Movement Register', 'swap'), L('records', '#/records', 'Files & Records', 'layers', S.recReqs.filter(x => x.status === 'Awaiting approval').length)]],
       ['Reports', [L('reports', '#/reports', 'Reports Dashboard', 'zap')]],

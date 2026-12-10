@@ -19,8 +19,7 @@ const holderOf = pno => S.hr.digits[digitOf(pno)] || '';
 const JOB_CADRES = ['Medical Officer', 'Nursing Officer', 'Clinical Officer', 'Pharmacist', 'Laboratory Technologist', 'Public Health Officer', 'Human Resource Officer', 'Records Management Officer', 'ICT Officer', 'Accountant', 'Procurement Officer', 'Administrative Officer', 'Driver', 'Support Staff'];
 
 function ensureHr() {
-  if (S.hr) return;
-  S.hr = {
+  if (!S.hr) S.hr = {
     /* Digit holders: each looks after the personnel files whose P/NO ends in their digit */
     digits: { 0: 'Winnie Gichana', 2: 'Leah Mwende', 3: 'Lewis Ramogi', 4: 'Alex Mutuma', 5: 'Nelson Macharia', 7: 'David Onyango', 8: 'Abel Bera', 9: 'Isaac Rotich' },
     staff: ['Winnie Gichana', 'Leah Mwende', 'Lewis Ramogi', 'Alex Mutuma', 'Nelson Macharia', 'David Onyango', 'Abel Bera', 'Isaac Rotich', 'Joyce Akinyi', 'Samuel Ouma'],
@@ -35,13 +34,20 @@ function ensureHr() {
   /* Personnel files that already exist (the others are still to be opened) */
   const pf = (id, name, pno, cadre, desig, d, color, docs) => ({ id, name: `${name} (P/NO ${pno})`, ref: `P/NO ${pno}`, pno, cadre, designation: desig, vol: '1', registry: 'hr', type: 'original', personnel: true,
     cover: { color, dept: 'Human Resource Management' }, createdBy: 'rachael', created: daysAgo(d), visibility: 'department', scopeDept: 'Directorate of Human Resource Management', confidentiality: 'Confidential',
-    description: `Personnel file of ${name}, ${desig}.`, stage: 'registry', withUser: 'registry', sentBy: 'rachael', updated: daysAgo(d - 1 > 0 ? d - 1 : 0, 10), movements: [], docs, state: 'Open', cabinet: 'HR Cabinet 1', shelf: `Digit ${digitOf(pno)}` });
-  if (!S.files.some(f => f.id === 'pf1')) S.files.push(
+    description: `Personnel file of ${name}, ${desig}.`, stage: 'registry', withUser: 'registry', sentBy: 'rachael', updated: daysAgo(d - 1 > 0 ? d - 1 : 0, 10), movements: [], docs, state: 'Open', activity: 'Active', cabinet: 'HR Cabinet 1', shelf: `Digit ${digitOf(pno)}` });
+  const PF = [
     pf('pf1', 'Kim Wambui', '1231238', 'Nursing Officer', 'Nursing Officer II', 40, 'blue', [doc('dp1', '1', 'Letter of First Appointment – Kim Wambui', 'letter', 'Public Service Commission', 40, { hrCat: 'Appointment' })]),
-    pf('pf2', 'Mia Mike', '1231230', 'Clinical Officer', 'Clinical Officer I', 60, 'green', [doc('dp2', '1', 'Letter of First Appointment – Mia Mike', 'letter', 'Public Service Commission', 60, { hrCat: 'Appointment' }), doc('dp3', '2', 'Promotion to Clinical Officer I', 'letter', 'Directorate of Human Resource Management', 20, { hrCat: 'Promotion' })]),
-    pf('pf3', 'David Juma', '25455323', 'Administrative Officer', 'Senior Administrative Officer', 90, 'teal', [doc('dp4', '1', 'Letter of First Appointment – David Juma', 'letter', 'Public Service Commission', 90, { hrCat: 'Appointment' })]),
-    pf('pf4', 'Ivy Kamau', '2546343', 'Medical Officer', 'Medical Officer', 6, 'violet', []),
-  );
+    pf('pf2', 'Mia Mike', '1231230', 'Clinical Officer', 'Clinical Officer I', 60, 'manila', [doc('dp2', '1', 'Letter of First Appointment – Mia Mike', 'letter', 'Public Service Commission', 60, { hrCat: 'Appointment' }), doc('dp3', '2', 'Promotion to Clinical Officer I', 'letter', 'Directorate of Human Resource Management', 20, { hrCat: 'Promotion' })]),
+    pf('pf3', 'David Juma', '25455323', 'Administrative Officer', 'Senior Administrative Officer', 90, 'yellow', [doc('dp4', '1', 'Letter of First Appointment – David Juma', 'letter', 'Public Service Commission', 90, { hrCat: 'Appointment' })]),
+    pf('pf4', 'Ivy Kamau', '2546343', 'Medical Officer', 'Medical Officer', 6, 'blue', []),
+    pf('pf5', 'Victoria Jelagat', '2343555', 'Nursing Officer', 'Senior Nursing Officer', 7, 'blue', []),
+    pf('pf6', 'Joseph Mwangi', '1231239', 'Clinical Officer', 'Clinical Officer II', 12, 'manila', [doc('dp5', '1', 'Letter of First Appointment – Joseph Mwangi', 'letter', 'Public Service Commission', 12, { hrCat: 'Appointment' })]),
+    pf('pf7', 'Grace Atieno', '12314217', 'Records Management Officer', 'Records Management Officer I', 15, 'yellow', []),
+    pf('pf8', 'Peter Otieno', '24352564', 'ICT Officer', 'ICT Officer II', 20, 'manila', [doc('dp6', '1', 'Letter of First Appointment – Peter Otieno', 'letter', 'Public Service Commission', 20, { hrCat: 'Appointment' })]),
+    pf('pf9', 'Lilian Chebet', '11222334455', 'Pharmacist', 'Pharmacist', 25, 'blue', []),
+    pf('pf10', 'Samuel Kiptoo', '1123246', 'Driver', 'Driver III', 30, 'orange', []),
+  ];
+  PF.forEach(f => { if (!S.files.some(x => x.id === f.id)) S.files.push(f); });
   /* One personnel file already approved, so it can be opened straight away; one waiting for the Director of Records */
   if (!S.recReqs.some(x => x.id === 'rqp1')) S.recReqs.push(
     { id: 'rqp1', type: 'OPEN', series: 'P/NO 1231232', subject: 'Hannah Neema (P/NO 1231232)', pno: '1231232', pname: 'Hannah Neema', cadre: 'Laboratory Technologist', reason: 'New employee with no personnel file', status: 'Approved', at: daysAgo(1, 9), by: 'rachael', decision: daysAgo(0, 8), decidedBy: 'dor' },
@@ -56,12 +62,12 @@ function hrTiles() {
   const todo = hrToFile().length + hrToSend().length;
   return [
     tile('inboxIn', 'In-tray', 'Letters to file and send on', '#/hrrecords?tab=intray', todo),
+    tile('send', 'Out-tray', `Files I have worked on · ${hrLetters().filter(l => ['action', 'filed'].includes(l.stage) && l.movements.some(m => m.from === meId())).length}`, '#/hrrecords?tab=outtray'),
     tile('folders', 'Personnel Files', `${active} active${unassigned ? ` · ${unassigned} digit${unassigned === 1 ? '' : 's'} with no holder` : ''}`, '#/hrrecords?tab=files', hrMissing().length),
     tile('listChecks', 'Incoming Register', 'HR mail received, by digit', '#/hrrecords?tab=incoming'),
     tile('lock', 'File Requests', 'Officers asking for personnel files', '#/hrrecords?tab=requests', S.hr.reqs.filter(r => r.status === 'waiting').length),
     tile('swap', 'Transfers', 'Files moving in and out', '#/hrrecords?tab=transfers', S.hr.tout.filter(t => t.status === 'waiting').length),
     tile('users', 'Digit Holders', 'Who looks after each digit', '#/hrrecords?tab=digits', unassigned),
-    tile('penLine', 'Start new correspondence', 'A letter, memo, circular or notice', '#/mycorrespondence?new=1'),
     tile('layers', 'Approvals', 'Personnel files and closures', '#/records', S.recReqs.filter(x => x.status === 'Awaiting approval').length),
     tile('calendar', 'Bring Up Diary', 'Files needed again', '#/bringup', bringupsDue().length),
   ];
@@ -84,14 +90,26 @@ function hrNextSteps() {
 }
 
 /* ---------- HR Records page ---------- */
-const HR_TABS = [['intray', 'inboxIn', 'In-tray'], ['files', 'folders', 'Personnel files'], ['incoming', 'listChecks', 'Incoming register'], ['requests', 'lock', 'File requests'], ['transfers', 'swap', 'Transfers'], ['digits', 'users', 'Digit holders']];
+const HR_TABS = [['files', 'folders', 'Personnel files'], ['incoming', 'listChecks', 'Incoming register'], ['requests', 'lock', 'File Requests'], ['transfers', 'swap', 'Transfers']];
+const HR_PAGES = { intray: ['In-tray', 'Letters marked by the Director, HR, to file in personnel files and send on.'], outtray: ['Out-tray', 'Files and letters you have worked on and sent on.'], digits: ['Digit holders', 'Who looks after the personnel files for each last digit of the P/NO.'] };
 function viewHrRecords(q) {
-  const tab = HR_TABS.some(t => t[0] === q.tab) ? q.tab : 'intray';
-  const n = { intray: hrToFile().length + hrToSend().length, files: hrMissing().length, requests: S.hr.reqs.filter(r => r.status === 'waiting').length, transfers: S.hr.tout.filter(t => t.status === 'waiting').length, digits: 10 - Object.keys(S.hr.digits).length };
-  const body = { intray: hrIntray, files: hrFilesTab, incoming: hrIncoming, requests: hrRequests, transfers: hrTransfers, digits: hrDigits }[tab]();
-  return pageHead({ crumbs: [['HR Records']], back: ['Back to Overview', '#/'], title: 'HR Records', sub: 'Personnel files, HR mail by digit, file requests, transfers and digit holders. HR mail comes in through the Central Registry first.' }) + `
-    <nav class="seg solid hr-tabs" aria-label="HR Records">${HR_TABS.map(([k, i, l]) => `<a class="${tab === k ? 'on' : ''}" href="#/hrrecords?tab=${k}" ${tab === k ? 'aria-current="page"' : ''}>${ic(i)} ${l}${n[k] ? ` <span class="n">${n[k]}</span>` : ''}</a>`).join('')}</nav>
+  const page = HR_PAGES[q.tab] ? q.tab : null;
+  if (page) { const [t, sub] = HR_PAGES[page];
+    return pageHead({ crumbs: [['HR Records', '#/hrrecords?tab=files'], [t]], back: ['Back to Overview', '#/'], title: t, sub }) + { intray: hrIntray, outtray: hrOuttray, digits: hrDigits }[page](); }
+  const tab = HR_TABS.some(t => t[0] === q.tab) ? q.tab : 'files';
+  const body = { files: hrFilesTab, incoming: hrIncoming, requests: hrRequests, transfers: hrTransfers }[tab]();
+  return pageHead({ crumbs: [['Human Resource Records']], back: ['Back to Overview', '#/'], title: 'Human Resource Records', sub: 'Personnel files, incoming mail distributed by digit, file requests, transfers and closure. HR mail is received through the Central Registry first.' }) + `
+    <nav class="seg solid hr-tabs" aria-label="Human Resource Records">${HR_TABS.map(([k, i, l]) => `<a class="${tab === k ? 'on' : ''}" href="#/hrrecords?tab=${k}" ${tab === k ? 'aria-current="page"' : ''}>${l}</a>`).join('')}</nav>
     ${body}`;
+}
+function hrOuttray() {
+  const ls = hrLetters().filter(l => ['action', 'filed'].includes(l.stage) && l.movements.some(m => m.from === meId()));
+  const files = S.files.filter(f => f.registry === 'hr' && !f.draft && (f.movements || []).some(m => m.from === meId()));
+  return `<section class="panel glass"><div class="panel-h"><div><h2>Letters you filed and sent on</h2></div><span class="n">${ls.length}</span></div>
+    ${simpleTable(['Letter', 'Personnel file', 'Sent to', 'When'], ls.map(l => { const m = [...l.movements].reverse().find(x => x.from === meId()) || {}, f = getFile(l.fileId);
+      return `<tr data-href="${letterOpen(l)}"><td><b>${esc(l.title)}</b><small class="sub mono">P/NO ${esc(pnoOf(l))}</small></td><td>${f ? esc(f.name) : '—'}</td><td>${m.to ? esc(person(m.to).title) : '—'}</td><td data-d="${m.date || ''}">${m.date ? fmtDT(m.date) : '—'}</td></tr>`; }), 'Nothing sent on yet.')}</section>
+    <section class="panel glass"><div class="panel-h"><div><h2>Files you have worked on</h2></div><span class="n">${files.length}</span></div>
+    ${files.length ? fileTable(files, ['stage', 'with', 'docs', 'sent', 'since']) : `<div class="empty">${ic('checkCircle')}<div>No files yet.</div></div>`}</section>`;
 }
 function hrIntray() {
   const row = (l, cta) => { const f = personnelFile(pnoOf(l)); return `<tr data-href="${letterOpen(l)}"><td><b>${esc(l.title)}</b><small class="sub mono">P/NO ${esc(pnoOf(l))} · ${letterNo(l)}</small></td>
@@ -106,16 +124,32 @@ function hrIntray() {
       ${simpleTable(head, hrToSend().map(l => row(l, 'Send on')), 'Nothing waiting to be sent on.')}</section>`;
 }
 function hrFilesTab() {
-  const miss = hrMissing(), files = S.files.filter(f => f.personnel && !f.draft);
-  const st = ui.hrq || '';
-  const shown = files.filter(f => !st || (f.name + ' ' + f.pno).toLowerCase().includes(st.toLowerCase()));
+  const miss = hrMissing(), H = ui.hrf || (ui.hrf = { q: '', sort: 'recent', show: 'all', life: 'all', digit: 'all', view: 'grid' });
+  const term = H.q.trim().toLowerCase();
+  let files = S.files.filter(f => f.personnel && !f.draft && (H.life === 'all' || activity(f) === H.life) && (H.digit === 'all' || digitOf(f.pno || f.ref) === H.digit));
+  if (H.show === 'starred') files = files.filter(f => f.starred);
+  if (term) files = files.filter(f => [f.name, f.ref, f.pno, f.cadre, f.designation].join(' ').toLowerCase().includes(term));
+  const cmp = (a, b) => a < b ? -1 : a > b ? 1 : 0;
+  files.sort(H.sort === 'oldest' ? (a, b) => cmp(a.updated, b.updated) : H.sort === 'name' ? (a, b) => a.name.localeCompare(b.name) : (a, b) => cmp(b.updated, a.updated));
+  const reg = REGISTRIES.find(r => r.id === 'hr'), showRegs = ['all', 'registries'].includes(H.show), showFiles = H.show !== 'registries';
+  const sel = (k, icn, label, opts) => `<label class="lbl-select">${ic(icn)} ${label}<select data-change="hrfSet" data-k="${k}" aria-label="${label}">${opts.map(([v, l]) => `<option value="${v}" ${H[k] === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>`;
   return `${miss.length ? `<section class="pf-alert" role="region" aria-label="Personnel files to open"><h2>${plural(miss.length, 'personnel file')} need${miss.length === 1 ? 's' : ''} to be opened</h2>
       <p>Letters are waiting for these employees. Ask to open each file; the Director of Records approves it, then you open it here with one click.</p>
       <ul class="pf-rows">${hrMissRows(true)}</ul></section>` : ''}
-    <section class="panel glass"><div class="panel-h"><div><h2>Personnel files</h2><p class="muted">${plural(files.length, 'file')} in the HR Registry, one per employee, found by P/NO.</p></div><button class="btn btn-primary btn-sm" data-act="hrNewPf">${ic('folderPlus')} New personnel file</button></div>
-      <div class="input-icon hr-search">${ic('search')}<input class="input" id="hr-q" placeholder="Search P/NO or name" value="${esc(st)}" data-change="hrSearch" aria-label="Search P/NO or name"></div>
-      <div class="hr-pf-grid">${shown.map(f => `<a class="hr-pf card" href="#/file/${f.id}"><span class="hr-pf-cover cv-${esc(f.cover.color)}">${esc(digitOf(f.pno))}</span><span><b>${esc(f.name.replace(/\s*\(P\/NO.*\)$/, ''))}</b><small class="mono">P/NO ${esc(f.pno)} · Vol. ${esc(f.vol)}</small><small>${esc(f.cadre || '—')}${f.designation ? ` · ${esc(f.designation)}` : ''}</small><small>${plural(liveDocs(f).length, 'folio')} · ${esc(activity(f))} · Digit holder: ${esc(holderOf(f.pno) || 'none')}</small></span></a>`).join('') || `<div class="empty">${ic('search')}<div>No personnel file matches.</div></div>`}</div>
-    </section>`;
+    <div class="hr-new-row"><button class="btn btn-primary" data-act="hrNewPf">${ic('folderPlus')} New Personnel File</button></div>
+    <div class="files-toolbar glass hr-toolbar">
+      <label class="input-icon">${ic('search')}<input class="input" id="hrf-q" value="${esc(H.q)}" placeholder="Search P/NO or name" data-change="hrfQ"><span class="sr">Search P/NO or name</span></label>
+      ${sel('sort', 'sortUD', 'Sort', [['recent', 'Most recent'], ['oldest', 'Oldest'], ['name', 'Name A–Z']])}
+      ${sel('show', 'filter', 'Show', [['all', 'Files & registries'], ['files', 'Files only'], ['registries', 'Registries only'], ['starred', 'Starred files']])}
+      <label class="lbl-select">${ic('building')}<select aria-label="Registry"><option>All registries</option><option selected>HR Registry</option></select></label>
+      ${sel('life', 'archive', 'Status', [['all', 'All statuses'], ['Active', 'Active'], ['Semi-active', 'Semi-Active'], ['Dormant', 'Dormant']])}
+      ${sel('digit', 'users', 'Digit', [['all', 'All digits'], ...[...Array(10).keys()].map(d => [String(d), `Digit ${d}${S.hr.digits[d] ? ` – ${S.hr.digits[d]}` : ' – no holder'}`])])}
+      <div class="seg icons" role="group" aria-label="View">${[['grid', 'gridView', 'Grid view'], ['list', 'list', 'List view']].map(([k, i, l]) => `<button class="${H.view === k ? 'on' : ''}" data-act="hrfView" data-k="${k}" aria-label="${l}" title="${l}">${ic(i)}</button>`).join('')}</div>
+    </div>
+    ${showRegs ? `<div class="section-h"><h2>Registries</h2><span class="n">1</span></div>
+      <div class="folders"><a class="folder tint-${reg.tint}" href="#/files?r=hr"><span class="fmenu">${ic('more')}</span><h3>${esc(reg.name)}</h3><div class="meta"><span>${plural(S.files.filter(f => f.personnel && !f.draft).length, 'file')}</span></div></a></div>` : ''}
+    ${showFiles ? `<div class="section-h"><h2>${H.digit === 'all' ? 'Files' : `Digit ${H.digit} files`}</h2><span class="n">${files.length}</span>${H.digit !== 'all' ? `<div class="right"><button class="btn btn-glass btn-sm" data-act="hrfDigitAll">${ic('x')} All digits</button></div>` : ''}</div>
+      ${files.length ? (H.view === 'grid' ? `<div class="fgrid">${files.map(fileCard).join('')}</div>` : filesTable(files)) : `<div class="card empty">No personnel file matches.</div>`}` : ''}`;
 }
 function hrIncoming() {
   const ls = [...hrLetters()].sort((a, b) => b.serial - a.serial);
@@ -168,7 +202,7 @@ function hrPfModal(pre = {}) {
 function hrMakeFile(o) {
   const f = { id: nid('pf'), name: `${o.name} (P/NO ${o.pno})`, ref: `P/NO ${o.pno}`, pno: o.pno, cadre: o.cadre, designation: o.desig || '', vol: '1', registry: 'hr', type: 'original', personnel: true,
     cover: { color: 'blue', dept: 'Human Resource Management' }, createdBy: meId(), created: now(), visibility: 'department', scopeDept: 'Directorate of Human Resource Management', confidentiality: 'Confidential',
-    description: `Personnel file of ${o.name}.`, stage: 'registry', withUser: 'registry', sentBy: meId(), updated: now(), movements: [], docs: [], state: 'Open', cabinet: 'HR Cabinet 1', shelf: `Digit ${digitOf(o.pno)}` };
+    description: `Personnel file of ${o.name}.`, stage: 'registry', withUser: 'registry', sentBy: meId(), updated: now(), movements: [], docs: [], state: 'Open', activity: 'Active', cabinet: 'HR Cabinet 1', shelf: `Digit ${digitOf(o.pno)}` };
   S.files.unshift(f); return f;
 }
 
@@ -183,6 +217,8 @@ function hrFileAct(l) {
 }
 
 Object.assign(ACT, {
+  hrfView: el => { ui.hrf.view = el.dataset.k; render(); },
+  hrfDigitAll: () => { ui.hrf.digit = 'all'; render(); },
   hrNewPf: el => hrPfModal({ pno: el.dataset.pno, name: el.dataset.name }),
   hrPfSend: () => {
     const p = val('pf-pno').replace(/^P\/?NO\s*/i, '').trim(), name = val('pf-name').trim(), cadre = val('pf-cadre').trim(), err = $('#pf-err');
@@ -214,6 +250,8 @@ Object.assign(ACT, {
 document.addEventListener('change', e => {
   const k = e.target.dataset.change;
   if (k === 'hrDigit') { const d = e.target.dataset.d; if (e.target.value) S.hr.digits[d] = e.target.value; else delete S.hr.digits[d]; save(); render(); toast(e.target.value ? `${e.target.value} now holds digit ${d}.` : `Digit ${d} has no holder.`); }
+  if (k === 'hrfSet') { ui.hrf[e.target.dataset.k] = e.target.value; render(); }
+  if (k === 'hrfQ') { ui.hrf.q = e.target.value; render(); $('#hrf-q')?.focus(); }
   if (k === 'hrSearch') { ui.hrq = e.target.value; render(); $('#hr-q')?.focus(); }
   if (k === 'hrPfPno') { const p = e.target.value.replace(/\D/g, ''); const h = $('#pf-digit'); if (h) h.textContent = p ? `Digit ${digitOf(p)} · holder: ${holderOf(p) || 'none yet'}` : 'The last digit decides the digit holder.'; }
 });
