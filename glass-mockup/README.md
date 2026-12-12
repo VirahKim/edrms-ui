@@ -464,3 +464,6 @@ Demo sign-ins are now: Registry Officer (John Kimani), Principal Secretary (Vera
 ## Messages and Overview icons
 - Messages (for example "Signed in as…", "Filed as folio 2") show as a **banner under the top bar**. It stays until you close it (×), until the next message replaces it, or until you move to another page.
 - The Overview tile icons are smaller (about half their earlier size), and the tiles are shorter.
+
+## From SAGAS: Acted on
+Upload › From SAGAS has an **Acted on** status and tab. A SAGA letter moves there once its file comes back from the Action Officer. **Send to the SAGA** opens a short form: it goes to the address the SAGA sent from, with its EXT reference; choose the letter to send (the Action Officer's reply first, or the stamped letter) and edit the message. The status then reads **Sent to the SAGA** (with the date), the officer is notified, and the letter's details show what was sent and when. The From SAGAS badge counts new letters and those acted on.

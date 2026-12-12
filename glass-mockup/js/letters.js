@@ -469,7 +469,7 @@ function notifModal(n) {
 ACT.notifUnread = el => { const n = S.notifications.find(x => x.id === el.dataset.id); if (n) { n.read = false; save(); } closeModal(); render(); toast('Marked as unread'); };
 
 /* ---------- Upload › From SAGAS: documents sent in by SAGAS (semi-autonomous government agencies) and others outside the ministry ---------- */
-const EXT_STATUS = { new: ['New', 't-blue'], received: ['Received', 't-teal'], toregister: ['Being registered', 't-amber'], registered: ['Registered', 't-green'], returned: ['Returned', 't-red'] };
+const EXT_STATUS = { new: ['New', 't-blue'], received: ['Received', 't-teal'], toregister: ['Being registered', 't-amber'], registered: ['Registered', 't-green'], acted: ['Acted on', 't-violet'], sent: ['Sent to the SAGA', 't-green'], returned: ['Returned', 't-red'] };
 function ensureOutside() {
   if (S.outside) return;
   S.outside = {
@@ -486,26 +486,46 @@ function ensureOutside() {
 }
 ensureOutside();
 if (S.outside && !S.outside.stampMig) { S.outside.items.forEach(x => { if (x.status !== 'new' && x.status !== 'returned' && !x.stamped) x.stamped = x.at; }); S.outside.stampMig = true; save(); }
-const EXT_TABS = [['all', 'All'], ['new', 'New'], ['received', 'Received'], ['toregister', 'To register'], ['registered', 'Registered'], ['returned', 'Returned']];
+const EXT_TABS = [['all', 'All'], ['new', 'New'], ['received', 'Received'], ['toregister', 'To register'], ['registered', 'Registered'], ['acted', 'Acted on'], ['returned', 'Returned']];
+/* Acted on: the Action Officer has dealt with it and the file is back – the Registry sends the reply to the SAGA */
+const extFile = x => { const l = x.letterId && getLetter(x.letterId); return l && l.fileId ? getFile(l.fileId) : null; };
+const extReplies = x => { const f = extFile(x), out = f ? f.docs.filter(d => d.kind === 'response' && !d.deleted).map(d => ({ id: d.id, title: d.title, by: d.from || person(d.uploadedBy).title, date: d.date })) : [];
+  return out.length ? out : x.reply ? [{ id: 'seed', title: x.reply.title, by: person(x.reply.by).title, date: x.reply.at }] : []; };
+function extSync() {   /* a registered letter whose file has come back from the Action Officer is "acted on" */
+  seedActed();
+  let ch = false;
+  S.outside.items.forEach(x => { if (x.status !== 'registered') return; const f = extFile(x);
+    if (f && (f.stage === 'returned_action' || (f.stage === 'filed' && f.movements.some(m => PEOPLE[m.from]?.role === 'action')))) { x.status = 'acted'; x.actedAt = now(); ch = true; } });
+  if (ch) save();
+}
+function seedActed() {
+  const x7 = S.outside.items.find(x => x.id === 'x7');
+  if (x7 && !x7.actedSeed) { x7.actedSeed = true; if (x7.status === 'registered') { x7.status = 'acted'; x7.actedAt = daysAgo(0, 10, 15); x7.reply = { title: 'Acceptance of the invitation to the Health Sector Partners Forum', by: 'virah', at: daysAgo(0, 10, 5) }; } }
+  if (!S.outside.items.some(x => x.id === 'x8')) S.outside.items.push({ id: 'x8', ref: 'EXT-2026-000008', at: daysAgo(5, 9, 15), org: 'Mwangaza Teaching and Referral Hospital', person: 'Dr. Peter Kiprono', email: 'ceo@mwangaza-hospital.example', subject: 'Request for Additional Nursing Staff', files: ['09-Mwangaza-Hospital-Staff-Establishment-Returns.pdf'], forWho: 'virah', status: 'acted', stamped: daysAgo(5, 9, 40), actedAt: daysAgo(1, 15, 0), reply: { title: 'Response on the deployment of additional nursing staff', by: 'virah', at: daysAgo(1, 14, 30) } });
+  save();
+}
 function outsideView() {
+  extSync();
   const O = S.outside, tab = ui.extTab || 'all', q = (ui.extQ || '').toLowerCase();
-  const list = O.items.filter(x => (tab === 'all' || x.status === tab) && (!q || [x.ref, x.org, x.person, x.subject].join(' ').toLowerCase().includes(q)));
+  const list = O.items.filter(x => (tab === 'all' || x.status === tab || (tab === 'acted' && x.status === 'sent')) && (!q || [x.ref, x.org, x.person, x.subject].join(' ').toLowerCase().includes(q)));
   const link = `https://edrms.qbits.africa/external/${O.token}`;
   const btns = x => ({
     new: `<button class="btn btn-primary btn-xs" data-act="extAccept" data-id="${x.id}">${ic('check')} Receive</button><button class="btn btn-light btn-xs" data-act="extReturn" data-id="${x.id}">${ic('undo')} Return</button>`,
     received: `<button class="btn btn-primary btn-xs" data-act="extRegister" data-id="${x.id}">${ic('archive')} Register</button><button class="btn btn-light btn-xs" data-act="extReturn" data-id="${x.id}">${ic('undo')} Return</button>`,
     toregister: `<button class="btn btn-primary btn-xs" data-act="extRegister" data-id="${x.id}">${ic('archive')} Finish registering</button>`,
     registered: x.letterId && getLetter(x.letterId) ? `<a class="btn btn-light btn-xs" href="${letterOpen(getLetter(x.letterId))}">${ic('mail')} Open in EDRMS</a>` : `<span class="muted">In the Inward Register</span>`,
+    acted: `<button class="btn btn-primary btn-xs" data-act="extSendBack" data-id="${x.id}">${ic('send')} Send to the SAGA</button>`,
+    sent: `<span class="muted" title="${esc(x.sentBack?.doc || '')}">Sent ${x.sentBack ? fmtDay(x.sentBack.at) : ''}</span>`,
     returned: `<span class="muted" title="${esc(x.returnNote || '')}">Returned to sender</span>`,
   })[x.status];
   return `<section class="up-card glass ext-top">
       <div class="ext-row"><label class="switch-row"><input type="checkbox" class="sr" data-change="extOn" ${O.on ? 'checked' : ''}><span class="sw" aria-hidden="true"></span><b>Accept submissions from SAGAS</b></label>
         <div class="ext-link"><span>Link</span><input class="input mono" id="ext-link" value="${link}" readonly aria-label="Submission link" ${O.on ? '' : 'disabled'}><button class="btn btn-light btn-sm" data-act="extCopy" ${O.on ? '' : 'disabled'}>${ic('copy')} Copy</button></div></div>
       <div class="ext-link ext-as"><span>Shown as</span><input class="input" id="ext-as" value="${esc(O.shownAs)}" data-change="extAs" aria-label="Name shown to people sending documents"></div>
-      <p class="muted" style="margin:0">SAGAS send letters and documents through this link. For each one: view it, stamp and sign it, receive it, then register it. It then goes to a Marking Officer like any other letter.</p>
+      <p class="muted" style="margin:0">SAGAS send letters and documents through this link. For each one: view it, stamp and sign it, receive it, then register it. It then goes to a Marking Officer like any other letter. Once the Action Officer has acted on it, it shows under <b>Acted on</b> – send the reply back to the SAGA from there.</p>
     </section>
     <section class="up-card glass ext-list">
-      <div class="ext-bar"><div class="ct-seg" role="tablist" aria-label="Submissions">${EXT_TABS.map(([k, l]) => `<a role="tab" href="#" class="${tab === k ? 'on' : ''}" aria-selected="${tab === k}" data-act="extTab" data-k="${k}">${l} <span class="n">${O.items.filter(x => k === 'all' || x.status === k).length}</span></a>`).join('')}</div>
+      <div class="ext-bar"><div class="ct-seg" role="tablist" aria-label="Submissions">${EXT_TABS.map(([k, l]) => `<a role="tab" href="#" class="${tab === k ? 'on' : ''}" aria-selected="${tab === k}" data-act="extTab" data-k="${k}">${l} <span class="n">${O.items.filter(x => k === 'all' || x.status === k || (k === 'acted' && x.status === 'sent')).length}</span></a>`).join('')}</div>
         <label class="input-icon ext-q">${ic('search')}<input class="input" id="ext-q" value="${esc(ui.extQ || '')}" placeholder="Search subject, reference, sender…" data-input="extQuery" autocomplete="off"><span class="sr">Search submissions</span></label></div>
       <div id="ext-table">${simpleTable(['Ref.', 'Received from', 'Subject', 'For', 'Status', ''], list.map(x => `<tr><td class="mono"><b>${esc(x.ref)}</b><small class="sub">${fmtDT(x.at)}</small></td>
           <td><b>${esc(x.org)}</b><small class="sub">${esc(x.person)}</small></td><td><a href="#" data-act="extRead" data-id="${x.id}"><b>${esc(x.subject)}</b></a><small class="sub">${plural(x.files.length, 'file')}</small></td>
@@ -517,7 +537,7 @@ function extReadModal(x, showErr) {
     <div class="modal-b">
       <dl class="lt-facts"><div><dt>Organisation</dt><dd>${esc(x.org)}</dd></div><div><dt>Sent by</dt><dd>${esc(x.person)}<small class="sub">${esc(x.email)}</small></dd></div>
         <div><dt>For</dt><dd>${esc(person(x.forWho).name)}</dd></div><div><dt>Status</dt><dd><span class="chip ${EXT_STATUS[x.status][1]}">${EXT_STATUS[x.status][0]}</span></dd></div></dl>
-      ${x.note ? `<p><b>Message:</b> ${esc(x.note)}</p>` : ''}${x.returnNote ? `<div class="instruction sent-back">${ic('undo')}<div><b>Returned</b> – ${esc(x.returnNote)}</div></div>` : ''}
+      ${x.note ? `<p><b>Message:</b> ${esc(x.note)}</p>` : ''}${x.sentBack ? `<div class="instruction">${ic('send')}<div><b>Sent to the SAGA</b> on ${fmtDT(x.sentBack.at)} – “${esc(x.sentBack.doc)}” to ${esc(x.sentBack.to)}.</div></div>` : x.status === 'acted' ? `<div class="instruction">${ic('checkCircle')}<div><b>Acted on</b> – the Action Officer has dealt with it. Send the reply to ${esc(x.org)}.</div></div>` : ''}${x.returnNote ? `<div class="instruction sent-back">${ic('undo')}<div><b>Returned</b> – ${esc(x.returnNote)}</div></div>` : ''}
       <div class="ext-doc"><button type="button" class="nm-prev" data-act="stpView" data-id="${x.id}" aria-label="View the document"><img src="${extPages(x)[x.marks ? x.marks.page : 0]}" alt="">${x.marks ? marksOverlay(x.marks, 1, normMarks(x.marks).page) : ''}<span class="nm-prev-cta">${ic('eye')} View document</span></button>
         <div class="field"><span class="label">Attached</span>${x.files.map(fn => `<div class="file-chosen">${ic('file')}<div><b>${esc(fn)}</b><br><small class="muted">PDF · ${plural(extPages(x).length, 'page')}</small></div></div>`).join('')}
         ${role() === 'registry' && ['new', 'received', 'toregister'].includes(x.status) ? `<ol class="nm-steps"><li><b>View</b> it – press the page to read it.</li><li class="${x.stamped ? 'ok' : ''}"><b>Stamp and sign</b> it.</li><li class="${x.status !== 'new' ? 'ok' : ''}"><b>Receive</b> it into the EDRMS.</li><li><b>Register</b> it, then send it to a Marking Officer.</li></ol>` : ''}</div></div>
@@ -527,6 +547,24 @@ function extReadModal(x, showErr) {
     <div class="modal-f"><button class="btn btn-light" data-act="close">Close</button>${role() !== 'registry' ? (x.letterId && getLetter(x.letterId) ? `<button class="btn btn-primary" data-act="notifGo" data-to="${letterOpen(getLetter(x.letterId))}">${ic('mail')} Open in EDRMS</button>` : `<span class="muted" style="align-self:center">${x.status === 'registered' ? 'Registered by the Registry.' : 'The Registry registers it and routes it to you.'}</span>`) : x.status === 'new' ? `<button class="btn btn-light" data-act="extReturn" data-id="${x.id}">${ic('undo')} Return</button>${x.stamped ? '' : `<button class="btn btn-outline" data-act="extStamp" data-id="${x.id}">${ic('stamp')} Stamp and sign</button>`}<button class="btn btn-primary" data-act="extAccept" data-id="${x.id}">${ic('check')} Receive</button>` : ['received', 'toregister'].includes(x.status) ? `<button class="btn btn-primary" data-act="extRegister" data-id="${x.id}">${ic('archive')} Register</button>` : ''}</div>`);
 }
 Object.assign(ACT, {
+  extSendBack: el => { const x = S.outside.items.find(y => y.id === el.dataset.id), reps = extReplies(x), l = x.letterId && getLetter(x.letterId);
+    const opts = [...reps.map(r => [r.id, `${r.title} – ${r.by}`]), ['orig', `The stamped letter – ${x.subject}`]];
+    closeModal();
+    modal(`${mHead('send', 'Send to the SAGA', `${esc(x.org)} · ${esc(x.ref)}`)}
+      <div class="modal-b"><div class="two"><div class="field"><label for="sb-to">To</label><input class="input auto-val" id="sb-to" value="${esc(x.person)}, ${esc(x.org)}" readonly></div>
+        <div class="field"><label for="sb-email">Email</label><input class="input auto-val mono" id="sb-email" value="${esc(x.email)}" readonly><span class="hint">The address it was sent from.</span></div></div>
+        <div class="field"><label for="sb-doc">Letter to send <span class="req">*</span></label><select class="select" id="sb-doc">${opts.map(([v, t], i) => `<option value="${v}" ${i === 0 ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>${reps.length ? '<span class="hint">The Action Officer\'s reply is chosen first.</span>' : '<span class="hint">There is no reply in the file yet, so only the stamped letter can be sent.</span>'}</div>
+        <div class="field"><label for="sb-msg">Message</label><textarea class="textarea" id="sb-msg" rows="4">Dear ${esc(x.person)},
+
+Please find attached our response to your letter “${esc(x.subject)}” (${esc(x.ref)}).
+
+Ministry of Health – State Department for Medical Services</textarea></div>
+        <p class="form-note">${ic('lock')} It goes from the EDRMS to ${esc(x.email)}, with the reference ${esc(x.ref)}. A copy stays in the file.</p></div>
+      <div class="modal-f"><button class="btn btn-light" data-act="close">Cancel</button><button class="btn btn-primary" data-act="extSendBackOk" data-id="${x.id}">${ic('send')} Send to ${esc(x.org)}</button></div>`, '', '#sb-doc'); },
+  extSendBackOk: el => { const x = S.outside.items.find(y => y.id === el.dataset.id), v = val('sb-doc'), r = extReplies(x).find(y => y.id === v);
+    x.status = 'sent'; x.sentBack = { at: now(), by: meId(), doc: r ? r.title : `The stamped letter – ${x.subject}`, to: x.email, msg: val('sb-msg') };
+    if (x.forWho && PEOPLE[x.forWho]) S.notifications.unshift({ id: nid('n'), to: x.forWho, kind: 'Sent', extId: x.id, from: meId(), href: '#/incoming', at: now(), read: false, text: `The Registry sent the reply on “${x.subject}” (${x.ref}) to ${x.org}.` });
+    save(); closeModal(); render(); toast(`Sent to ${x.org} (${x.email}).`); },
   extTab: (el, e) => { e?.preventDefault(); ui.extTab = el.dataset.k; render(); },
   extRead: (el, e) => { e?.preventDefault(); extReadModal(S.outside.items.find(x => x.id === el.dataset.id)); },
   extCopy: () => { const i = $('#ext-link'); i.select(); try { navigator.clipboard?.writeText(i.value).catch(() => {}); } catch (e) {} toast('Link copied'); },

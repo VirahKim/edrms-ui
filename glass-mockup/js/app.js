@@ -462,7 +462,7 @@ const themeToggle = (cls = '') => `<button class="qb-theme-toggle ${cls} ${theme
 function corrGroup(on, L) {
   const kids = [['correspondence', '#/correspondence', 'Movement', 'route', typeof lettersWaiting === 'function' ? lettersWaiting() : 0],
     ['fromofficers', '#/fromofficers', 'From Officers', 'users', (S.corr || []).filter(c => c.status === 'waiting').length],
-    ['fromsagas', '#/fromsagas', 'From SAGAS', 'globe', (S.outside?.items || []).filter(x => x.status === 'new').length]].filter(k => !(k[0] === 'fromsagas' && typeof isHrHead === 'function' && isHrHead()));   /* no From SAGAS for the Head of HR Records */
+    ['fromsagas', '#/fromsagas', 'From SAGAS', 'globe', (S.outside?.items || []).filter(x => ['new', 'acted'].includes(x.status)).length]].filter(k => !(k[0] === 'fromsagas' && typeof isHrHead === 'function' && isHrHead()));   /* no From SAGAS for the Head of HR Records */
   const anyOn = kids.some(k => on(k[0])), cur = parseHash().parts[0];
   /* Opens by itself when you arrive on one of its pages; after that the arrow opens and closes it freely */
   if (anyOn && ui.corrAt !== cur) ui.corrOpen = true;
