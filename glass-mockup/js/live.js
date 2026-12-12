@@ -514,13 +514,13 @@ function shareModal(what, link) {
 /* Moving a folio that was filed in the wrong file: it takes the newest folio number in the right file,
    and a folio transfer slip stays in its place in the old file, saying where it went. */
 function moveFolioModal(fid) {
-  const n = fSel(fid).length;
+  const n = fSel(fid).length; if (ui.pick) delete ui.pick.mv;
   modal(`${mHead('swap', 'Move to the right file', `${plural(n, 'folio')} go${n === 1 ? 'es' : ''} to the right file and take its newest folio number${n === 1 ? '' : 's'}. A folio transfer slip stays in ${n === 1 ? 'its place' : 'their places'} here.`)}
-    <div class="modal-b"><div class="field"><label for="pf-f">Move to (the right file)</label><select class="select" id="pf-f">${S.files.filter(x => !x.draft && x.id !== fid && x.state !== 'Disposed').map(x => `<option value="${x.id}" ${typeof isFull === 'function' && isFull(x) ? 'disabled' : ''}>${esc(x.name)} — ${esc(x.ref)}${typeof isFull === 'function' && isFull(x) ? ' (full)' : ''}</option>`).join('')}</select></div>
+    <div class="modal-b"><div class="field"><span class="label">Move to (the right file) <span class="req">*</span></span>${planPicker('mv', 'file', 'Choose the class, then the sub-class and file.')}</div>
       <div class="field"><label for="pf-ap">Approved by <span class="req">*</span></label><select class="select" id="pf-ap"><option value="">Choose the officer who approved it…</option>${peopleOpts(p => p.id !== meId())}</select><span class="hint">You are the initiator. Both names and signatures go on the transfer slip.</span></div>
       <div class="field"><label for="pf-why">Why it is moving <span class="muted" style="font-weight:500">(optional)</span></label><input class="input" id="pf-why" placeholder="e.g. Filed in the wrong file"></div>
       <p class="form-err" id="pf-err" role="alert" hidden></p></div>
-    <div class="modal-f"><button class="btn btn-light" data-act="close">Cancel</button><button class="btn btn-primary" data-act="bkMoveSave" data-id="${fid}">${ic('swap')} Move and leave a slip</button></div>`, '', '#pf-f');
+    <div class="modal-f"><button class="btn btn-light" data-act="close">Cancel</button><button class="btn btn-primary" data-act="bkMoveSave" data-id="${fid}">${ic('swap')} Move and leave a slip</button></div>`, '', '#pp-mv-cls');
 }
 function slipHTML(f, d) {
   const x = d.slip || {}, sig = id => id ? `<div class="slip-sig">${signSVG(person(id))}</div>` : '<div class="slip-sig empty"></div>';
@@ -534,8 +534,8 @@ function slipHTML(f, d) {
       <div><span>Approver</span><b>${esc(person(x.approver).fullName || person(x.approver).name)}</b><small>${esc(person(x.approver).title || '')}</small>${sig(x.approver)}</div></div></div>`;
 }
 function bkTransfer(fromId, toId, move, info = {}) {
-  const a = getFile(fromId), b = getFile(toId), ds = selDocs(fromId);
-  if (typeof maxFolios === 'function' && liveDocs(b).length + ds.length > maxFolios()) { toast(`${b.name} cannot take ${plural(ds.length, 'more folio')} – the volume is full. Open a new volume first.`); return; }
+  const a = getFile(fromId), ds = selDocs(fromId); let b = getFile(toId);
+  if (typeof roomFor === 'function') b = roomFor(b, ds.length);   /* full: the next volume opens automatically */
   let fo = parseInt(nextFolio(b), 10);
   const slips = [];
   ds.forEach(d => { const c = move ? d : { ...JSON.parse(JSON.stringify(d)), id: nid('d') }; const old = d.folio; c.folio = String(fo++); b.docs.push(c);
@@ -651,7 +651,8 @@ Object.assign(ACT, {
   bkShare: el => { const ds = selDocs(el.dataset.id); shareModal(ds.length === 1 ? ds[0].title : plural(ds.length, 'document'), `${location.origin}${location.pathname}#/file/${el.dataset.id}/letter/${ds[0].id}`); },
   bkMove: el => moveFolioModal(el.dataset.id),
   bkCopy: el => pickFileModal('Copy to File', `A copy goes into the other file; the original stays here.`, 'bkCopySave', el.dataset.id),
-  bkMoveSave: el => { const to = $('#pf-f').value, ap = $('#pf-ap').value, err = $('#pf-err');
+  bkMoveSave: el => { const to = val('pp-mv-val'), ap = $('#pf-ap').value, err = $('#pf-err');
+    if (!to || to === el.dataset.id) { err.textContent = 'Choose the right file: the class, then the file.'; err.hidden = false; return; }
     if (!ap) { err.textContent = 'Choose who approved the transfer – their name and signature go on the slip.'; err.hidden = false; return; }
     bkTransfer(el.dataset.id, to, true, { approver: ap, reason: $('#pf-why').value.trim() }); },
   bkCopySave: el => bkTransfer(el.dataset.id, $('#pf-f').value, false),

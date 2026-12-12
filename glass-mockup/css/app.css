@@ -3167,3 +3167,23 @@ html { zoom: var(--z); }
 @media (max-width: 640px) { .pf-row { flex-direction: column; align-items: flex-start; gap: 6px; } }
 .hr-new-row { display: flex; justify-content: flex-end; margin: 0 0 14px; }
 .hr-toolbar { margin-bottom: 22px; }
+
+/* ---------- File plan: class → sub-class → file → sub-file ---------- */
+.plan-pick { display: grid; gap: 10px; }
+.plan-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px 14px; }
+.plan-steps .field { margin: 0; }
+.plan-note { display: flex; gap: 8px; align-items: flex-start; margin: 0; padding: 10px 12px; border-radius: 14px; background: rgba(0,127,123,.07); font-size: 13.5px; color: var(--ink-2); }
+.plan-note svg { flex: none; width: 16px; height: 16px; margin-top: 2px; color: var(--primary, #007F7B); }
+.nf-lead { margin: 0 0 4px; font-size: 13.5px; }
+.form-note.ok { color: #1f6b4a; }
+.lc-plan { grid-column: 1 / -1; }
+.plan-tree { display: grid; gap: 8px; }
+.pt-class { border-radius: 16px; background: rgba(255,255,255,.7); padding: 10px 14px; }
+.pt-class summary { cursor: pointer; font-size: 14.5px; }
+.plan-tree ul { list-style: none; margin: 6px 0 0; padding-left: 18px; border-left: 1px dashed rgba(0,0,0,.12); }
+.plan-tree li { margin: 4px 0; font-size: 13.5px; }
+.plan-tree li > span, .plan-tree li > a { margin-right: 10px; }
+.pt-subclass > .pt-name { font-weight: 700; }
+.pt-ref { color: var(--ink-3); font-size: 12px; }
+.pt-lvl { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); }
+.pt-open { font-size: 12px; font-weight: 600; }

@@ -92,10 +92,10 @@ function adminTab(tab, head) {
       <div class="tpl-prev"><div class="page${o.logo ? '' : ' no-logo'}${o.letterhead ? '' : ' no-lh'}"><div class="content">${tplHTML(cur === 'minutes' || cur === 'notice' ? 'memo' : cur, ctx)}</div></div></div></div>`;
   }
   if (tab === 'classes') {
-    const C = S.classes || [];
-    return head('listChecks', 'Classification Scheme', reg ? `<span class="row-btns"><button class="btn btn-light btn-sm" data-act="clsTemplate">${ic('download')} Download template</button><label class="btn btn-primary btn-sm">${ic('upload')} Upload classification<input type="file" class="sr" accept=".csv,text/csv" data-change="clsUpload"></label></span>` : '')
-      + `<p class="set-note">The classes and sub-classes used to classify correspondence when it is uploaded. Upload the scheme as a CSV file with three columns – <b>Code, Class, Sub-class</b> – one row per sub-class. From Excel, use <b>Save As → CSV</b>. Uploading replaces the current scheme.</p>
-      ${simpleTable(['Code', 'Class', 'Sub-classes'], C.map(c => `<tr><td class="mono"><b>${esc(c.code)}</b></td><td>${esc(c.name)}</td><td><div class="x-chips">${c.subs.map(x => `<span class="chip ghost">${esc(x)}</span>`).join('')}</div></td></tr>`), 'No classification scheme yet. Upload one.', { key: 'classes', search: 'Search classes – code, class or sub-class' })}`;
+    const T = planTree(), nFiles = T.classes.reduce((a, c) => a + countLeaves(c), 0);
+    return head('listChecks', 'Classification Scheme (file plan)', reg ? `<span class="row-btns"><button class="btn btn-light btn-sm" data-act="clsTemplate">${ic('download')} Download as CSV</button><label class="btn btn-primary btn-sm">${ic('upload')} Upload file plan<input type="file" class="sr" accept=".csv,text/csv" data-change="clsUpload"></label></span>` : '')
+      + `<p class="set-note">${T.classes.length} class${T.classes.length === 1 ? "" : "es"} and ${plural(nFiles, 'file')}. A new file starts by choosing its class, then its sub-class and file (and sub-file, if any); filing a letter does the same. The level comes from the reference number: <span class="mono">SDMS/ADM/1</span> class › <span class="mono">SDMS/ADM/1/1</span> sub-class › <span class="mono">SDMS/ADM/1/1/15</span> file › <span class="mono">SDMS/HR/5/1/13/1</span> sub-file. Upload the plan as a CSV with two columns – <b>Name, Reference Number</b> – one row per entry; uploading replaces the current plan.</p>
+      ${planTreeHTML()}`;
   }
   if (tab === 'covers') {
     const c = A.cover, sample = { id: 'cover-sample', ref: 'MOH/ADM/001/2026', vol: '1', name: 'Sample file subject', cover: { h1: c.h1, h2: c.h2, dept: 'Directorate of Administration', color: c.color }, movements: [] };
@@ -141,7 +141,7 @@ function adRuleModal(r) {
 Object.assign(ACT, {
   prefTheme: el => { themePref = el.dataset.k; const root = document.documentElement; root.classList.add('qb-theme-transition'); applyThemePref(); setTimeout(() => root.classList.remove('qb-theme-transition'), 500); render(); },
   prefFontStyle: el => { fontStyle = el.dataset.k; try { localStorage.setItem('edrms-font-style', fontStyle); } catch (e) { /* storage blocked */ } applyFont(); render(); toast(`Font style: ${FONT_STYLES.find(f => f[0] === fontStyle)[1]}`); },
-  clsTemplate: () => saveFile('Classification scheme template.csv', ['Code,Class,Sub-class', ...(S.classes || []).flatMap(c => c.subs.map(x => [c.code, c.name, x].map(v => `"${v.replace(/"/g, '""')}"`).join(',')))].join('\n'), 'text/csv'),
+  clsTemplate: () => saveFile('File plan.csv', ['Name,Reference Number', ...(S.planRows || FILE_PLAN).map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(','))].join('\n'), 'text/csv'),
   prefFont: el => { fontPref = el.dataset.k; try { localStorage.setItem('edrms-font', fontPref); } catch (e) { /* storage blocked */ } applyFont(); render(); toast(`Font size: ${FONT_SIZES.find(f => f[0] === fontPref)[1]}`); },
   adLock: el => { const d = getFile(el.dataset.f).docs.find(x => x.id === el.dataset.d); d.locked = !d.locked; save(); render(); toast(d.locked ? `${d.title} locked – it can no longer be edited` : `${d.title} unlocked`); },
   adRet: el => { const d = getFile(el.dataset.f).docs.find(x => x.id === el.dataset.d);
@@ -175,11 +175,10 @@ document.addEventListener('change', e => {
   file.text().then(txt => {
     const cells = line => { const out = []; let cur = '', q = false; for (const ch of line) { if (ch === '"') q = !q; else if (ch === ',' && !q) { out.push(cur.trim()); cur = ''; } else cur += ch; } out.push(cur.trim()); return out; };
     const rows = txt.split(/\r?\n/).map(cells).filter(r => r.some(Boolean));
-    if (rows.length && /code/i.test(rows[0][0])) rows.shift();
-    const map = new Map();
-    rows.forEach(([code, name, sub]) => { if (!code || !name) return; const c = map.get(code.toUpperCase()) || { code: code.toUpperCase(), name, subs: [] }; if (sub && !c.subs.includes(sub)) c.subs.push(sub); map.set(c.code, c); });
-    if (!map.size) { toast('No classes found. Check the file has Code, Class and Sub-class columns.'); return; }
-    S.classes = [...map.values()]; save(); render(); toast(`Classification uploaded: ${map.size} classes, ${S.classes.reduce((a, c) => a + c.subs.length, 0)} sub-classes.`);
+    if (rows.length && /name|code/i.test(rows[0][0])) rows.shift();
+    const plan = rows.map(r => [r[0], r[1]]).filter(([n, r]) => n && r && /\//.test(r));
+    if (!plan.length) { toast('No entries found. The file needs two columns: Name, Reference Number.'); return; }
+    S.planRows = plan; save(); render(); const T = planTree(); toast(`File plan uploaded: ${T.classes.length} class${T.classes.length === 1 ? "" : "es"}, ${plan.length} entries.`);
   });
 });
 document.addEventListener('change', e => { const k = e.target.dataset.tplopt; if (!k) return; const [kind, opt] = k.split(':'); S.admin.tpls[kind][opt] = e.target.checked; save(); render(); });

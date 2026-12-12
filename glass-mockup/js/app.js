@@ -1701,8 +1701,8 @@ function viewRecords(q) {
     body = `<section class="set-panel glass lc-card">
         <div class="lc-grid">
           <div class="field"><label for="rq-type">What do you want to do?</label><select class="select" id="rq-type" data-change="recType">${Object.entries(REC_TYPES).map(([k, [l]]) => `<option value="${k}" ${R.type === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
-          ${R.type === 'OPEN' ? `<div class="field"><label for="rq-series">Reference series <span class="req">*</span></label><input class="input mono" id="rq-series" placeholder="e.g. MOH/ADM/1/1" value="${esc(R.series)}" data-rec="series"><span class="hint">The next number in this series is given on approval.</span></div>
-          <div class="field"><label for="rq-subj">Subject of the file <span class="req">*</span></label><input class="input" id="rq-subj" value="${esc(R.subject)}" data-rec="subject"></div>`
+          ${R.type === 'OPEN' ? `<div class="field lc-span2 lc-plan"><span class="label">Where it sits in the file plan <span class="req">*</span></span>${planPicker('rq', 'new', 'Choose the class, then the sub-class (if it has one), then give the subject of the file.')}
+          ${planLeaf('rq') && planCurrent(planLeaf('rq')) ? `<span class="hint">${ic('info')} This file is already open (Vol. ${esc(planCurrent(planLeaf('rq')).vol)}). For more space, open a new volume – no approval is needed.</span>` : ''}</div>`
           : `<div class="field lc-span2"><label for="rq-file">File <span class="req">*</span></label><select class="select" id="rq-file" data-change="recFile"><option value="">Select a file…</option>${pool.map(f => `<option value="${f.id}" ${R.fileId === f.id ? 'selected' : ''}>${esc(f.ref)} — ${esc(f.name)}</option>`).join('')}</select>${R.type === 'DISPOSE' ? `<span class="hint">${pool.length ? '' : 'Only closed files can be disposed of. Close the file first. '}Files under legal hold are not listed – they are suspended from disposal.</span>` : !pool.length ? '<span class="hint">There are no open files.</span>' : ''}</div>`}
           <div class="field ${R.type === 'DISPOSE' && R.reason === ARCHIVES ? 'lc-span2' : 'lc-span3'}"><label for="rq-reason">Reason <span class="req">*</span></label><select class="select" id="rq-reason" data-change="recReason"><option value="">Select a reason…</option>${REC_REASONS[R.type].map(x => `<option ${R.reason === x ? 'selected' : ''}>${x}</option>`).join('')}</select></div>
           ${R.type === 'DISPOSE' && R.reason === ARCHIVES ? `<div class="field"><label for="rq-box">Archival carton box number <span class="req">*</span></label><input class="input mono" id="rq-box" placeholder="e.g. KNA/MOH/2026/014" value="${esc(R.box || '')}" data-rec="box"><span class="hint">The box the file is packed in for the National Archives.</span></div>` : ''}
@@ -1897,8 +1897,6 @@ function viewUpload(q) {
         <div class="two"><div class="field"><label for="um-sender_ref_no">Reference Number ${tip('The sender’s own reference, as printed on the letter.')} ${ai('sender_ref_no')}</label><input class="input ${cls('sender_ref_no')}" id="um-sender_ref_no" data-um="sender_ref_no" value="${esc(m.sender_ref_no)}" placeholder="e.g. KNH/ADM/22/14"></div>
           <div class="field"><label for="um-sender_ref_date">Reference Date ${tip('The date written on the letter.')} ${ai('sender_ref_date')}</label><input class="input ${cls('sender_ref_date')}" type="date" id="um-sender_ref_date" data-um="sender_ref_date" value="${esc(m.sender_ref_date)}"></div></div>
         <div class="field"><label for="um-subject">Subject <span class="req">*</span> ${ai('subject')}</label><input class="input ${cls('subject')}" id="um-subject" data-um="subject" value="${esc(m.subject)}" placeholder="What the letter is about"></div>
-        <div class="two"><div class="field"><label for="um-class">Classification ${tip('The class in the classification scheme. Upload or change the scheme in Settings › Classification Scheme.')}</label><select class="select" id="um-class" data-change="umClass"><option value="">Choose a class…</option>${(S.classes || []).map(c => `<option value="${c.code}" ${m.class_code === c.code ? 'selected' : ''}>${esc(c.code)} – ${esc(c.name)}</option>`).join('')}</select></div>
-          <div class="field"><label for="um-subclass">Sub-classification</label><select class="select" id="um-subclass" data-um="subclass" ${m.class_code ? '' : 'disabled'}><option value="">${m.class_code ? 'Choose a sub-class…' : 'Choose a class first'}</option>${(classOf(m.class_code)?.subs || []).map(x => `<option ${m.subclass === x ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></div></div>
         ${f && f.registry === 'hr' ? `<div class="field"><label for="um-hr_cat">HR letter category <span class="req">*</span> ${tip('What kind of personnel letter this is. Used to sort the letters in HR files.')}</label><select class="select" id="um-hr_cat" data-um="hr_cat"><option value="">Choose a category…</option>${HR_CATS.map(x => `<option ${m.hr_cat === x ? 'selected' : ''}>${x}</option>`).join('')}</select></div>` : ''}
         ${f ? `<div class="field"><span class="label">Where Filed ${tip('The file this document goes into. It becomes the next folio there.')}</span>
           ${u.changing ? `<select class="select" data-change="upMoveFile" aria-label="Choose another file">${S.files.filter(ff => !ff.draft).map(ff => `<option value="${ff.id}" ${ff.id === u.fileId ? 'selected' : ''}>${esc(ff.name)} — ${esc(ff.ref)}</option>`).join('')}</select>`
@@ -2113,6 +2111,7 @@ const VIS_LABEL = { organization: 'Organization', department: 'Department', pers
 /* Who can see a file, as set in New File: everyone, one department, or only the person who made it */
 const canSee = f => f.visibility === 'personal' ? f.createdBy === meId() : f.visibility === 'department' ? (f.scopeDept || '') === me().dept || f.createdBy === meId() || role() === 'registry' : true;
 function newFileModal() {
+  if (!ui.newFile && ui.pick) delete ui.pick.nf;
   const nf = ui.newFile || (ui.newFile = { type: 'file', base: '', color: 'blue', visibility: 'organization', name: '', vol: '', ref: '', series: '', desc: '', dept: '', h1: '', h2: '', reg: me().registry || 'main', conf: 'Restricted', cab: '', shelf: '', parent: '', scopeDept: me().dept || '', req: '', err: '' });
   const vol = nf.type === 'volume', base = vol && nf.base && getFile(nf.base), parent = nf.parent && getFile(nf.parent), ty = false;
   const reqs = S.recReqs.filter(q => q.type === 'OPEN' && q.status === 'Approved' && !q.fileId);
@@ -2124,10 +2123,16 @@ function newFileModal() {
         ${vol ? `<div class="field"><label for="nf-base">File to continue <span class="req">*</span></label><select class="select" id="nf-base" data-change="nfBase"><option value="">Choose the file…</option>${S.files.filter(f => !f.draft && f.state !== 'Disposed').map(f => `<option value="${f.id}" ${nf.base === f.id ? 'selected' : ''}>${esc(f.name)} — ${esc(f.ref)} · Vol. ${esc(f.vol)}${liveDocs(f).length >= maxFolios() ? ' (full)' : ''}</option>`).join('')}</select>
             <span class="hint">${ic('info')} A new volume is the exception: it opens straight away, without approval. It keeps the subject, reference and confidentiality of the file.</span></div>
           ${base ? `<p class="form-note">${ic('layers')} Opens <b>${esc(base.name)}</b> <span class="mono">${esc(base.ref)}</span> · <b>Vol. ${esc(nextVol(base))}</b>. Vol. ${esc(base.vol)} has ${plural(liveDocs(base).length, 'folio')} of ${maxFolios()}.</p>` : ''}`
-        : `<div class="field"><label for="nf-req">Approved file-opening request <span class="req">*</span></label>${reqs.length ? `<select class="select" id="nf-req" data-change="nfReq"><option value="">Choose the approved request…</option>${reqs.map(q => `<option value="${q.id}" ${nf.req === q.id ? 'selected' : ''}>${esc(q.subject)} — ${esc(q.series)}</option>`).join('')}</select><span class="hint">Every new file is approved by the Director of Records first. Each request opens one file, and the reference number comes from the request.</span>`
-            : `<p class="form-note">There is no approved file-opening request waiting for its file. Ask for one under <a href="#/records" data-act="close">Files and records → Requests</a> (Open a new file). You can still save this file as a draft.</p>`}</div>
-          <div class="two" style="grid-template-columns:2fr 1fr"><div class="field"><label for="nf-name">Name / Subject <span class="req">*</span></label>${inp('name', 'e.g., Records management operations', 'Name')}</div><div class="field"><label for="nf-vol">Volume</label>${inp('vol', 'e.g., 1', 'Volume')}</div></div>
-          <div class="field"><label for="nf-ref">Reference No.</label><input class="input" id="nf-ref" value="${esc(nf.ref)}" placeholder="Given by the approved request" aria-label="Reference number" readonly><span class="hint">Fixed when the request was approved.</span></div>
+        : `<p class="muted nf-lead">Start with the class, then the sub-class (if it has one), then the subject of the file. Pick a subject from the plan or type a new one – the reference number follows.</p>
+          ${planPicker('nf', 'new')}
+          ${(() => { const leaf = planLeaf('nf'); if (!leaf) return ''; const cur = planCurrent(leaf), q = S.recReqs.find(x => x.type === 'OPEN' && x.planRef === leaf && !x.fileId && x.status !== 'Rejected');
+            return cur ? `<div class="instruction">${ic('folder')}<div><b>This file is already open</b> – ${esc(cur.name)} Vol. ${esc(cur.vol)}. <a href="#/file/${cur.id}" data-act="close">Open it</a>, or choose <b>New volume of a file</b> above.</div></div>`
+              : q && q.status === 'Approved' ? `<p class="form-note ok">${ic('checkCircle')}<span>Approved by the ${DIRECTOR_RECORDS} on ${fmtDay(q.decision)}. Create the file now.</span></p>`
+              : q ? `<p class="form-note">${ic('clock')}<span>Waiting for the ${DIRECTOR_RECORDS} to approve it (sent ${fmtDay(q.at)}).</span></p>`
+              : `<p class="form-note">${ic('info')}<span>Every new file is approved by the ${DIRECTOR_RECORDS} first. Press <b>Send for approval</b>; once approved, open this form again to create it.</span></p>`; })()}
+          <div class="two" style="grid-template-columns:2fr 1fr"><div class="field"><label for="nf-name">Name / Subject</label>${inp('name', 'Filled in from the file plan', 'Name')}</div><div class="field"><label for="nf-vol">Volume</label>${inp('vol', 'e.g., 1', 'Volume')}</div></div>
+          <div class="two"><div class="field"><label for="nf-ref">Reference No.</label><input class="input mono" id="nf-ref" value="${esc(nf.ref)}" placeholder="From the file plan" aria-label="Reference number" readonly></div>
+            <div class="field"><label for="nf-max">Maximum folios per volume</label><input class="input" type="number" min="10" max="1000" id="nf-max" data-nf="max" value="${esc(nf.max || maxFolios())}"><span class="hint">When it is full, the next volume opens automatically.</span></div></div>
           <div class="field"><label for="nf-desc">Description <span class="muted" style="font-weight:500">(optional)</span></label><textarea class="textarea" id="nf-desc" data-nf="desc" placeholder="What this file contains">${esc(nf.desc)}</textarea></div>`}
       </div>
       <div class="mstep"><div class="mstep-h"><i>2</i> File cover <small>See it take shape on the right</small></div>
@@ -2148,10 +2153,10 @@ function newFileModal() {
       </div>
     </div>
     <aside class="nf-preview"><div class="h">${ic('book')} Cover preview<small>Check it before you create the file</small></div><div id="nf-cover">${coverHTML(nfFile())}</div>
-      <p class="hint">${ic('info')} ${vol ? 'The new volume number shows on the cover.' : 'The reference number appears once you choose the approved request.'}</p></aside>
+      <p class="hint">${ic('info')} ${vol ? 'The new volume number shows on the cover.' : 'The reference number appears once you choose the file from the file plan.'}</p></aside>
       ${nf.err ? `<p class="form-err" role="alert" style="grid-column:1/-1">${esc(nf.err)}</p>` : ''}
     </div></div>
-    <div class="modal-f"><button class="btn btn-light" data-act="nfCancel">Cancel</button>${vol ? '' : `<button class="btn btn-outline" data-act="createFile" data-draft="1">${ic('fileEdit')} Save as draft</button>`}<button class="btn btn-primary" data-act="createFile">${ic(vol ? 'layers' : 'folderPlus')} ${vol ? 'Open new volume' : 'Create File'}</button></div>`, 'xwide', vol ? '#nf-base' : '#nf-name');
+    <div class="modal-f"><button class="btn btn-light" data-act="nfCancel">Cancel</button>${vol ? '' : `<button class="btn btn-outline" data-act="createFile" data-draft="1">${ic('fileEdit')} Save as draft</button>`}${!vol && planLeaf('nf') && !planCurrent(planLeaf('nf')) && !S.recReqs.some(x => x.type === 'OPEN' && x.planRef === planLeaf('nf') && !x.fileId && x.status === 'Approved') ? `<button class="btn btn-primary" data-act="nfSendApproval" ${S.recReqs.some(x => x.type === 'OPEN' && x.planRef === planLeaf('nf') && !x.fileId && x.status === 'Awaiting approval') ? 'disabled' : ''}>${ic('send')} Send for approval</button>` : `<button class="btn btn-primary" data-act="createFile">${ic(vol ? 'layers' : 'folderPlus')} ${vol ? 'Open new volume' : 'Create File'}</button>`}</div>`, 'xwide', vol ? '#nf-base' : '#nf-name');
 }
 const paintNf = () => { const c = $('#nf-cover'); if (c) c.innerHTML = coverHTML(nfFile()); };
 
@@ -2670,7 +2675,10 @@ const ACT = {
 
   /* new file */
   newFile: () => { ui.newFile = null; newFileModal(); },
-  newFileTy: el => { const q = S.recReqs.find(x => x.id === el.dataset.id); ui.newFile = null; newFileModal(); Object.assign(ui.newFile, { type: 'file', req: q.id, ref: nextInSeries(q.series), name: q.subject }); newFileModal(); },
+  newFileTy: el => { const q = S.recReqs.find(x => x.id === el.dataset.id); ui.newFile = null; newFileModal(); if (q.planRef) { if (planNode(q.planRef)) planSetPick('nf', q.planRef); else { planSetPick('nf', q.planRef.split('/').slice(0, -1).join('/')); ui.pick.nf.subj = q.subject; } } Object.assign(ui.newFile, { type: 'file', req: q.id, ref: q.planRef || nextInSeries(q.series), name: q.subject }); newFileModal(); },
+  nfSendApproval: () => { const leaf = planLeaf('nf'), name = planLeafName('nf'); if (!leaf || !name) return;
+    S.recReqs.push({ id: nid('rq'), type: 'OPEN', series: leaf, subject: ui.newFile.name || name, planRef: leaf, reason: 'New subject with no existing file', status: 'Awaiting approval', at: now(), by: meId() });
+    save(); newFileModal(); toast(`Sent for approval: ${name} (${leaf}). Create it here once the ${DIRECTOR_RECORDS} approves.`); },
   newVolume: el => { ui.newFile = null; newFileModal(); const b = getFile(el.dataset.id); if (b) volFrom(b); newFileModal(); },
   nfType: el => { const nf = ui.newFile; nf.type = el.dataset.k; nf.err = ''; if (nf.type === 'file') { nf.base = ''; nf.name = ''; nf.ref = ''; nf.vol = ''; } newFileModal(); },
   nfVis: el => { ui.newFile.visibility = el.dataset.k; ui.newFile.err = ''; if (el.dataset.k === 'personal') ui.newFile.series = ''; newFileModal(); },
@@ -2688,15 +2696,19 @@ const ACT = {
       b.nextVolId = f.id;
       S.files.unshift(f); save(); closeModal(); ui.newFile = null; go(`#/file/${f.id}`); toast(`Vol. ${f.vol} of ${f.name} opened. No approval was needed.`); return;
     }
+    let leaf = planLeaf('nf'); if (!leaf && nf.req) leaf = S.recReqs.find(x => x.id === nf.req)?.planRef || null;
+    if (leaf && !nf.req) { const q = S.recReqs.find(x => x.type === 'OPEN' && x.planRef === leaf && !x.fileId && x.status === 'Approved'); if (q) nf.req = q.id; }
+    if (!leaf && !asDraft && !nf.req) return fail('Choose the class (and sub-class), then give the subject of the file.');
     if (!nf.name.trim()) return fail('Name / Subject is required.');
-    if (!asDraft && !nf.req) return fail('Choose the approved file-opening request. Every new file is approved by the Director of Records first.');
+    if (!asDraft && !nf.req) return fail('This file is not approved yet. Send it for approval first.');
     if (nf.visibility === 'department' && !nf.parent && !nf.scopeDept) return fail('Please select a department.');
     const ref = nf.ref.trim();
     if (ref && S.files.some(f => f.ref.toLowerCase() === ref.toLowerCase() && String(f.vol) === String(nf.vol.trim() || '1'))) { toast('That reference number is already in use'); return; }
     const f = { id: nid('f'), name: nf.name.trim(), ref, vol: nf.vol.trim() || '1', registry: nf.reg, type: 'original', cover: { color: nf.color, dept: nf.dept.trim(), h1: nf.h1.trim(), h2: nf.h2.trim() },
       createdBy: meId(), created: now(), visibility: nf.parent ? (getFile(nf.parent)?.visibility || 'organization') : nf.visibility, scopeDept: nf.visibility === 'department' ? (nf.parent ? getFile(nf.parent)?.scopeDept : nf.scopeDept) : '', confidentiality: nf.conf, description: nf.desc.trim(), stage: 'registry', withUser: 'registry', sentBy: meId(),
-      updated: now(), movements: [], docs: [], cabinet: nf.cab.trim(), shelf: nf.shelf.trim(), parent: nf.parent, draft: asDraft };
+      updated: now(), movements: [], docs: [], cabinet: nf.cab.trim(), shelf: nf.shelf.trim(), parent: nf.parent, draft: asDraft, planRef: leaf || undefined, maxFolios: +nf.max || undefined };
     if (nf.req && !asDraft) { const q = S.recReqs.find(x => x.id === nf.req); if (q) q.fileId = f.id; }
+    if (leaf && !asDraft) planAdd(leaf, f.name);
     S.files.unshift(f); save(); closeModal(); ui.newFile = null;
     if (asDraft) { ui.files.show = 'drafts'; go('#/files'); toast('Saved as a draft – find it under Show → Draft files'); return; }
     if (parseHash().parts[0] === 'upload') { ui.upload.fileId = f.id; render(); } else go(`#/file/${f.id}`);
@@ -2760,13 +2772,14 @@ const ACT = {
   hoAckSave: el => { const h = S.handovers.find(x => x.id === el.dataset.id); const v = $('#rk').value.trim(); if (v) getFile(h.fileId).location = v; h.status = 'CLOSED'; h.closed = now(); save(); closeModal(); render(); toast('Return acknowledged.'); },
   recSend: () => {
     const R = ui.rec;
-    R.err = R.type === 'OPEN' ? (!R.series.trim() ? 'Enter the reference series.' : !R.subject.trim() ? 'Enter the subject of the file.' : '') : (!R.fileId ? 'Select a file.' : '');
+    if (R.type === 'OPEN') { const leaf = planLeaf('rq'); R.series = leaf || ''; R.subject = planLeafName('rq'); R.planRef = leaf; }
+    R.err = R.type === 'OPEN' ? (!R.series ? 'Choose the class (and sub-class), then give the subject of the file.' : planCurrent(R.series) ? 'This file is already open. Open a new volume instead.' : S.recReqs.some(x => x.type === 'OPEN' && x.planRef === R.series && !x.fileId && x.status !== 'Rejected') ? 'This file has already been asked for.' : '') : (!R.fileId ? 'Select a file.' : '');
     if (!R.err && !R.reason) R.err = 'Select a reason.';
     if (!R.err && R.type === 'DISPOSE' && getFile(R.fileId)?.legalHold) R.err = 'This file is under legal hold, so it is suspended from disposal.';
     if (!R.err && R.type === 'DISPOSE' && R.reason === ARCHIVES && !(R.box || '').trim()) R.err = 'Enter the archival carton box number.';
     if (R.err) { render(); return; }
-    S.recReqs.push({ id: nid('q'), type: R.type, series: R.series.trim(), subject: R.subject.trim(), fileId: R.type === 'OPEN' ? null : R.fileId, reason: R.reason, box: R.type === 'DISPOSE' && R.reason === ARCHIVES ? R.box.trim() : '', status: 'Awaiting approval', at: now(), by: meId() });
-    Object.assign(R, { series: '', subject: '', fileId: '', reason: '', box: '', err: '' }); save(); render(); toast('Sent for approval.');
+    S.recReqs.push({ id: nid('q'), type: R.type, series: R.series.trim(), subject: R.subject.trim(), planRef: R.type === 'OPEN' ? R.planRef : undefined, fileId: R.type === 'OPEN' ? null : R.fileId, reason: R.reason, box: R.type === 'DISPOSE' && R.reason === ARCHIVES ? R.box.trim() : '', status: 'Awaiting approval', at: now(), by: meId() });
+    Object.assign(R, { series: '', subject: '', fileId: '', reason: '', box: '', err: '' }); if (ui.pick) delete ui.pick.rq; save(); render(); toast('Sent for approval.');
   },
   /* The Director of Records decides; closing makes the file semi-active, disposal waits for the National Archives certificate */
   recDecide: el => {
@@ -3008,7 +3021,7 @@ const ACT = {
   openDrafts: (el, e) => { e.preventDefault(); const d = S.drafts.pop(); if (d) { ui.upload = { ...d }; save(); render(); toast('Draft restored'); } },
   upClearFile: () => { ui.upload.fileId = ''; render(); },
   upSave: el => {
-    const u = ui.upload, f = getFile(u.fileId);
+    const u = ui.upload; let f = getFile(u.fileId);
     u.metas.forEach(m => { m._hr = !!(f && f.registry === 'hr'); });
     for (let i = 0; i < u.metas.length; i++) { const err = validateMeta(u.metas[i]); if (err) { u.idx = i; u.err = err; render(); return; } }
     if (!f) {   /* version 2 journey: a new letter, not in a file yet */
@@ -3029,7 +3042,7 @@ const ACT = {
       else toast(`${made.length === 1 ? 'Letter saved' : plural(made.length, 'letter') + ' saved'}. Send ${made.length === 1 ? 'it' : 'them'} to a Marking Officer when ready.`);
       return;
     }
-    if (liveDocs(f).length + u.files.length > maxFolios()) { u.err = `${f.name} Vol. ${f.vol} can take only ${Math.max(0, maxFolios() - liveDocs(f).length)} more folio${maxFolios() - liveDocs(f).length === 1 ? '' : 's'} (a volume holds ${maxFolios()}). Open a new volume, then file the rest there.`; render(); return; }
+    if (liveDocs(f).length + u.files.length > fileMax(f)) { f = roomFor(f, u.files.length); u.fileId = f.id; }   /* full: the next volume opens automatically */
     let folio = parseInt(nextFolio(f), 10);
     let serial = S.files.flatMap(ff => ff.docs).filter(d => d.kind !== 'response').length;
     const added = u.files.map((x, i) => {

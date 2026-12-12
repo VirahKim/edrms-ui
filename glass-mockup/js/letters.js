@@ -131,10 +131,8 @@ function viewLetterItem(q) {
   else if (r === 'registry' && l.stage === 'marked' && l.hr && typeof hrFileAct === 'function') act = hrFileAct(l);
   else if (r === 'registry' && l.stage === 'marked') {
     const files = inRegistryFiles();
-    act = `<h3>Next: file this ${letterKind(l).toLowerCase()}</h3><p class="muted">Choose the file it belongs in. It becomes the next folio there, with the marking as its first minute.</p>
-      <div class="field"><label for="lf-file">File <span class="req">*</span></label><select class="select" id="lf-file" data-change="letterFilePick"><option value="">Search or select file…</option>${files.map(ff => `<option value="${ff.id}" ${ui.lfFile === ff.id ? 'selected' : ''}>${esc(ff.name)} — ${esc(ff.ref)}${['action', 'delegated'].includes(ff.stage) && ff.withUser ? ` (now with the ${esc(person(ff.withUser).name)})` : ''}</option>`).join('')}</select>
-      ${(() => { const ff = getFile(ui.lfFile); return ff && ['action', 'delegated', 'marking'].includes(ff.stage) ? `<span class="hint">${ic('info')} This file is with the ${esc(person(ff.withUser).name)} at the moment. The letter is still filed in it as the next folio, and they are told.</span>` : ''; })()}
-        <span class="hint">${ui.lfFile && getFile(ui.lfFile) ? `It will be folio ${nextFolio(getFile(ui.lfFile))} in ${esc(getFile(ui.lfFile).name)}.` : 'Every open file is listed, including files that are with an Action Officer.'}</span></div>
+    act = `<h3>Next: file this ${letterKind(l).toLowerCase()}</h3><p class="muted">Start with the class, then the sub-class, file and sub-file. It becomes the next folio in the open volume, with the marking as its first minute.</p>
+      <div class="field"><span class="label">Where it goes in the file plan <span class="req">*</span></span>${planPicker('lf', 'file', 'Choose the class, then the sub-class and file. It goes into the open volume.')}</div>
       <button class="btn btn-primary" data-act="letterFile" data-id="${l.id}">${ic('archive')} File this ${letterKind(l).toLowerCase()}</button>`;
   } else if (r === 'registry' && l.stage === 'filed') act = `<h3>Next: send it to the Action Officer</h3><p class="muted">Filed as folio ${esc(l.folio)} in ${f ? esc(f.name) : 'the file'}. It was marked to ${esc(person(mk.to).name)}; choose the Action Officer the whole file goes to.</p>
       <div class="lt-btns"><button class="btn btn-primary" data-act="letterSendAction" data-id="${l.id}">${ic('send')} Send to Action Officer</button>${f ? `<a class="btn btn-light" href="#/file/${f.id}/doc/${l.docId}">${ic('folder')} Open in file</a>` : ''}</div>`;
@@ -330,9 +328,10 @@ Object.assign(ACT, {
     save(); go('#/queue'); toast('Marked, signed and sent back to the Registry.');
   },
   letterFile: el => {
-    const l = getLetter(el.dataset.id), f = getFile(val('lf-file'));
+    const l = getLetter(el.dataset.id); let f = getFile(val('lf-file') || val('pp-lf-val'));
     if (!l) return;
-    if (!f) { toast('Choose the file this letter goes into.'); $('#lf-file')?.focus(); return; }
+    if (!f) { toast('Choose the class, then the file this letter goes into.'); $('#pp-lf-cls')?.focus(); return; }
+    f = roomFor(f, 1);   /* full: the next volume opens automatically */
     const folio = nextFolio(f);
     const d = { id: nid('d'), folio, title: l.title, kind: 'letter', mime: 'PDF', from: l.from, date: l.received, edms: 'EDMS-0001-2026-' + String(S.seq + 40).padStart(7, '0'), pages: l.pages, sizeKB: 240,
       minutes: [], stickies: [], signed: false, status: 'filed', to: 'The Principal Secretary, State Department for Medical Services', subject: l.title.toUpperCase(), body: LOREM,
