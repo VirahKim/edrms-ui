@@ -1,6 +1,6 @@
 <svg width="349" height="349" viewBox="0 0 349 349" fill="none" xmlns="http://www.w3.org/2000/svg">
 <g filter="url(#filter0_di_73_1388)">
-<rect x="105.516" y="74.3712" width="90.9711" height="90.9711" rx="31" transform="rotate(-14 105.516 74.3712)" fill="#00827E"/>
+<rect x="105.516" y="74.3712" width="90.9711" height="90.9711" rx="31" transform="rotate(-14 105.516 74.3712)" fill="#0052BD"/>
 <rect x="105.516" y="74.3712" width="90.9711" height="90.9711" rx="31" transform="rotate(-14 105.516 74.3712)" fill="url(#paint0_linear_73_1388)" fill-opacity="0.8"/>
 </g>
 <g filter="url(#filter1_di_73_1388)">
@@ -54,7 +54,7 @@
 <feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_73_1388" result="shape"/>
 </filter>
 <linearGradient id="paint0_linear_73_1388" x1="181.485" y1="158.233" x2="92.7019" y2="101.137" gradientUnits="userSpaceOnUse">
-<stop stop-color="#00827E"/>
+<stop stop-color="#0052BD"/>
 <stop offset="0.854947" stop-color="#212A4B"/>
 </linearGradient>
 </defs>

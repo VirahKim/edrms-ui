@@ -500,3 +500,8 @@ Built from the live Admin Center (Users, Roles, Security Audit, Organization Set
 - **Organisation settings** – cards for Routing roles, Org stamps, Signing & stamping security, File plan, Users and Security audit.
 - **Org stamps** – stamp images and who may apply each one; **Signing security** – one-time code switches for signatures and stamps.
 The admin only sees the admin pages, Settings and Q-BITS AI.
+
+## Main colour: login blue (#0052BD)
+- The main colour is now the login page blue **#0052BD** instead of teal: buttons, active tabs, top bar, page headers, tile icons, avatars and the mountain backdrop.
+- **Side nav** – ERM style: a gradient from the login blue at the top to white at the bottom; the open page is a solid blue pill.
+- The **Q-BITS AI** buttons (side-nav button, bottom-right hub) and the AI suggestion card stay teal.
