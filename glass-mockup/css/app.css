@@ -3187,3 +3187,22 @@ html { zoom: var(--z); }
 .pt-ref { color: var(--ink-3); font-size: 12px; }
 .pt-lvl { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); }
 .pt-open { font-size: 12px; font-weight: 600; }
+
+/* Correspondence: joined filter segments above the table, as on the live system */
+.ct-seg { display: inline-flex; gap: 0; padding: 0; margin: 0 0 16px; border-radius: 999px; background: rgba(255,255,255,.35); border: 1px solid rgba(0,95,92,.35); overflow: hidden; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.ct-seg::-webkit-scrollbar { display: none; }
+.ct-seg a { height: 44px; padding: 0 16px; border-radius: 0; font-size: 17px; font-weight: 500; color: rgba(14,21,37,.62); border-left: 1px solid rgba(0,95,92,.35); white-space: nowrap; flex-shrink: 0; }
+.ct-seg a:first-child { border-left: 0; border-radius: 999px 0 0 999px; }
+.ct-seg a:last-child { border-radius: 0 999px 999px 0; }
+.ct-seg a .n { min-width: 30px; height: 26px; padding: 0 9px; background: rgba(255,255,255,.85); color: var(--ink); font-size: 13px; font-weight: 600; }
+.ct-seg a.on { background: #2f7f78; color: #fff; box-shadow: none; border-radius: 999px; }
+.ct-seg a.on .n { background: #fff; color: var(--ink); }
+.ct-seg a.on + a { border-left-color: transparent; }
+@media (max-width: 640px) { .ct-seg { display: flex; } .ct-seg a { flex: 0 0 auto; font-size: 15px; padding: 0 12px; } }
+/* Correspondence main tabs: one glass bar, the open tab white (as on the live system) */
+.ct-head .set-tabs { padding: 10px; border-radius: 999px; background: rgba(255,255,255,.35); border: 1px solid rgba(255,255,255,.65); box-shadow: inset 0 1px 0 rgba(255,255,255,.6); gap: 6px; }
+.ct-head .set-tabs .set-tab { background: transparent; border-color: transparent; box-shadow: none; color: var(--ink); font-size: 17px; }
+.ct-head .set-tabs .set-tab.on { background: #fff; color: #1f6b65; box-shadow: 0 6px 16px rgba(4,48,46,.12); }
+.ct-head .set-tabs .set-tab.on svg { color: #1f6b65; }
+.ct-head .set-tabs .set-tab .count { background: #d32f2f; }
+[data-theme="dark"] .ct-head .set-tabs .set-tab.on { background: var(--surface); color: var(--ink); }

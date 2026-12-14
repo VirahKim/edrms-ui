@@ -475,3 +475,8 @@ The ministry's file plan (from the shared sheet) is built in: **class › sub-cl
 - **Filing a letter** (Registry, after marking) and **moving a folio to the right file** use the same steps: class › sub-class › file › sub-file, then it goes into the open volume. Files not in the plan are listed under *Files not in the file plan*.
 - **Settings → Classification Scheme** shows the file plan as a tree (with links to open files) and takes an upload as CSV with two columns, *Name, Reference Number* – the same layout as the shared sheet.
 - The upload form has **no classification** fields (as asked); HR letters still take an HR letter category.
+
+## Correspondence page (as on the live system)
+- One glass bar of tabs – **Pending circulation**, **Marking Officer**, **Action Officer** – the open tab white, each with a red count.
+- Under it, joined filter segments with counts: Marking Officer → **All · Sent · Marked**; Action Officer → **All · To send · With Action Officer · Actioned**. *To send* lists letters already filed and waiting to go to the Action Officer (two in the demo), each with **Send to Action Officer**.
+- Rows show the letter or document with its file reference and the sender's reference (e.g. `MOH/ADM/011 · Ref ACME/TND/2026/12`).

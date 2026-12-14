@@ -60,6 +60,19 @@ function ensureLetters() {
   save();
 }
 ensureLetters();
+/* Two letters already filed and waiting to go to the Action Officer (the "To send" filter) */
+(function seedFiledLetters() {
+  if (!S.letters || S.letters.some(l => l.id === 'L5')) return;
+  const mk = (id, serial, title, from, ref, fid, to, ins, d) => { const f = getFile(fid); if (!f) return;
+    const folio = nextFolio(f), doc = { id: nid('d'), folio, title, kind: 'letter', mime: 'PDF', from, date: daysAgo(d + 1, 9, 5), edms: 'EDMS-0001-2026-' + String(90 + serial).padStart(7, '0'), pages: 2, sizeKB: 220,
+      minutes: [], stickies: [], signed: true, status: 'filed', to: 'The Principal Secretary, State Department for Medical Services', subject: title.toUpperCase(), body: LOREM, uploadedBy: 'john', senderRef: ref, serial, confidentiality: 'Restricted', restricted: [], crossRefs: [], enclosures: [] };
+    f.docs.push(doc); addMinute(f, doc, `${person(to).title} – ${ins}`, 'vera', { ink: 'red' });
+    S.letters.push({ id, serial, title, from, senderRef: ref, received: daysAgo(d + 1, 9, 5), pages: 2, conf: 'Restricted', stage: 'filed', uploadedBy: 'john', fileId: f.id, docId: doc.id, folio,
+      marking: { to, ins, by: 'vera', at: daysAgo(d, 11) }, movements: [{ date: daysAgo(d + 1, 10), from: 'john', to: 'vera' }, { date: daysAgo(d, 11, 5), from: 'vera', to: 'registry' }, { date: daysAgo(d, 14), from: 'registry', to: 'registry', note: `Filed as folio ${folio} in ${f.name}` }] }); };
+  mk('L5', 27, 'Request for Vaccine Storage Audit', 'Kenya Medical Supplies Authority', 'KEMSA/QA/2026/77', 'f4', 'virah', 'Arrange the audit with KEMSA and report back.', 1);
+  mk('L6', 26, 'Tender Clarification – Cold Boxes', 'ACME Company Ltd', 'ACME/TND/2026/12', 'f7', 'otieno', 'Reply to the clarification before the tender closes.', 2);
+  save();
+})();
 /* HR correspondence for the Director, HR (as on the live system): personnel letters the Registry marked as HR Correspondence */
 function ensureHrLetters() {
   if (!S.letters || S.letters.some(l => l.id === 'H1')) return;
@@ -178,9 +191,10 @@ const CORR_SUB = {
     received: 'Marked letters that came back to you. Next: file each one, then send the file to the Action Officer.',
   },
   action: {
-    all: 'All files sent to Action Officers, and the ones that came back.',
+    all: 'Everything for Action Officers: letters to send, files with them, and the ones they have actioned.',
+    tosend: 'Filed and ready. Send each one to the Action Officer it was marked to.',
     sent: 'Files the Action Officers are still working on.',
-    received: 'Finished files that came back to you. Next: send out the reply or file it away.',
+    received: 'Actioned files that came back to you. Next: send out the reply or file it away.',
   },
 };
 const isActionOfficer = id => PEOPLE[id] && PEOPLE[id].role === 'action';
@@ -200,26 +214,29 @@ function markingItems() {
   return out.sort((a, b) => b.at.localeCompare(a.at));
 }
 function actionItems() {
-  return S.files.filter(f => !f.draft && (f.movements.some(m => isActionOfficer(m.to)) || ['action', 'returned_action'].includes(f.stage))).map(f => {
+  const toSend = (S.letters || []).filter(l => l.stage === 'filed').map(l => { const f = l.fileId && getFile(l.fileId);
+    return { kind: letterKind(l), state: 'tosend', at: (l.movements[l.movements.length - 1] || {}).date || l.received, title: l.title, sub: `${f ? f.ref : letterNo(l)} · Ref ${l.senderRef || '—'}`, href: letterOpen(l), from: l.from,
+      status: ['To send', 't-amber'], sent: null, back: null, to: l.marking ? `${person(l.marking.to).title} – ${l.marking.ins}` : '—', btn: `<button class="btn btn-primary btn-xs" data-act="letterSendAction" data-id="${l.id}">${ic('send')} Send to Action Officer</button>` }; });
+  return [...toSend, ...S.files.filter(f => !f.draft && (f.movements.some(m => isActionOfficer(m.to)) || ['action', 'returned_action'].includes(f.stage))).map(f => {
     const sent = [...f.movements].reverse().find(m => isActionOfficer(m.to)) || { date: f.updated, to: f.withUser };
     const back = [...f.movements].reverse().find(m => isActionOfficer(m.from) && m.to === 'registry');
     const state = f.stage === 'action' ? 'sent' : f.stage === 'returned_action' ? 'received' : 'done';
-    const status = state === 'sent' ? [f.delegatedBy ? 'Delegated' : 'With Action Officer', 't-blue'] : state === 'received' ? ['Returned from action', 't-amber'] : [STAGES[f.stage]?.short || 'In Registry', 't-grey'];
+    const status = state === 'sent' ? [f.delegatedBy ? 'Delegated' : 'With Action Officer', 't-blue'] : state === 'received' ? ['Actioned', 't-green'] : [STAGES[f.stage]?.short || 'In Registry', 't-grey'];
     const letter = (S.letters || []).find(l => l.fileId === f.id && l.stage === 'action');
     const btn = state === 'received' ? `<button class="btn btn-primary btn-xs" data-act="fileAway" data-id="${f.id}">${ic('archive')} File away</button><a class="btn btn-light btn-xs" href="#/file/${f.id}">${ic('folder')} Open</a>` : `<a class="btn btn-light btn-xs" href="#/file/${f.id}">${ic('folder')} Open</a>`;
     return { kind: 'File', state, at: (back || sent).date, title: f.name, sub: f.ref + (letter ? ` · Letter: ${letter.title}` : ''), href: `#/file/${f.id}`, from: person(f.withUser === 'registry' ? (back ? back.from : sent.to) : f.withUser).name || '—',
-      status, sent: sent.date, back: back && back.date > sent.date ? back.date : null, to: f.instruction || '—', btn };
-  }).sort((a, b) => b.at.localeCompare(a.at));
+      status, sent: sent.date, back: back && back.date > sent.date ? back.date : null, to: f.instruction || '—', btn, sub: `${f.ref}${letter && letter.senderRef ? ` · Ref ${letter.senderRef}` : ''}` };
+  })].sort((a, b) => (b.at || '').localeCompare(a.at || ''));
 }
 function viewCorrMovement(q) {
-  const [main, show] = (() => { const t = q.tab || 'received'; if (t === 'received') return ['received', 'all']; const m = t.startsWith('action') ? 'action' : 'marking'; const s = t.slice(m.length) || 'all'; return [m, ['all', 'sent', 'received'].includes(s) ? s : 'all']; })();
+  const [main, show] = (() => { const t = q.tab || 'received'; if (t === 'received') return ['received', 'all']; const m = t.startsWith('action') ? 'action' : 'marking'; const s = t.slice(m.length) || 'all'; return [m, (m === 'action' ? ['all', 'tosend', 'sent', 'received'] : ['all', 'sent', 'received']).includes(s) ? s : 'all']; })();
   const recv = (S.letters || []).filter(l => l.stage === 'registry');
   const items = main === 'marking' ? markingItems() : main === 'action' ? actionItems() : [];
   const count = s => items.filter(x => s === 'all' || x.state === s).length;
   const list = items.filter(x => show === 'all' || x.state === show);
-  const mCount = markingItems().filter(x => x.state === 'received').length, aCount = actionItems().filter(x => x.state === 'received').length;
+  const mCount = markingItems().filter(x => x.state === 'received').length, aCount = actionItems().filter(x => x.state === 'tosend').length;
   const nTab = k => k === 'received' ? recv.length : k === 'marking' ? mCount : aCount;
-  const head = pageHead({ crumbs: [['Correspondence']], title: 'Correspondence', sub: 'View movement of letters and files from marking and action officers' }) + `
+  const head = pageHead({ crumbs: [['Correspondence']], title: 'Correspondence', sub: 'Letters and documents from the day they are received: to the Marking Officer, back to you to file, then to the Action Officer and back.' }) + `
     <div class="ct-head"><nav class="set-tabs" aria-label="Correspondence">${Object.entries(CORR_TABS).map(([k, l]) => `<a class="set-tab ${k === main ? 'on' : ''}" href="#/correspondence?tab=${k}" ${k === main ? 'aria-current="page"' : ''}>${ic(k === 'received' ? 'inboxIn' : k === 'marking' ? 'pen' : 'user')} ${l}${nTab(k) ? `<span class="count">${nTab(k)}</span>` : ''}</a>`).join('')}</nav>
       <a class="btn btn-primary" href="#/upload">${ic('upload')} Upload a letter or document</a></div>`;
   if (main === 'received') return head + `<section class="panel glass ct-panel"><p class="ct-sub" style="margin-top:0">Letters and documents received and recorded, waiting to be sent to a Marking Officer.</p>
@@ -227,14 +244,14 @@ function viewCorrMovement(q) {
         <td>${esc(l.from)}</td><td data-d="${l.received}">${fmtDT(l.received)}</td><td>${esc(person(l.uploadedBy).name)}</td><td><div class="row-btns"><button class="btn btn-primary btn-xs" data-act="letterSendMark" data-id="${l.id}">${ic('send')} Send to Marking Officer</button></div></td></tr>`),
         'Nothing received and waiting. Upload a letter to start.', { key: 'ct-received', search: 'Search letters and documents – subject, sender or reference', date: [2, 'Received from', 'Received to'], facets: [[0, 'Letter or document'], [1, 'From']] })}</section>`;
   const isM = main === 'marking';
-  const thead = isM ? ['Letter or document', 'From', 'Status', 'Sent', 'Returned', 'Marked to', ''] : ['File', 'Officer', 'Status', 'Sent', 'Returned', 'Instruction', ''];
+  const thead = isM ? ['Letter or document', 'From', 'Status', 'Sent', 'Marked', 'Marked to', ''] : ['Letter or document', 'From', 'Status', 'Sent', 'Actioned', 'Instruction', ''];
   const rows = list.map(x => `<tr data-s="${esc(x.sub)}"><td data-v="${x.kind}"><span class="lt-kind ${x.kind === 'File' ? '' : 'is-letter'}" title="${x.kind}">${ic(x.kind === 'Letter' ? 'mail' : x.kind === 'Document' ? 'file' : 'folder')}</span><a href="${x.href}"><b>${esc(x.title)}</b></a>${isM ? ` <span class="chip t-neutral lt-kchip">${x.kind}</span>` : ''}<small class="sub mono">${esc(x.sub)}</small></td>
       <td>${esc(x.from)}</td><td data-v="${x.status[0]}"><span class="chip ${x.status[1]}">${x.status[0]}</span>${x.withName ? `<small class="sub">${isM ? 'Marking Officer' : 'Officer'}: ${esc(x.withName)}</small>` : ''}</td><td data-d="${x.sent || ''}">${x.sent ? fmtDT(x.sent) : '—'}</td><td data-d="${x.back || ''}">${x.back ? fmtDT(x.back) : '—'}</td>
       <td>${isM ? esc(x.to) : `<span class="lt-ins">${esc(x.to)}</span>`}</td><td><div class="row-btns">${x.btn}</div></td></tr>`);
-  const showLabel = { all: 'All', sent: 'Sent', received: 'Returned' };
+  const showLabel = isM ? { all: 'All', sent: 'Sent', received: 'Marked' } : { all: 'All', tosend: 'To send', sent: 'With Action Officer', received: 'Actioned' };
   return head + `
+      <div class="ct-seg" role="tablist" aria-label="${CORR_TABS[main]}">${Object.keys(showLabel).map(s => `<a role="tab" class="${s === show ? 'on' : ''}" aria-selected="${s === show}" href="#/correspondence?tab=${main}${s === 'all' ? '' : s}">${showLabel[s]} <span class="n">${count(s)}</span></a>`).join('')}</div>
     <section class="panel glass ct-panel">
-      <div class="ct-seg" role="tablist" aria-label="${CORR_TABS[main]}">${['all', 'sent', 'received'].map(s => `<a role="tab" class="${s === show ? 'on' : ''}" aria-selected="${s === show}" href="#/correspondence?tab=${main}${s === 'all' ? '' : s}">${showLabel[s]} <span class="n">${count(s)}</span></a>`).join('')}</div>
       <p class="ct-sub">${CORR_SUB[main][show]}</p>
       ${simpleTable(thead, rows, show === 'received' ? (isM ? 'No letters or documents have come back from the Marking Officer yet.' : 'Nothing has come back from Action Officers yet.') : 'Nothing here yet.',
         { key: `ct-${main}-${show}`, search: isM ? 'Search letters and documents – subject, sender or reference' : 'Search files – name, reference or officer', date: [3, 'Sent from', 'Sent to'], facets: isM ? [[0, 'Letter or document'], [1, 'From'], [2, 'Status']] : [[1, 'Officer'], [2, 'Status']], paged: true })}
