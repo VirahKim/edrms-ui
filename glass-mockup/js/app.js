@@ -17,6 +17,9 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 const ICONS = {
+  key: '<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/>',
+  shield: '<path d="M20 13c0 5-3.5 7.5-7.7 9a1 1 0 0 1-.6 0C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.2-2.7a1.2 1.2 0 0 1 1.6 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
+  userPlus: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/>',
   phone: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>',
   grid: '<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',
   gridView: '<rect width="7" height="7" x="3" y="3" rx="1.5"/><rect width="7" height="7" x="14" y="3" rx="1.5"/><rect width="7" height="7" x="14" y="14" rx="1.5"/><rect width="7" height="7" x="3" y="14" rx="1.5"/>',
@@ -343,7 +346,7 @@ const myBringups = () => S.bringups.filter(b => role() === 'registry' ? true : b
 /* Links are written as '#/path?key=value' in the code and turned into plain
    names in the address bar ('#file-f1-doc-d8', '#routing-returnedaction'),
    which is what the claude.ai preview allows. */
-const ROUTE_PARAM = { hrrecords: 'tab', routing: 'stage', queue: 'tab', guide: 's', upload: 'file', files: 'r', records: 'tab', correspondence: 'tab', letter: 'id' };
+const ROUTE_PARAM = { admin: 'tab', hrrecords: 'tab', routing: 'stage', queue: 'tab', guide: 's', upload: 'file', files: 'r', records: 'tab', correspondence: 'tab', letter: 'id' };
 const ROUTE_ALIAS = { settings: 'profile' };
 function encodeRoute(h) {
   const [path, qs] = String(h).replace(/^#\/?/, '').split('?');
@@ -354,7 +357,7 @@ function encodeRoute(h) {
   return '#' + seg.join('-');
 }
 /* Names used by Back links: "Back to Registries & Files" */
-const SCREEN_NAME = { incoming: 'Incoming for me', correspondence: 'Correspondence', letter: 'Letter', files: 'Registries & Files', routing: 'My Queue', queue: 'My Queue', bringup: 'Bring Up Diary', settings: 'Settings', guide: 'User Manual', upload: 'Upload Document', inward: 'Inward Mail Register', outward: 'Outward Mail Register', movements: 'Movement Sheets', physical: 'Physical Files', access: 'Files Requested', senders: 'Mail Senders', records: 'Files & Records', closedfiles: 'Closed File Register', census: 'Physical Files', tutorial: 'Tutorial', grid: 'File grid', ai: 'Q-BITS AI', notifications: 'Notifications' };
+const SCREEN_NAME = { incoming: 'Incoming for me', correspondence: 'Correspondence', letter: 'Letter', files: 'Registries & Files', routing: 'My Queue', queue: 'My Queue', bringup: 'Bring Up Diary', settings: 'Settings', guide: 'User Manual', upload: 'Upload Document', inward: 'Inward Mail Register', outward: 'Outward Mail Register', movements: 'Movement Sheets', physical: 'Physical Files', access: 'Files Requested', senders: 'Mail Senders', records: 'Files & Records', closedfiles: 'Closed File Register', admin: 'Admin', census: 'Physical Files', tutorial: 'Tutorial', grid: 'File grid', ai: 'Q-BITS AI', notifications: 'Notifications' };
 function screenName(h) {
   const { parts } = parseHash(h);
   if (!parts.length) return 'Overview';
@@ -385,6 +388,8 @@ function render() {
   renderFab();
   if (!S.session) { root.innerHTML = viewLogin(); if (ui.banner) placeBanner(); return; }
   if (parts[0] === 'login') { go('#/'); return; }
+  /* The System Administrator works only on the admin pages, settings and Q-BITS AI */
+  if (role() === 'admin' && parts[0] && !['admin', 'settings', 'ai', 'notifications', 'guide', 'tutorial'].includes(parts[0])) { go('#/'); return; }
   if (!location.hash || location.hash.startsWith('#/')) { const e = encodeRoute(location.hash || '#/'); if (e !== location.hash) { history.replaceState(null, '', e); } }
   if (parts[0] !== 'file') ui.curFile = null; // entering a file again starts on the folio table
   let view, nav = 'dashboard', after = null;
@@ -498,6 +503,7 @@ function sideSections(active) {
   const L = (k, h, l, i, n) => k === 'requestAny' ? `<button type="button" data-act="requestAny">${ic(i)} ${l}</button>`
     : `<a href="${h}" class="${on(k) ? 'on' : ''}" ${on(k) ? 'aria-current="page"' : ''}>${ic(i)} ${l}${n ? `<span class="count">${n}</span>` : ''}</a>`;
   const q = myQueue().length + notesForMe().length, inc = typeof incomingForMe === 'function' ? incomingForMe().filter(x => !x.seen).length : 0;
+  if (r === 'admin' && typeof sysSections === 'function') return sysSections(L);
   if (r === 'registry' && typeof isHrHead === 'function' && isHrHead()) { const tab = parseHash().q?.tab || new URLSearchParams(location.hash.split('?')[1] || '').get('tab') || 'files';
     const lit = t => cur === 'hrrecords' && (tab === t || (t === 'files' && ['incoming', 'transfers'].includes(tab)));
     const H = (t, l, i, n) => `<a href="#/hrrecords?tab=${t}" class="${lit(t) ? 'on' : ''}" ${lit(t) ? 'aria-current="page"' : ''}>${ic(i)} ${l}${n ? `<span class="count">${n}</span>` : ''}</a>`;
@@ -789,6 +795,7 @@ function viewDashboard() {
       <div class="disc-big">${MOH_LOCKUP}</div>
       <div class="dash-hello"><h1>Hello, ${esc(p.name)}</h1><p class="hello-line">${line}</p></div>
     </div>`;
+  if (r === 'admin' && typeof viewSysHome === 'function') return viewSysHome(hero);
   const notes = myNotifs().slice(0, 3);
   return pageHead({ hero }) + `<div class="dash2 dash-stack">
     ${typeof isHrHead === 'function' && isHrHead() ? `<div class="tiles-wrap">${hrNextSteps()}<section class="tiles" aria-label="Quick actions">${tiles().join('')}</section></div>` : `<section class="tiles" aria-label="Quick actions">${tiles().join('')}</section>`}

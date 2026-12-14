@@ -490,3 +490,13 @@ The ministry's file plan (from the shared sheet) is built in: **class › sub-cl
 - **Stages** are Current, Semi-Current and Non-Current, separate from Open/Closed. A closed file is not dormant.
 - **Registries & Files** header: Upload · File opening & closure request · New File.
 - **Mail management**: an Upload button, then the Correspondence drop-down (Movement, From Officers, From SAGAS, Inward and Outward Registers).
+
+## System Administrator (demo sign-in: joy.achieng@health.go.ke)
+Built from the live Admin Center (Users, Roles, Security Audit, Organization Settings, Routing roles), made simpler:
+- **Overview** – an amber "needs your attention" box (repeated failed sign-ins → Block this address; users with two-step sign-in off → Turn it on), tiles, and the latest sign-ins.
+- **Users** – search and filter; Create user / Edit (phone number optional) / Deactivate–Activate; two-step sign-in on each user.
+- **Roles & routing** – the live Roles list and Routing roles page in one: change a role's routing job in the row; New role / Edit (name, initials, routing job, secretary to, description). The routing job sets the page the role opens on.
+- **Security audit** – totals, plain results (Signed in, Code sent, Wrong password, Blocked), a warning per suspicious address with Block / Unblock, and the log with filters.
+- **Organisation settings** – cards for Routing roles, Org stamps, Signing & stamping security, File plan, Users and Security audit.
+- **Org stamps** – stamp images and who may apply each one; **Signing security** – one-time code switches for signatures and stamps.
+The admin only sees the admin pages, Settings and Q-BITS AI.
