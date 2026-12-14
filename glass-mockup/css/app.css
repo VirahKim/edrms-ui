@@ -3245,3 +3245,19 @@ html { zoom: var(--z); }
 .sys-switch input:focus-visible + i { outline: 3px solid rgba(0,127,123,.45); outline-offset: 2px; }
 .check-row { display: flex; align-items: center; gap: 10px; font-weight: 500; margin: 4px 0; }
 @media (max-width: 720px) { .sys-list li { grid-template-columns: 1fr 1fr; } .sys-stamp { grid-template-columns: 90px 1fr; } }
+/* Admin: enough space between and inside sections */
+.sys-home { display: grid; gap: 28px; }
+.sys-home > .tiles-wrap { gap: 24px; }
+.sys-home .tiles-wrap > .tiles { gap: 22px; }
+.sys-home .pf-alert { padding: 22px 26px; }
+.sys-recent { padding: 26px 28px; }
+.sys-list { gap: 10px; }
+.sys-list li { padding: 14px 18px; }
+.sys-stats { margin-bottom: 22px; gap: 18px; }
+.sys-warn { margin: 0 0 18px; padding: 14px 18px; }
+.panel .sys-orgs, .panel .sys-stamps { gap: 22px; }
+.sys-org, .sys-stamp { padding: 22px 24px; }
+.sys-switches { gap: 16px; } .sys-switch { padding: 22px 24px; }
+.panel .set-note { margin-top: 18px; }
+.dash-stack.sys-home { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: none; gap: 28px; }
+.dash-stack.sys-home > * { grid-area: auto !important; grid-column: 1 / -1; }
