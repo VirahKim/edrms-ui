@@ -3206,3 +3206,12 @@ html { zoom: var(--z); }
 .ct-head .set-tabs .set-tab.on svg { color: #1f6b65; }
 .ct-head .set-tabs .set-tab .count { background: #d32f2f; }
 [data-theme="dark"] .ct-head .set-tabs .set-tab.on { background: var(--surface); color: var(--ink); }
+/* Mail management: Upload as a button, then the Correspondence drop-down */
+.nav a.nav-upload { justify-content: center; margin: 2px 4px 6px; background: var(--blue-600); color: #fff; font-weight: 600; box-shadow: 0 6px 16px rgba(0,127,123,.25); }
+.nav a.nav-upload:hover { background: #00706c; }
+.nav a.nav-upload.on { outline: 2px solid rgba(255,255,255,.8); outline-offset: -4px; }
+/* New File: the two reasons for opening a file */
+.nf-why { grid-template-columns: 1fr 1fr; }
+.nf-why .choice b { font-size: 15px; }
+.select.select-xs { height: 30px; padding: 0 30px 0 12px; font-size: 13px; width: auto; min-width: 130px; }
+.user-card small svg.i { width: 13px; height: 13px; vertical-align: -2px; }

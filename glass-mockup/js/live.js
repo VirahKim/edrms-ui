@@ -320,7 +320,7 @@ function viewReports() {
   /* headline numbers */
   const kpi = (icon, n, label, sub, href, tone) => `<a class="kpi glass" href="${href}"><span class="kpi-ic t-${tone}">${ic(icon)}</span><b class="kpi-n">${n}</b><span class="kpi-l">${label}</span><small>${sub}</small></a>`;
   const kpis = [
-    kpi('folders', files.length, 'Total files', `${files.filter(f => activity(f) === 'Active').length} active · ${files.filter(f => activity(f) !== 'Active').length} semi-active`, toReg ? '#/files' : '#/queue', 'teal'),
+    kpi('folders', files.length, 'Total files', `${files.filter(f => activity(f) === 'Current').length} current · ${files.filter(f => activity(f) !== 'Current').length} semi- or non-current`, toReg ? '#/files' : '#/queue', 'teal'),
     kpi('file', docs.length, 'Total documents', `${docs.filter(d => daysSince(d.date) <= 30).length} added in the last 30 days`, toReg ? '#/files?show=letters' : '#/queue', 'blue'),
     kpi('listChecks', tasks, 'Pending tasks', `${pending.length} files moving · ${myApprovals().length} approvals`, '#/queue', 'amber'),
     kpi('clock', sla.length, 'SLA breaches', sla.length ? 'Files with an officer for more than 7 days' : 'Every file is within 7 days', '#/routing', sla.length ? 'red' : 'green'),
@@ -352,7 +352,7 @@ function viewReports() {
   /* OCR */
   const jobs = ocrReview.length + 1, pct = Math.round(ocrDone / Math.max(1, ocrDone + ocrReview.length) * 100);
   const ocr = `<div class="ocr"><div class="ocr-row"><span>Read and filed</span><b>${pct}%</b></div><div class="ocr-bar" role="img" aria-label="${pct}% of documents read and filed"><span style="width:${pct}%"></span></div>
-    <div class="ocr-grid"><a href="#/queue?tab=landing"><b>${ocrReview.length}</b><span>Waiting for review</span></a><a href="#/queue?tab=landing"><b>${jobs}</b><span>OCR jobs</span></a><div><b>${ocrDone}</b><span>Read</span></div></div></div>`;
+    <div class="ocr-grid"><a href="#/inward"><b>${ocrReview.length}</b><span>Read today</span></a><a href="#/inward"><b>${jobs}</b><span>OCR jobs</span></a><div><b>${ocrDone}</b><span>Read</span></div></div></div>`;
 
   return pageHead({ crumbs: [['Reports Dashboard']], title: 'Reports', sub: `How the registry is doing today · updated ${t}`, right: `<button class="btn btn-white" data-act="repRefresh">${ic('refresh')} Refresh</button>` }) +
     `<section class="kpis">${kpis}</section>
@@ -437,7 +437,7 @@ function closeManual() { $('#man-panel')?.remove(); ui.man.open = false; documen
 /* ---------- File options menu (⋮ on each file card) — as in the live system ---------- */
 function openFileMenu(btn, f) {
   closeFileMenu();
-  const reg = role() === 'registry', act = activity(f) === 'Active';
+  const reg = role() === 'registry', act = activity(f) === 'Current';
   const it = (i, l, a, extra = '', cls = '') => `<button role="menuitem" class="${cls}" data-act="${a}" data-id="${f.id}" ${extra}><span class="i">${ic(i)}</span><span>${l}</span></button>`;
   const groups = [
     [`<div class="fm-stage">Stage: <b>${activity(f)}</b></div>`, ...(reg ? [it('archive', `Move to ${nextLife(activity(f)).toLowerCase()}`, 'fmStage')] : [])],
@@ -636,7 +636,7 @@ Object.assign(ACT, {
   fmNotify: fmDo(f => { f.muted = !f.muted; save(); toast(f.muted ? `Notifications off for ${f.name}` : `Notifications on for ${f.name}`); }),
   fmPin: fmDo(f => { f.pinned = !f.pinned; save(); render(); toast(f.pinned ? `${f.name} pinned to the top` : 'Unpinned'); }),
   fmStar: fmDo(f => { f.starred = !f.starred; save(); render(); }),
-  fmDelete: fmDo(f => modal(`${mHead('trash', 'Delete this file?', esc(f.name))}<div class="modal-b"><p style="margin-top:0">${liveDocs(f).length ? `It holds ${plural(liveDocs(f).length, 'document')}. Deleting removes the file and its folios from EDRMS.` : 'It holds no documents.'} This cannot be undone. To keep the record but stop using it, move it to semi-active instead.</p></div>
+  fmDelete: fmDo(f => modal(`${mHead('trash', 'Delete this file?', esc(f.name))}<div class="modal-b"><p style="margin-top:0">${liveDocs(f).length ? `It holds ${plural(liveDocs(f).length, 'document')}. Deleting removes the file and its folios from EDRMS.` : 'It holds no documents.'} This cannot be undone. To keep the record but stop using it, close it instead.</p></div>
     <div class="modal-f"><button class="btn btn-light" data-act="close">Cancel</button><button class="btn btn-outline danger" data-act="fmDeleteSave" data-id="${f.id}">${ic('trash')} Delete file</button></div>`)),
   fmDeleteSave: el => { const f = getFile(el.dataset.id); S.files = S.files.filter(x => x.id !== f.id); save(); closeModal(); go('#/files'); toast(`${f.name} deleted`); },
   shCopy: () => { const i = $('#sh-l'); i.select(); try { navigator.clipboard?.writeText(i.value); } catch (e) {} toast('Link copied'); },

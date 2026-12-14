@@ -185,7 +185,7 @@ function seedFiles() {
         doc('d15', '1', 'EDRMS Training Schedule', 'letter', 'CodexAI Company Limited', 8, { minutes: [minute('I', 'PS to see', 'henry', 7, 9, 2), minute('II', 'Head NVS – review the training schedule and respond to the vendor', 'vera', 7, 13, 58)] }),
         doc('d16', '2', 'Training Venue Booking', 'memo', 'Department of Administration', 7),
         doc('d17', '3', 'List of Trainees', 'attachment', 'Human Resource Management', 7, { mime: 'XLSX', sizeKB: 96 }),
-        doc('d18', '4', 'Change Request – Folio Numbering', 'letter', 'Records Management Unit', 6, { status: 'landing' }),
+        doc('d18', '4', 'Change Request – Folio Numbering', 'letter', 'Records Management Unit', 6),
       ],
     },
     {
@@ -341,7 +341,7 @@ const GUIDE = [
   { id: 'registry', title: 'Registry Officer', icon: 'building', body: `
     <h4>Creating a file</h4><p>Press <b>New File</b>. A new file needs an approved file-opening request (Files &amp; Records → Requests); choose it and the reference number is filled in. A new volume of a full file needs no approval: choose <b>New volume of a file</b>. Under <b>File cover</b>, type the department and pick a colour – the preview on the right is the real cover that will appear on the file and in All Files.</p>
     <h4>Changing a cover</h4><p>Open the file and use the <b>Cover</b> tab. Changes show on the cover at the top of the file immediately.</p>
-    <h4>Uploading letters</h4><p>Use <b>Upload</b> for a single document, bulk files or email attachments. Uploads go to the <b>Landing Queue</b> for checking; press <b>Validate</b> to add them to the file as the next folio.</p>
+    <h4>Uploading letters</h4><p>Use <b>Upload</b> for a single document, bulk files or email attachments. Each upload joins the file straight away as the next folio.</p>
     <h4>Registers and diary</h4><ul><li><b>Inward Register</b> – mail received and where it was filed.</li><li><b>Outward Register</b> – responses ready to dispatch.</li><li><b>Bring-up Diary</b> – files that need to come back on a date.</li><li><b>Access Requests</b> – read-only access with an expiry date.</li></ul>` },
   { id: 'annotate', title: 'Comments and sticky notes', icon: 'pen', body: `
     <h4>Comments (minutes)</h4><p>When a file is with you, press <b>Add comment</b> on a folio. Write your comment, choose an <b>ink</b> (blue-black, black, red or green) and a <b>hand</b> (Neat, Print or Cursive), then press ✓.</p><ul><li>It is numbered automatically – I, II, III… across the whole file.</li><li>Your signature and the date are added underneath.</li><li><b>Drag</b> it anywhere on the page; <b>pull the corner</b> to make it bigger or smaller.</li><li>Click your comment again to change ink or hand, or to delete it.</li></ul>
@@ -358,7 +358,7 @@ const GUIDE = [
   { id: 'support', title: 'Reporting a problem', icon: 'scan', body: `
     <p>Open <b>Q-BITS AI → Capture screen</b>. A screenshot of the page you are on opens. Drag on it to highlight the problem, describe what went wrong and press <b>Submit</b>. You can also download the screenshot. Your reports are listed under <b>Settings</b>.</p>` },
   { id: 'glossary', title: 'Glossary', icon: 'book', body: `
-    <dl class="gloss"><dt>Folio</dt><dd>A numbered document in a file. Every letter, reply or correspondence is a new folio – there are no 1a, 1b sub-folios.</dd><dt>Minute</dt><dd>A numbered, signed comment on a folio (I, II, III…).</dd><dt>Movement sheet</dt><dd>The table on the file cover recording every move.</dd><dt>Volume</dt><dd>A file that is full continues in a new volume (Vol. 2, 3…). Opening one needs no approval.</dd><dt>Semi-active</dt><dd>A closed file, once the Director of Records approves the closing.</dd><dt>Dormant</dt><dd>A file whose subject matter no longer exists.</dd><dt>Legal hold</dt><dd>A file suspended from disposal.</dd><dt>Landing Queue</dt><dd>Uploads waiting to be checked before they join a file.</dd><dt>Bring-up</dt><dd>A date when a file should be brought back to an officer.</dd></dl>` },
+    <dl class="gloss"><dt>Folio</dt><dd>A numbered document in a file. Every letter, reply or correspondence is a new folio – there are no 1a, 1b sub-folios.</dd><dt>Minute</dt><dd>A numbered, signed comment on a folio (I, II, III…).</dd><dt>Movement sheet</dt><dd>The table on the file cover recording every move.</dd><dt>Volume</dt><dd>A file that is full continues in a new volume (Vol. 2, 3…). Opening one needs no approval.</dd><dt>Current</dt><dd>A file in regular use for day-to-day work, kept in the registry.</dd><dt>Semi-Current</dt><dd>A file referred to now and then, kept in the records centre – for example a closed file, once the Director of Records approves the closing.</dd><dt>Non-Current</dt><dd>A file no longer needed for business, due for appraisal: disposal or transfer to the National Archives. Closed is not the same as non-current.</dd><dt>Superseded</dt><dd>A closed file replaced by another file; it points to the file that took over its subject.</dd><dt>Legal hold</dt><dd>A file suspended from disposal.</dd><dt>Bring-up</dt><dd>A date when a file should be brought back to an officer.</dd></dl>` },
 ];
 
 /* ---- Everything else ---------------------------------------------------- */

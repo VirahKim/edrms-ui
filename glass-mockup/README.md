@@ -480,3 +480,13 @@ The ministry's file plan (from the shared sheet) is built in: **class › sub-cl
 - One glass bar of tabs – **Pending circulation**, **Marking Officer**, **Action Officer** – the open tab white, each with a red count.
 - Under it, joined filter segments with counts: Marking Officer → **All · Sent · Marked**; Action Officer → **All · To send · With Action Officer · Actioned**. *To send* lists letters already filed and waiting to go to the Action Officer (two in the demo), each with **Send to Action Officer**.
 - Rows show the letter or document with its file reference and the sender's reference (e.g. `MOH/ADM/011 · Ref ACME/TND/2026/12`).
+
+## Review list (14 Dec)
+- **Landing Queue removed** – uploads join the file straight away as the next folio.
+- **Edit user** (Settings › User Management): a phone number is optional; a user can be updated without one.
+- **Reason for opening a file** – only two: *The subject does not have a file yet* (needs the Director of Records' approval) or *The file exceeds 200 folios* (a new volume, no approval). Both in New File and in File opening & closure requests.
+- **Reasons for closing** – Matter concluded · The file exceeds 200 folios (continued in a new volume) · Superseded by another file (choose the file that replaces it; the closed file points to it).
+- **Closed File Register** (File management) – every closed file, date, reason, who approved, stage, location; Excel download.
+- **Stages** are Current, Semi-Current and Non-Current, separate from Open/Closed. A closed file is not dormant.
+- **Registries & Files** header: Upload · File opening & closure request · New File.
+- **Mail management**: an Upload button, then the Correspondence drop-down (Movement, From Officers, From SAGAS, Inward and Outward Registers).

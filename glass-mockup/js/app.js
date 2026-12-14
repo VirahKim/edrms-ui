@@ -17,6 +17,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 const ICONS = {
+  phone: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>',
   grid: '<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',
   gridView: '<rect width="7" height="7" x="3" y="3" rx="1.5"/><rect width="7" height="7" x="14" y="3" rx="1.5"/><rect width="7" height="7" x="14" y="14" rx="1.5"/><rect width="7" height="7" x="3" y="14" rx="1.5"/>',
   list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
@@ -148,6 +149,13 @@ const HR_CATS = ['Appointment', 'Confirmation in appointment', 'Promotion', 'Tra
 const DESIG_ORDER = [/cabinet secretary/i, /principal secretary/i, /director general/i, /^director\b/i, /deputy director/i, /^head\b/i, /assistant director/i, /^secretary$/i, /registry officer/i];
 const desigRank = p => { const t = p.title || ''; const i = DESIG_ORDER.findIndex(r => r.test(t)); return i < 0 ? DESIG_ORDER.length : i; };
 const byDesig = (a, b) => desigRank(a) - desigRank(b) || (a.title || '').localeCompare(b.title || '') || a.name.localeCompare(b.name);
+/* Reasons for opening and closing a file */
+const OPEN_NEW = 'The subject does not have a file yet';
+const OPEN_FULL = () => `The file exceeds ${S.maxFolios || 200} folios`;
+const CLOSE_FULL = () => `The file exceeds ${S.maxFolios || 200} folios – continued in a new volume`;
+const SUPERSEDED = 'Superseded by another file';
+const LIFE = ['Current', 'Semi-Current', 'Non-Current'];
+const LIFE_OLD = { Active: 'Current', 'Semi-active': 'Semi-Current', Dormant: 'Non-Current' };
 function ensureRecords() {
   S.classes = S.classes || JSON.parse(JSON.stringify(CLASS_SEED));
   const CONF_MAP = { Public: 'Restricted', Internal: 'Restricted' };   /* levels are Top Secret, Secret, Confidential, Restricted */
@@ -156,7 +164,9 @@ function ensureRecords() {
   /* No sub-folios (1a, 1b): each one becomes the next whole folio, oldest first, and remembers the folio it answers */
   S.files.forEach(f => { const subs = f.docs.filter(d => /\D$/.test(d.folio)).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
     subs.forEach(d => { d.replyTo = d.replyTo || d.folio.replace(/\D+$/, ''); d.folio = nextFolio({ docs: f.docs.filter(x => !/\D$/.test(x.folio)) }); }); });
-  (S.recReqs || []).forEach(x => { if (x.reason === 'Existing file is full – new volume needed') x.reason = 'New subject with no existing file'; });
+  const RS = { 'Existing file is full – new volume needed': OPEN_NEW, 'New subject with no existing file': OPEN_NEW, 'Correspondence waiting for a file of its own': OPEN_NEW, 'File is full': CLOSE_FULL(), 'Subject merged into another file': SUPERSEDED, 'No action for over two years': 'Matter concluded' };
+  (S.recReqs || []).forEach(x => { if (RS[x.reason]) x.reason = RS[x.reason]; });
+  S.files.forEach(f => { if (LIFE_OLD[f.activity]) f.activity = LIFE_OLD[f.activity]; f.docs.forEach(d => { if (d.status === 'landing') d.status = 'filed'; }); });   /* no Landing Queue: uploads join the file straight away */
   S.files.forEach((f, i) => { f.state = f.state || 'Open'; f.location = f.location || `Registry Room ${f.registry === 'hr' ? 4 : 2} · Rack ${String.fromCharCode(65 + i % 4)} · Shelf ${1 + i % 5}`; });
   const doc1 = id => S.files.find(f => f.id === id)?.docs[0]?.id || null;
   S.handovers = S.handovers || [
@@ -166,12 +176,16 @@ function ensureRecords() {
     { id: 'h4', fileId: 'f10', what: 'file', docId: null, toKind: 'officer', to: 'erickson', room: '', purpose: 'ICT handover report', status: 'CLOSED', sent: daysAgo(12, 9), received: daysAgo(12, 11), returned: daysAgo(8, 15), closed: daysAgo(8, 16), by: 'john' },
   ];
   S.recReqs = S.recReqs || [
-    { id: 'q1', type: 'OPEN', series: 'MOH/ADM/1/1', subject: 'Cold Chain Equipment Maintenance', fileId: null, reason: 'New subject with no existing file', status: 'Approved', at: daysAgo(3, 11), decision: daysAgo(2, 9), decidedBy: 'dor', by: 'john' },
+    { id: 'q1', type: 'OPEN', series: 'MOH/ADM/1/1', subject: 'Cold Chain Equipment Maintenance', fileId: null, reason: OPEN_NEW, status: 'Approved', at: daysAgo(3, 11), decision: daysAgo(2, 9), decidedBy: 'dor', by: 'john' },
     { id: 'q2', type: 'CLOSE', fileId: 'f10', reason: 'Matter concluded', status: 'Awaiting approval', at: daysAgo(1, 14), by: 'john' },
     { id: 'q3', type: 'DISPOSE', fileId: 'f11', reason: 'Retention period has ended', status: 'Rejected', at: daysAgo(9, 10), decision: daysAgo(7, 12), decidedBy: 'dor', note: 'Audit query still open', by: 'john' },
-    { id: 'q4', type: 'CLOSE', fileId: 'f8', reason: 'File is full', status: 'Approved', at: daysAgo(6, 10), decision: daysAgo(5, 9), decidedBy: 'dor', by: 'john' },
+    { id: 'q4', type: 'CLOSE', fileId: 'f8', reason: 'Matter concluded', status: 'Approved', at: daysAgo(6, 10), decision: daysAgo(5, 9), decidedBy: 'dor', by: 'john' },
     { id: 'q5', type: 'DISPOSE', fileId: null, series: 'MOH/ADM/2/4', subject: 'Staff Circulars 2014', reason: 'Retention period has ended', status: 'Approved', at: daysAgo(15, 11), decision: daysAgo(14, 10), decidedBy: 'dor', by: 'john' },
   ];
+  /* A second closed file for the Closed File Register: superseded by another file */
+  if (!S.closedSeed2) { const c = S.files.find(f => f.id === 'f11'), by = S.files.find(f => f.id === 'f9'); S.closedSeed2 = true;
+    if (c && by && c.state === 'Open') { Object.assign(c, { state: 'Closed', activity: 'Semi-Current', closedAt: daysAgo(20, 11), closeReason: SUPERSEDED, supersededBy: by.id });
+      S.recReqs.push({ id: 'q6', type: 'CLOSE', fileId: c.id, reason: SUPERSEDED, supersededBy: by.id, status: 'Approved', at: daysAgo(22, 10), decision: daysAgo(20, 11), decidedBy: 'dor', by: 'john' }); } }
   if (S.recReqs.some(x => x.id === 'q4' && x.status === 'Approved')) { const c = S.files.find(f => f.id === 'f8'); if (c && c.state === 'Open' && !S.recClosedSeeded) { c.state = 'Closed'; S.recClosedSeeded = true; } }
   S.censuses = S.censuses || [];
   if (!S.senders) {
@@ -223,14 +237,15 @@ const getDoc = (f, id) => f && f.docs.find(d => d.id === id);
 const liveDocs = f => f.docs.filter(d => d.status !== 'landing');
 const regName = id => (REGISTRIES.find(r => r.id === id) || {}).name || '—';
 const byFolio = (a, b) => a.folio.localeCompare(b.folio, undefined, { numeric: true });
-/* Records lifecycle: Active (in use) → Semi-active (closed with the Director of Records' approval, or filed/quiet for 30 days) → Dormant (its subject matter no longer exists – set by the Registry) */
-const LIFE = ['Active', 'Semi-active', 'Dormant'];
-const activity = f => f.activity || (f.state === 'Closed' || f.stage === 'filed' || daysSince(f.updated) > 30 ? 'Semi-active' : 'Active');
+/* Records lifecycle, separate from Open / Closed: Current (in regular use) → Semi-Current (referred to now and then, e.g. a closed file in the records centre)
+   → Non-Current (no longer needed for business; due for appraisal – disposal or the National Archives). A closed file is not dormant. */
+const LIFE_NOTE = { Current: 'In regular use for day-to-day work; kept in the registry.', 'Semi-Current': 'Referred to now and then; kept in the records centre.', 'Non-Current': 'No longer needed for business; due for appraisal – disposal or transfer to the National Archives.' };
+const activity = f => LIFE_OLD[f.activity] || f.activity || (f.state === 'Closed' ? 'Semi-Current' : 'Current');
 const nextLife = a => LIFE[(LIFE.indexOf(a) + 1) % LIFE.length];
 /* Only the HR Registry sends letters outside the Ministry; the Central (Main) Registry does not */
 const canSendOutside = f => role() === 'registry' && f && f.registry === 'hr';
-const actChip = (f, btn) => { const a = activity(f), cls = `chip act-tag ${a === 'Active' ? 't-green' : a === 'Dormant' ? 't-grey' : 't-sand'}`, inner = `<span class="dot"></span>${a}`;
-  return btn ? `<button type="button" class="${cls}" data-act="setActivity" data-id="${f.id}" title="Change to ${nextLife(a)}">${inner}</button>` : `<span class="${cls}">${inner}</span>`; };
+const actChip = (f, btn) => { const a = activity(f), cls = `chip act-tag ${a === 'Current' ? 't-green' : a === 'Non-Current' ? 't-grey' : 't-sand'}`, inner = `<span class="dot"></span>${a}`;
+  return btn ? `<button type="button" class="${cls}" data-act="setActivity" data-id="${f.id}" title="${LIFE_NOTE[a]} Change to ${nextLife(a)}">${inner}</button>` : `<span class="${cls}">${inner}</span>`; };
 const stageChip = st => { const s = STAGES[st]; return `<span class="chip t-${s.tone}"><span class="dot"></span>${s.short}</span>`; };
 const withLabel = f => f.withUser === 'registry' ? 'Registry Officer' : person(f.withUser).name;
 const fileSizeKB = f => f.docs.reduce((a, d) => a + (d.sizeKB || 200), 0);
@@ -339,7 +354,7 @@ function encodeRoute(h) {
   return '#' + seg.join('-');
 }
 /* Names used by Back links: "Back to Registries & Files" */
-const SCREEN_NAME = { incoming: 'Incoming for me', correspondence: 'Correspondence', letter: 'Letter', files: 'Registries & Files', routing: 'My Queue', queue: 'My Queue', bringup: 'Bring Up Diary', settings: 'Settings', guide: 'User Manual', upload: 'Upload Document', inward: 'Inward Mail Register', outward: 'Outward Mail Register', movements: 'Movement Sheets', physical: 'Physical Files', access: 'Files Requested', senders: 'Mail Senders', records: 'Files & Records', census: 'Physical Files', tutorial: 'Tutorial', grid: 'File grid', ai: 'Q-BITS AI', notifications: 'Notifications' };
+const SCREEN_NAME = { incoming: 'Incoming for me', correspondence: 'Correspondence', letter: 'Letter', files: 'Registries & Files', routing: 'My Queue', queue: 'My Queue', bringup: 'Bring Up Diary', settings: 'Settings', guide: 'User Manual', upload: 'Upload Document', inward: 'Inward Mail Register', outward: 'Outward Mail Register', movements: 'Movement Sheets', physical: 'Physical Files', access: 'Files Requested', senders: 'Mail Senders', records: 'Files & Records', closedfiles: 'Closed File Register', census: 'Physical Files', tutorial: 'Tutorial', grid: 'File grid', ai: 'Q-BITS AI', notifications: 'Notifications' };
 function screenName(h) {
   const { parts } = parseHash(h);
   if (!parts.length) return 'Overview';
@@ -373,7 +388,7 @@ function render() {
   if (!location.hash || location.hash.startsWith('#/')) { const e = encodeRoute(location.hash || '#/'); if (e !== location.hash) { history.replaceState(null, '', e); } }
   if (parts[0] !== 'file') ui.curFile = null; // entering a file again starts on the folio table
   let view, nav = 'dashboard', after = null;
-  curNav = { files: 'files', file: 'files', routing: 'queue', queue: 'queue', upload: 'upload', bringup: 'bringup', settings: 'settings', guide: 'settings', inward: 'inward', outward: 'outward', access: 'access', physical: 'physical', census: 'physical', records: 'records' }[parts[0]] || (parts.length ? 'more' : 'dashboard');
+  curNav = { files: 'files', file: 'files', routing: 'queue', queue: 'queue', upload: 'upload', bringup: 'bringup', settings: 'settings', guide: 'settings', inward: 'inward', outward: 'outward', access: 'access', physical: 'physical', census: 'physical', records: 'records', closedfiles: 'closedfiles' }[parts[0]] || (parts.length ? 'more' : 'dashboard');
   switch (parts[0]) {
     case 'files': if (role() !== 'registry') { history.replaceState(null, '', encodeRoute('#/queue')); view = viewQueue(q); nav = 'queue'; break; } view = viewFiles(q); nav = 'files'; break;
     case 'file': {
@@ -397,6 +412,7 @@ function render() {
     case 'bringup': view = viewBringup(); nav = 'bringup'; break;
     case 'access': view = viewAccess(); nav = 'access'; break;
     case 'physical': view = viewPhysical(q); nav = 'physical'; break;
+    case 'closedfiles': if (role() !== 'registry') { view = viewDashboard(); break; } view = viewClosedRegister(); nav = 'closedfiles'; break;
     case 'records': if (role() !== 'registry') { view = viewDashboard(); break; } view = viewRecords(q); nav = 'records'; break;
     case 'census': view = viewCensus(q); nav = 'physical'; break;
     case 'hrrecords': view = typeof viewHrRecords === 'function' ? viewHrRecords(q) : ''; nav = 'hrrecords'; break;
@@ -459,10 +475,11 @@ const QB_MARK = cls => `<svg class="qb-mark-svg ${cls}" viewBox="100 140 1770 12
 /* Light / dark toggle from the Q-BITS design skill (sun & clouds <-> moon & stars) */
 const themeToggle = (cls = '') => `<button class="qb-theme-toggle ${cls} ${theme === 'dark' ? 'is-dark' : ''}" role="switch" aria-checked="${theme === 'dark'}" aria-label="Dark mode" data-act="toggleTheme"><span class="qb-tt-stars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="qb-tt-clouds" aria-hidden="true"><i></i><i></i></span><span class="qb-tt-knob" aria-hidden="true"><span class="qb-tt-crater"></span><span class="qb-tt-crater"></span><span class="qb-tt-crater"></span></span></button>`;
 /* Correspondence drills down to Movement, From Officers and From SAGAS */
-function corrGroup(on, L) {
+function corrGroup(on, L, regs) {
   const kids = [['correspondence', '#/correspondence', 'Movement', 'route', typeof lettersWaiting === 'function' ? lettersWaiting() : 0],
     ['fromofficers', '#/fromofficers', 'From Officers', 'users', (S.corr || []).filter(c => c.status === 'waiting').length],
-    ['fromsagas', '#/fromsagas', 'From SAGAS', 'globe', (S.outside?.items || []).filter(x => ['new', 'acted'].includes(x.status)).length]].filter(k => !(k[0] === 'fromsagas' && typeof isHrHead === 'function' && isHrHead()));   /* no From SAGAS for the Head of HR Records */
+    ['fromsagas', '#/fromsagas', 'From SAGAS', 'globe', (S.outside?.items || []).filter(x => ['new', 'acted'].includes(x.status)).length],
+    ...(regs ? [['inward', '#/inward', 'Inward Register', 'inboxIn', 0], ['outward', '#/outward', 'Outward Register', 'send', 0]] : [])].filter(k => !(k[0] === 'fromsagas' && typeof isHrHead === 'function' && isHrHead()));   /* no From SAGAS for the Head of HR Records */
   const anyOn = kids.some(k => on(k[0])), cur = parseHash().parts[0];
   /* Opens by itself when you arrive on one of its pages; after that the arrow opens and closes it freely */
   if (anyOn && ui.corrAt !== cur) ui.corrOpen = true;
@@ -475,8 +492,9 @@ function corrGroup(on, L) {
 /* Side menu in sections, with a thin line between them */
 function sideSections(active) {
   const r = role(), cur = parseHash().parts[0];
-  const KEYS = ['hrrecords', 'dashboard', 'queue', 'incoming', 'bringup', 'upload', 'correspondence', 'fromofficers', 'fromsagas', 'inward', 'outward', 'files', 'routing', 'access', 'census', 'records', 'reports', 'mycorrespondence', 'requestfiles'];
+  const KEYS = ['hrrecords', 'dashboard', 'queue', 'incoming', 'bringup', 'upload', 'correspondence', 'fromofficers', 'fromsagas', 'inward', 'outward', 'files', 'routing', 'access', 'census', 'records', 'reports', 'mycorrespondence', 'requestfiles', 'closedfiles'];
   const on = k => (k === 'correspondence' && cur === 'letter' && r === 'registry') || (KEYS.includes(cur) ? cur === k : active === k);
+  const U = `<a href="#/upload" class="nav-upload ${on('upload') ? 'on' : ''}" ${on('upload') ? 'aria-current="page"' : ''}>${ic('upload')} Upload</a>`;
   const L = (k, h, l, i, n) => k === 'requestAny' ? `<button type="button" data-act="requestAny">${ic(i)} ${l}</button>`
     : `<a href="${h}" class="${on(k) ? 'on' : ''}" ${on(k) ? 'aria-current="page"' : ''}>${ic(i)} ${l}${n ? `<span class="count">${n}</span>` : ''}</a>`;
   const q = myQueue().length + notesForMe().length, inc = typeof incomingForMe === 'function' ? incomingForMe().filter(x => !x.seen).length : 0;
@@ -485,19 +503,19 @@ function sideSections(active) {
     const H = (t, l, i, n) => `<a href="#/hrrecords?tab=${t}" class="${lit(t) ? 'on' : ''}" ${lit(t) ? 'aria-current="page"' : ''}>${ic(i)} ${l}${n ? `<span class="count">${n}</span>` : ''}</a>`;
     return [
       ['HR Records', [L('dashboard', '#/', 'Overview', 'grid'), H('files', 'Personnel files', 'folders', hrMissing().length), H('digits', 'Digit holders', 'users', 10 - Object.keys(S.hr.digits).length), H('intray', 'In-tray', 'inboxIn', hrToFile().length + hrToSend().length), H('outtray', 'Out-tray', 'send'), L('bringup', '#/bringup', 'Bring Up Diary', 'calendar', bringupsDue().length), H('requests', 'File requests', 'lock', S.hr.reqs.filter(x => x.status === 'waiting').length)]],
-      ['Mail management', [L('upload', '#/upload', 'Upload Document', 'upload'), corrGroup(on, L), L('mycorrespondence', '#/mycorrespondence', 'My correspondence', 'fileEdit')]],
+      ['Mail management', [U, corrGroup(on, L), L('mycorrespondence', '#/mycorrespondence', 'My correspondence', 'fileEdit')]],
       ['File management', [L('routing', '#/routing', 'File Movement Register', 'swap'), L('records', '#/records', 'Files & Records', 'layers', S.recReqs.filter(x => x.status === 'Awaiting approval').length)]],
       ['Reports', [L('reports', '#/reports', 'Reports Dashboard', 'zap')]],
     ]; }
   if (r === 'registry') return [
     ['Overview', [L('dashboard', '#/', 'Overview', 'grid'), L('queue', '#/queue', 'My Queue', 'listChecks', q), L('incoming', '#/incoming', 'Incoming for me', 'inboxIn', inc), L('bringup', '#/bringup', 'Bring Up Diary', 'calendar', bringupsDue().length)]],
-    ['Mail management', [L('upload', '#/upload', 'Upload Document', 'upload'), corrGroup(on, L), L('inward', '#/inward', 'Inward Register', 'inboxIn', landingDocs().length), L('outward', '#/outward', 'Outward Register', 'send')]],
-    ['File management', [L('files', '#/files', 'Registries & Files', 'folders'), L('routing', '#/routing', 'File Movement Register', 'swap'), L('access', '#/access', 'Access Requests', 'lock', S.access.filter(a => a.status === 'open').length), L('census', '#/census', 'File Census', 'listChecks'), L('records', '#/records', 'Files & Records', 'layers', S.recReqs.filter(x => x.status === 'Awaiting approval').length)]],
+    ['Mail management', [U, corrGroup(on, L, true)]],
+    ['File management', [L('files', '#/files', 'Registries & Files', 'folders'), L('routing', '#/routing', 'File Movement Register', 'swap'), L('closedfiles', '#/closedfiles', 'Closed File Register', 'archive'), L('access', '#/access', 'Access Requests', 'lock', S.access.filter(a => a.status === 'open').length), L('census', '#/census', 'File Census', 'listChecks'), L('records', '#/records', 'Files & Records', 'layers', S.recReqs.filter(x => x.status === 'Awaiting approval').length)]],
     ['Reports', [L('reports', '#/reports', 'Reports Dashboard', 'zap')]],
   ];
   return [
     ['Overview', [L('dashboard', '#/', 'Overview', 'grid'), L('queue', '#/queue', 'My Queue', 'listChecks', q), L('incoming', '#/incoming', 'Incoming for me', 'inboxIn', inc)]],
-    ['Mail management', [L('upload', '#/upload', 'Upload Document', 'upload'), L('mycorrespondence', '#/mycorrespondence', 'My correspondence', 'fileEdit', (S.corr || []).filter(c => c.from === meId() && c.status === 'returned').length)]],
+    ['Mail management', [U, L('mycorrespondence', '#/mycorrespondence', 'My correspondence', 'fileEdit', (S.corr || []).filter(c => c.from === meId() && c.status === 'returned').length)]],
     ['File management', [L('requestfiles', '#/requestfiles', 'Request files', 'filePlus'), L('bringup', '#/bringup', 'Bring Up Diary', 'calendar', bringupsDue().length)]],
     ['Reports', [L('reports', '#/reports', 'Reports Dashboard', 'zap')]],
   ];
@@ -554,7 +572,7 @@ function navItems() {
     ['settings', '#/settings', 'Settings', 0, 'settings']];
 }
 /* Registry pages in the side navigation (moved out of Settings) */
-const REG_PAGES = () => [['inward', '#/inward', 'Inward Register', landingDocs().length, 'inboxIn'], ['outward', '#/outward', 'Outward Register', 0, 'send'],
+const REG_PAGES = () => [['inward', '#/inward', 'Inward Register', 0, 'inboxIn'], ['outward', '#/outward', 'Outward Register', 0, 'send'],
   ['access', '#/access', 'Access Requests', S.access.filter(a => a.status === 'open').length, 'lock'], ['physical', '#/physical', 'Physical Files', 0, 'archive'],
   ['records', '#/records', 'Files & Records', S.recReqs.filter(x => x.status === 'Awaiting approval').length, 'layers']];
 function topNav() {
@@ -628,7 +646,7 @@ function quickActions() {
     qa('folderPlus', 'Create File', 'Organize files', 'newFile'),
     qa('search', 'Search Documents', 'Find Documents', 'palette'),
     qa('file', 'My Documents', 'View all my files', '#/queue?tab=subs'),
-    qa('inboxIn', 'Inward Register', 'Receive and register mail', '#/inward', landingDocs().length),
+    qa('inboxIn', 'Inward Register', 'Receive and register mail', '#/inward'),
     qa('refresh', 'Returned Files', 'Review returned work', '#/routing?stage=returned'),
     qa('swap', 'Movement Sheets', 'Track one routing per file', '#/movements'),
     qa('send', 'Outward Register', 'Dispatch completed letters', '#/outward'),
@@ -660,7 +678,7 @@ function tileGroups() {
     grp('corr', 'Mail management', 'Letters and documents', '#/correspondence', [
       tile('upload', 'Upload Document', 'Add a letter or document', '#/upload'),
       tile('penLine', 'Correspondence', 'Letters to and from officers', '#/correspondence', typeof lettersWaiting === 'function' ? lettersWaiting() : 0),
-      tile('inboxIn', 'Inward Register', 'Mail received and registered', '#/inward', landingDocs().length)]),
+      tile('inboxIn', 'Inward Register', 'Mail received and registered', '#/inward')]),
     grp('files', 'File management', 'Registries, file requests and movement', '#/files', [
       tile('folders', 'Registries and Files', 'View all registries and files', '#/files'),
       tile('enter', 'Files Requested', 'Letter & File Access', '#/access', S.access.filter(a => a.status === 'open').length),
@@ -683,7 +701,7 @@ function tiles() {
     tile('listChecks', 'My Tasks', 'View all my tasks', '#/queue', myQueue().length),
     tile('swap', 'File Movement', 'Track files', '#/routing'),
     tile('send', 'Outward Register', 'Dispatch completed letters', '#/outward', S.files.flatMap(f => f.docs).filter(d => d.kind === 'response' && !S.dispatch[d.id]).length),
-    tile('inboxIn', 'Inward Register', 'Receive and register mail', '#/inward', landingDocs().length),
+    tile('inboxIn', 'Inward Register', 'Receive and register mail', '#/inward'),
     tile('enter', 'Files Requested', 'Letter & File Access', '#/access', S.access.filter(a => a.status === 'open').length),
     tile('calendar', 'Bring Up Diary', 'Files needed again', '#/bringup', bringupsDue().length),
   ];
@@ -725,7 +743,6 @@ function insights() {
     const ret = dashFiles().filter(f => f.stage.startsWith('returned'));
     if (ret.length) add(`${plural(ret.length, 'file')} came back and ${ret.length === 1 ? 'is' : 'are'} waiting to be routed`, 'Urgent', 'Route files', '#/routing?stage=returned');
     const due = bringupsDue(); if (due.length) add(`Bring-up due today: ${getFile(due[0].fileId).name}`, 'Today', 'Open diary', '#/bringup');
-    if (false && landingDocs().length) add(`${plural(landingDocs().length, 'document')} in the Landing Queue need${landingDocs().length === 1 ? 's' : ''} validating`, 'Today', 'Validate', '#/queue?tab=landing');
     const acc = S.access.filter(a => a.status === 'open').length; if (acc) add(`${plural(acc, 'access request')} waiting for a decision`, 'Review', 'Review requests', '#/access');
     const req = S.requests.filter(x => x.status === 'open').length; if (req) add(`${plural(req, 'officer')} asked for a file`, 'Review', 'Send files', '#/queue?tab=approvals');
     const dr = S.files.filter(f => f.draft).length; if (dr) add(`${plural(dr, 'draft file')} not opened yet`, 'Info', 'See drafts', 'showDrafts');
@@ -887,13 +904,13 @@ function viewFiles(q) {
   </tbody></table></div>`);
   return pageHead({
     crumbs: [['Registries & Files']], title: F.show === 'drafts' ? 'Draft files' : 'Registries & Files', sub: `${plural(nFiles, 'File')} · ${plural(total, 'Document')} · ${REGISTRIES.length} Registries`,
-    right: `${true ? `<a class="btn btn-white" href="#/upload">${ic('upload')} Upload</a><button class="btn btn-primary" data-act="newFile">${ic('folderPlus')} New File</button>` : ''}`,
+    right: `<a class="btn btn-white" href="#/upload">${ic('upload')} Upload</a>${isReg ? `<a class="btn btn-white" href="#/records?tab=requests">${ic('send')} File opening &amp; closure request</a>` : ''}<button class="btn btn-primary" data-act="newFile">${ic('folderPlus')} New File</button>`,
   }) + `
     <div class="files-toolbar glass">
       <label class="input-icon">${ic('search')}<input class="input" id="files-q" value="${esc(F.q)}" placeholder="Search any letter or file in all registries - subject, reference, folio, sender…" data-input="filesQuery"><span class="sr">Search files</span></label>
       <label class="lbl-select">${ic('sortUD')} Sort<select data-change="filesSort" aria-label="Sort files">${[['recent', 'Most recent'], ['oldest', 'Oldest'], ['size_desc', 'Size – largest'], ['size_asc', 'Size – smallest'], ['name', 'Name A–Z']].map(([k, l]) => `<option value="${k}" ${F.sort === k ? 'selected' : ''}>${l}</option>`).join('')}${F.sort.startsWith('col:') ? `<option selected value="${F.sort}">Column: ${COLS.find(c => c[0] === F.sort.split(':')[1])[1]}</option>` : ''}</select></label>
       <label class="lbl-select">${ic('filter')} Show<select data-change="filesShow" aria-label="Show">${[['all', 'Files & registries'], ['files', 'Files only'], ['registries', 'Registries only'], ['starred', 'Starred files'], ['drafts', `Draft files (${S.files.filter(f => f.draft).length})`]].map(([k, l]) => `<option value="${k}" ${F.show === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
-      <label class="lbl-select">${ic('clock')} Stage<select data-change="filesLife" aria-label="Lifecycle stage">${[['all', 'All stages'], ['Active', 'Active'], ['Semi-active', 'Semi-active'], ['Dormant', 'Dormant']].map(([k, l]) => `<option value="${k}" ${(F.life || 'all') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+      <label class="lbl-select">${ic('clock')} Stage<select data-change="filesLife" aria-label="Lifecycle stage">${[['all', 'All stages'], ...LIFE.map(x => [x, x])].map(([k, l]) => `<option value="${k}" ${(F.life || 'all') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
       <label class="lbl-select">${ic('building')}<select data-change="filesReg" aria-label="Registry"><option value="all">All registries</option>${REGISTRIES.map(r => `<option value="${r.id}" ${F.reg === r.id ? 'selected' : ''}>${r.name}</option>`).join('')}</select></label>
       <div class="seg icons" role="group" aria-label="View">${[['grid', 'gridView', 'Grid view'], ['list', 'list', 'List view']].map(([k, i, l]) => `<button class="${F.view === k ? 'on' : ''}" data-act="filesView" data-k="${k}" aria-label="${l}" title="${l}">${ic(i)}</button>`).join('')}</div>
     </div>
@@ -1329,7 +1346,7 @@ function fileTable(files, cols, emptyText, key) {
 }
 /* My Queue is one page with two tabs: My Queue and File Movement */
 function queueHead(which, sub) {
-  const QN = { routing: 'File Movement', approvals: 'Pending Approvals', landing: 'Landing Queue', subs: 'My Submissions' };
+  const QN = { routing: 'File Movement', approvals: 'Pending Approvals', subs: 'My Submissions' };
   return pageHead({ crumbs: [['My Queue', QN[which] ? '#/queue' : ''], ...(QN[which] ? [[QN[which]]] : [])], title: 'My Queue', sub, right: '' }) +
     `<div class="queue-switch seg solid" role="tablist" aria-label="My Queue">${[['queue', '#/queue', 'My Queue', 'listChecks', myQueue().length + notesForMe().length], ['routing', '#/routing', 'File Movement', 'route', 0],
       ['approvals', '#/queue?tab=approvals', 'Pending Approvals', 'checkCircle', (typeof myApprovals === 'function' ? myApprovals().length : 0) + (role() === 'registry' ? S.requests.filter(x => x.status === 'open').length : 0)],
@@ -1380,16 +1397,15 @@ function viewQueue(q) {
   const subs = r === 'registry' ? S.files.flatMap(f => f.docs.filter(d => d.uploadedBy === meId() || (f.createdBy === meId() && d.kind !== 'response')).map(d => ({ f, d })))
     : S.files.flatMap(f => f.docs.filter(d => d.kind === 'response' && d.from === me().name).map(d => ({ f, d })));
   const notes = notesForMe();
-  const tabs = [['act', r === 'marking' ? 'Letters to Mark' : 'Files to Act On', myQueue().length], ['notes', 'Notes for Me', notes.length], ['approvals', 'Pending Approvals', reqs.filter(x => x.status === 'open').length], ['landing', 'Landing Queue', landingDocs().length], ['subs', 'My Submissions', subs.length]];
+  const tabs = [['act', r === 'marking' ? 'Letters to Mark' : 'Files to Act On', myQueue().length], ['notes', 'Notes for Me', notes.length], ['approvals', 'Pending Approvals', reqs.filter(x => x.status === 'open').length], ['subs', 'My Submissions', subs.length]];
   let body = '';
   if (tab === 'act' && r === 'marking') body = (typeof lettersToMarkPanel === 'function' && lettersToMarkPanel()) || `<div class="empty">${ic('checkCircle')}<div>No letters waiting for you to mark.</div></div>`;
   else if (tab === 'act') body = `<p class="muted" style="margin:0 0 14px">Files sent to you that are waiting for your ${r === 'marking' ? 'marking' : r === 'action' ? 'action' : 'routing'}.</p>` + fileTable(myQueue(), ['stage', 'with', 'docs', 'sent', 'since'], 'Nothing waiting for you.', 'queue-act');
   if (tab === 'notes') body = notes.length ? `<div class="results">${notes.map(({ f, d, s }) => `<a class="result card" href="#/file/${f.id}/doc/${d.id}" style="border-left:8px solid ${stickyCol(s.color)}"><span class="pg">${ic('sticky')}</span><div><b>${esc(s.text)}</b><small>From ${esc(person(s.by).name)} · Folio ${esc(d.folio)} in ${esc(f.name)} · ${ago(s.at)}</small></div></a>`).join('')}</div>` : '<div class="card empty">No sticky notes addressed to you.</div>';
   if (tab === 'approvals') body = (typeof approvalsTable === 'function' ? approvalsTable() : '') + (reqs.length ? `<h3 class="sub-h">File requests</h3>` : '') + (reqs.length ? `<div class="results">${reqs.map(x => { const f = getFile(x.fileId); return `<div class="result card" style="cursor:default"><span class="pg">${ic('filePlus')}</span><div><b>${esc(person(x.by).name)} requested <span class="mono">${esc(x.want)}</span></b><small>${f ? `For ${esc(f.name)} · ` : ''}${esc(x.reason)} · ${ago(x.at)}</small></div>
       <span style="margin-left:auto">${r === 'registry' && x.status === 'open' ? `<button class="btn btn-primary btn-sm" data-act="approveReq" data-id="${x.id}">${ic('send')} Send file</button>` : `<span class="chip ${x.status === 'open' ? 't-amber' : 't-green'}">${x.status === 'open' ? 'Pending' : 'Sent to you'}</span>`}</span></div>`; }).join('')}</div>` : (typeof approvalsTable === 'function' ? '' : `<div class="card empty">No requests.</div>`));
-  if (tab === 'landing') body = `<p class="muted" style="margin:0 0 14px">Documents recently uploaded, still awaiting OCR/classification or validation.</p>` + (landingDocs().length ? `<div class="results">${landingDocs().map(({ f, d }) => `<div class="result card"><span class="pg">${ic('file')}</span><div data-href="#/file/${f.id}/doc/${d.id}" style="cursor:pointer"><b>${esc(d.title)}</b><small>Folio ${esc(d.folio)} · ${esc(d.from)} · into ${esc(f.name)} · ${ago(d.date)}</small></div><span style="margin-left:auto">${r === 'registry' ? `<button class="btn btn-primary btn-sm" data-act="validate" data-file="${f.id}" data-doc="${d.id}">${ic('check')} Validate &amp; add to file</button>` : '<span class="chip t-violet">Processing</span>'}</span></div>`).join('')}</div>` : '<div class="card empty">The landing queue is empty.</div>');
   if (tab === 'subs') body = subs.length ? `<div class="results">${subs.map(({ f, d }) => `<a class="result card" href="#/file/${f.id}/doc/${d.id}"><span class="pg">${ic('file')}</span><div><b>${esc(d.title)}</b><small>Folio ${esc(d.folio)} in ${esc(f.name)} · ${fmtDT(d.date)}</small></div><span style="margin-left:auto" class="chip ${KIND[d.kind][1]}">${KIND[d.kind][0]}</span></a>`).join('')}</div>` : '<div class="card empty">You have not submitted anything yet.</div>';
-  if (['approvals', 'landing', 'subs'].includes(tab)) return queueHead(tab, { approvals: 'Requests waiting for your approval.', landing: 'Documents recently uploaded, waiting for OCR, classification or validation.', subs: 'What you have uploaded or written, and where it is now.' }[tab]) + `<section class="panel glass">${body}</section>`;
+  if (['approvals', 'subs'].includes(tab)) return queueHead(tab, { approvals: 'Requests waiting for your approval.', subs: 'What you have uploaded or written, and where it is now.' }[tab]) + `<section class="panel glass">${body}</section>`;
   return queueHead('queue', 'Everything assigned to you.') + `
     <section class="panel glass"><div class="tabs">${tabs.filter(([k]) => k === 'act' || k === 'notes').map(([k, l, n]) => `<button class="${tab === k ? 'on' : ''}" data-href="#/queue?tab=${k}">${l} <span class="n">${n}</span></button>`).join('')}</div>${body}</section>`;
 }
@@ -1513,7 +1529,7 @@ const fileLink = f => `<a href="#/file/${f.id}"><b>${esc(f.name)}</b></a><small 
 function viewInward() {
   const rows = S.files.flatMap(f => f.docs.filter(d => d.kind !== 'response').map(d => ({ f, d }))).sort((a, b) => b.d.date.localeCompare(a.d.date));
   return pageHead({ crumbs: [['Inward Register']], title: 'Inward Mail Register', sub: 'A report of every document filed through Upload — Single, Bulk and Email. To add an entry, upload the document and fill in its details.', right: `<button class="btn btn-white" data-act="regExcel" data-k="inward">${ic('download')} Download Excel</button><a class="btn btn-glass" style="color:#fff" href="#/senders">${ic('users')} Mail Senders</a>${role() === 'registry' ? `<a class="btn btn-white" href="#/upload">${ic('upload')} Upload document</a>` : ''}` }) +
-    `<section class="panel glass">${simpleTable(['No.', 'Received', 'From', 'Subject', 'File', 'Folio', 'Status'], [...(S.letters || []).filter(l => !l.fileId).map(l => `<tr data-href="${letterOpen(l)}"><td class="mono">${letterNo(l)}</td><td data-d="${l.received}">${fmtDay(l.received)}</td><td>${esc(l.from)}</td><td>${esc(l.title)}</td><td><span class="muted">Not filed yet</span></td><td class="mono">—</td><td><span class="chip ${LETTER_STAGE[l.stage][1]}">${LETTER_STAGE[l.stage][0]}</span></td></tr>`), ...rows.map(({ f, d }, i) => `<tr data-href="#/file/${f.id}/doc/${d.id}"><td class="mono">IN/26/${String(d.serial || rows.length - i).padStart(3, '0')}</td><td data-d="${d.date}">${fmtDay(d.date)}</td><td>${esc(d.from)}</td><td>${esc(d.title)}</td><td>${fileLink(f)}</td><td class="mono">${esc(d.folio)}</td><td>${d.status === 'landing' ? '<span class="chip t-violet">Landing</span>' : '<span class="chip t-green">Filed</span>'}</td></tr>`)], 'No mail registered.', { key: 'inward', search: 'Received from, subject or reference', date: [1, 'Received from', 'Received to'], facets: [[2, 'From'], [4, 'File'], [6, 'Status']] })}</section>`;
+    `<section class="panel glass">${simpleTable(['No.', 'Received', 'From', 'Subject', 'File', 'Folio', 'Status'], [...(S.letters || []).filter(l => !l.fileId).map(l => `<tr data-href="${letterOpen(l)}"><td class="mono">${letterNo(l)}</td><td data-d="${l.received}">${fmtDay(l.received)}</td><td>${esc(l.from)}</td><td>${esc(l.title)}</td><td><span class="muted">Not filed yet</span></td><td class="mono">—</td><td><span class="chip ${LETTER_STAGE[l.stage][1]}">${LETTER_STAGE[l.stage][0]}</span></td></tr>`), ...rows.map(({ f, d }, i) => `<tr data-href="#/file/${f.id}/doc/${d.id}"><td class="mono">IN/26/${String(d.serial || rows.length - i).padStart(3, '0')}</td><td data-d="${d.date}">${fmtDay(d.date)}</td><td>${esc(d.from)}</td><td>${esc(d.title)}</td><td>${fileLink(f)}</td><td class="mono">${esc(d.folio)}</td><td><span class="chip t-green">Filed</span></td></tr>`)], 'No mail registered.', { key: 'inward', search: 'Received from, subject or reference', date: [1, 'Received from', 'Received to'], facets: [[2, 'From'], [4, 'File'], [6, 'Status']] })}</section>`;
 }
 function viewOutward() {
   const rows = S.files.flatMap(f => f.docs.filter(d => d.kind === 'response').map(d => ({ f, d }))).sort((a, b) => b.d.date.localeCompare(a.d.date));
@@ -1640,7 +1656,8 @@ function rackModal(h) {
    Files & Records: open, close, dispose — each approved by the Director of Records first (a new volume needs no approval)
    ========================================================================== */
 const REC_TYPES = { OPEN: ['Open a new file', 'File opening'], CLOSE: ['Close a file', 'File closing'], DISPOSE: ['Dispose of a closed file', 'File disposal'] };
-const REC_REASONS = { OPEN: ['New subject with no existing file', 'Correspondence waiting for a file of its own'], CLOSE: ['Matter concluded', 'File is full', 'Subject merged into another file', 'No action for over two years'], DISPOSE: ['Retention period has ended', 'Duplicate of another file', 'Transferred to the National Archives'] };
+/* Only two reasons to open a file: the subject has no file yet, or the file has gone past the folio limit (a new volume, no approval). A file is closed when its matter is concluded, it is full, or another file supersedes it. */
+const REC_REASONS = { get OPEN() { return [OPEN_NEW, OPEN_FULL()]; }, get CLOSE() { return ['Matter concluded', CLOSE_FULL(), SUPERSEDED]; }, DISPOSE: ['Retention period has ended', 'Duplicate of another file', 'Transferred to the National Archives'] };
 const REC_STATUS = { 'Awaiting approval': 't-amber', Completed: 't-green', Approved: 't-green', Rejected: 't-red', Cancelled: 't-neutral', 'Could not be applied': 't-red' };
 /* Folios per volume: when a volume reaches this, it is full and a new volume is opened */
 const maxFolios = () => S.maxFolios || 200;
@@ -1691,6 +1708,22 @@ function lcStats() {
           <section class="set-panel glass lc-card lc-month"><h3>Right now</h3>${chart('Files right now', now)}</section></div>`; })()}
       <div class="lc-two">${bars('Inward mail by month', byMonth(inward))}${bars('Outward mail by month', byMonth(outward))}</div>`;
 }
+/* Closed File Register: every closed file, why it was closed and where it is now. Closed is not dormant – the stage shows how much it is still used. */
+function viewClosedRegister() {
+  const closed = S.files.filter(f => !f.draft && f.state === 'Closed');
+  const req = f => S.recReqs.filter(x => x.type === 'CLOSE' && x.fileId === f.id && x.status === 'Approved').pop();
+  const rows = closed.map(f => { const q = req(f), when = f.closedAt || q?.decision, sup = getFile(f.supersededBy || q?.supersededBy); return { f, q, when, sup, why: f.closeReason || q?.reason || '—' }; }).sort((a, b) => (b.when || '').localeCompare(a.when || ''));
+  return pageHead({ crumbs: [['Closed File Register']], title: 'Closed File Register', sub: `${plural(closed.length, 'closed file')}. A closed file takes no new folios. Its stage – Current, Semi-Current or Non-Current – shows how much it is still used.`,
+      right: `<a class="btn btn-white" href="#/records?tab=requests">${ic('send')} File opening &amp; closure request</a><button class="btn btn-white" data-act="closedExcel">${ic('download')} Download Excel</button>` }) +
+    `<section class="panel glass">${simpleTable(['No.', 'Reference', 'Subject', 'Date closed', 'Reason for closing', 'Approved by', 'Stage', 'Location', ''], rows.map(({ f, q, when, sup, why }, i) => `<tr>
+      <td class="mono">CF/${String(rows.length - i).padStart(3, '0')}</td><td class="mono"><b>${esc(f.ref)}</b><small class="sub">Vol. ${esc(f.vol)} · ${liveDocs(f).length} folios</small></td>
+      <td><a href="#/file/${f.id}"><b>${esc(f.name)}</b></a>${f.legalHold ? '<small class="sub"><span class="chip t-red">Legal hold</span></small>' : ''}</td>
+      <td data-d="${when || ''}">${when ? fmtDay(when) : '—'}</td><td data-v="${esc(why)}">${esc(why)}${sup ? `<small class="sub">Replaced by <a href="#/file/${sup.id}" class="mono">${esc(sup.ref)}</a> – ${esc(sup.name)}</small>` : ''}</td>
+      <td>${q ? esc(q.decidedBy === 'dor' ? DIRECTOR_RECORDS : person(q.decidedBy).name) : '—'}</td><td data-v="${activity(f)}">${actChip(f, true)}</td>
+      <td>${esc(f.location)}${f.box ? `<small class="sub mono">Box ${esc(f.box)}</small>` : ''}</td>
+      <td>${f.legalHold ? '' : `<button class="btn btn-light btn-xs" data-act="recAsk" data-k="DISPOSE" data-id="${f.id}">${ic('trash')} Dispose</button>`}</td></tr>`),
+      'No closed files yet.', { key: 'closedreg', search: 'Search closed files – reference, subject or reason', date: [3, 'Closed from', 'Closed to'], facets: [[4, 'Reason'], [6, 'Stage']] })}</section>`;
+}
 function viewRecords(q) {
   const tab = LC_TABS.some(([k]) => k === q.tab) ? q.tab : 'requests', R = ui.rec;
   R.year = R.year || new Date().getFullYear(); R.reg = R.reg || 'open';
@@ -1701,18 +1734,20 @@ function viewRecords(q) {
     body = `<section class="set-panel glass lc-card">
         <div class="lc-grid">
           <div class="field"><label for="rq-type">What do you want to do?</label><select class="select" id="rq-type" data-change="recType">${Object.entries(REC_TYPES).map(([k, [l]]) => `<option value="${k}" ${R.type === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
-          ${R.type === 'OPEN' ? `<div class="field lc-span2 lc-plan"><span class="label">Where it sits in the file plan <span class="req">*</span></span>${planPicker('rq', 'new', 'Choose the class, then the sub-class (if it has one), then give the subject of the file.')}
+          ${R.type === 'OPEN' && R.reason === OPEN_FULL() ? `<div class="field lc-span2"><label for="rq-vfile">File that is full <span class="req">*</span></label><select class="select" id="rq-vfile" data-change="recFile"><option value="">Select the file…</option>${S.files.filter(f => !f.draft && f.state === 'Open' && !f.nextVolId).sort((a, b) => liveDocs(b).length - liveDocs(a).length).map(f => `<option value="${f.id}" ${R.fileId === f.id ? 'selected' : ''}>${esc(f.ref)} — ${esc(f.name)} · Vol. ${esc(f.vol)} · ${liveDocs(f).length} folios</option>`).join('')}</select><span class="hint">${ic('info')} A file past ${maxFolios()} folios continues in a new volume. It opens straight away – no approval is needed.</span></div>`
+          : R.type === 'OPEN' ? `<div class="field lc-span2 lc-plan"><span class="label">Where it sits in the file plan <span class="req">*</span></span>${planPicker('rq', 'new', 'Choose the class, then the sub-class (if it has one), then give the subject of the file.')}
           ${planLeaf('rq') && planCurrent(planLeaf('rq')) ? `<span class="hint">${ic('info')} This file is already open (Vol. ${esc(planCurrent(planLeaf('rq')).vol)}). For more space, open a new volume – no approval is needed.</span>` : ''}</div>`
           : `<div class="field lc-span2"><label for="rq-file">File <span class="req">*</span></label><select class="select" id="rq-file" data-change="recFile"><option value="">Select a file…</option>${pool.map(f => `<option value="${f.id}" ${R.fileId === f.id ? 'selected' : ''}>${esc(f.ref)} — ${esc(f.name)}</option>`).join('')}</select>${R.type === 'DISPOSE' ? `<span class="hint">${pool.length ? '' : 'Only closed files can be disposed of. Close the file first. '}Files under legal hold are not listed – they are suspended from disposal.</span>` : !pool.length ? '<span class="hint">There are no open files.</span>' : ''}</div>`}
-          <div class="field ${R.type === 'DISPOSE' && R.reason === ARCHIVES ? 'lc-span2' : 'lc-span3'}"><label for="rq-reason">Reason <span class="req">*</span></label><select class="select" id="rq-reason" data-change="recReason"><option value="">Select a reason…</option>${REC_REASONS[R.type].map(x => `<option ${R.reason === x ? 'selected' : ''}>${x}</option>`).join('')}</select></div>
+          <div class="field ${(R.type === 'DISPOSE' && R.reason === ARCHIVES) || (R.type === 'CLOSE' && R.reason === SUPERSEDED) ? 'lc-span2' : 'lc-span3'}"><label for="rq-reason">${R.type === 'OPEN' ? 'Reason for opening' : R.type === 'CLOSE' ? 'Reason for closing' : 'Reason'} <span class="req">*</span></label><select class="select" id="rq-reason" data-change="recReason"><option value="">Select a reason…</option>${REC_REASONS[R.type].map(x => `<option ${R.reason === x ? 'selected' : ''}>${x}</option>`).join('')}</select></div>
+          ${R.type === 'CLOSE' && R.reason === SUPERSEDED ? `<div class="field"><label for="rq-sup">Superseded by <span class="req">*</span></label><select class="select" id="rq-sup" data-change="recSup"><option value="">The file that replaces it…</option>${S.files.filter(f => !f.draft && f.state === 'Open' && f.id !== R.fileId).map(f => `<option value="${f.id}" ${R.sup === f.id ? 'selected' : ''}>${esc(f.ref)} — ${esc(f.name)}</option>`).join('')}</select><span class="hint">New correspondence on this subject goes to that file. The closed file points to it.</span></div>` : ''}
           ${R.type === 'DISPOSE' && R.reason === ARCHIVES ? `<div class="field"><label for="rq-box">Archival carton box number <span class="req">*</span></label><input class="input mono" id="rq-box" placeholder="e.g. KNA/MOH/2026/014" value="${esc(R.box || '')}" data-rec="box"><span class="hint">The box the file is packed in for the National Archives.</span></div>` : ''}
         </div>
         ${R.err ? `<p class="form-err" role="alert">${esc(R.err)}</p>` : ''}
-        <div class="lc-foot"><span class="muted lc-who">${ic('user')} Approved by the ${DIRECTOR_RECORDS}</span><button class="btn btn-primary" data-act="recSend">${ic('send')} Send for approval</button></div>
+        <div class="lc-foot"><span class="muted lc-who">${ic('user')} Approved by the ${DIRECTOR_RECORDS}</span>${R.type === 'OPEN' && R.reason === OPEN_FULL() ? `<button class="btn btn-primary" data-act="newVolume" data-id="${R.fileId}" ${R.fileId ? '' : 'disabled'}>${ic('layers')} Open new volume</button>` : `<button class="btn btn-primary" data-act="recSend">${ic('send')} Send for approval</button>`}</div>
       </section>
       <section class="set-panel glass lc-card"><div class="set-ph"><h2>${ic('listChecks')} Requests</h2><span class="muted">${plural(S.recReqs.filter(x => x.status === 'Awaiting approval').length, 'request')} awaiting approval</span></div>
       ${simpleTable(['Request', 'File', 'Status', 'Submitted', 'Decision', ''], [...S.recReqs].sort((a, b) => b.at.localeCompare(a.at)).map(x => { const f = x.fileId && getFile(x.fileId);
-        const sub = x.status === 'Awaiting approval' ? `With the ${DIRECTOR_RECORDS}` : x.type === 'OPEN' && x.status === 'Approved' ? (x.fileId ? 'File created' : 'Ready – create the file') : x.type === 'CLOSE' && x.status === 'Approved' ? 'Closed · now semi-active' : x.type === 'DISPOSE' && x.status === 'Approved' ? 'Upload the National Archives certificate to complete' : x.status === 'Completed' ? `Certificate: ${esc(x.cert?.name || '')}` : '';
+        const sub = x.status === 'Awaiting approval' ? `With the ${DIRECTOR_RECORDS}` : x.type === 'OPEN' && x.status === 'Approved' ? (x.fileId ? 'File created' : 'Ready – create the file') : x.type === 'CLOSE' && x.status === 'Approved' ? `Closed · now Semi-Current${x.supersededBy && getFile(x.supersededBy) ? ' · superseded by ' + esc(getFile(x.supersededBy).ref) : ''}` : x.type === 'DISPOSE' && x.status === 'Approved' ? 'Upload the National Archives certificate to complete' : x.status === 'Completed' ? `Certificate: ${esc(x.cert?.name || '')}` : '';
         const act = x.status === 'Awaiting approval' ? `<span class="row-btns"><button class="btn btn-primary btn-xs" data-act="recDecide" data-id="${x.id}" data-k="Approved" title="Decide as the ${DIRECTOR_RECORDS}">${ic('check')} Approve</button><button class="btn btn-light btn-xs" data-act="recDecide" data-id="${x.id}" data-k="Rejected">${ic('x')} Reject</button><button class="btn btn-light btn-xs" data-act="recCancel" data-id="${x.id}">Cancel</button></span>`
           : x.type === 'OPEN' && x.status === 'Approved' ? (x.fileId ? `<a class="btn btn-light btn-xs" href="#/file/${x.fileId}">${ic('folder')} Open file</a>` : `<button class="btn btn-primary btn-xs" data-act="newFileTy" data-id="${x.id}">${ic('folderPlus')} Create file</button>`)
           : x.type === 'DISPOSE' && x.status === 'Approved' ? `<label class="btn btn-primary btn-xs rec-cert">${ic('upload')} Upload certificate<input type="file" class="sr" accept=".pdf,.png,.jpg,.jpeg" data-change="recCert" data-id="${x.id}"></label>` : '';
@@ -1723,9 +1758,9 @@ function viewRecords(q) {
         'No requests yet.', { key: 'recreqs', search: 'Search requests – subject, file or reason', date: [3, 'Submitted from', 'Submitted to'], facets: [[0, 'Request'], [2, 'Status']] })}</section>`;
   } else if (tab === 'files') {
     const list = S.files.filter(f => !f.draft);
-    body = `<section class="set-panel glass lc-card lc-files"><p class="lc-rules">${ic('info')}<span>Closing a file needs the ${DIRECTOR_RECORDS}'s approval; it then becomes <b>semi-active</b>. A file is <b>dormant</b> when its subject matter no longer exists. A file under <b>legal hold</b> is suspended from disposal. A volume is full at <b>${maxFolios()} folios</b>.</span></p>${simpleTable(['Reference', 'Subject', 'State', 'Stage', 'Location', 'Folios', 'Box', ''], list.map(f => {
+    body = `<section class="set-panel glass lc-card lc-files"><p class="lc-rules">${ic('info')}<span>Open and Closed say whether folios can still be added. The stage says how much the file is used: <b>Current</b> – in regular use; <b>Semi-Current</b> – referred to now and then; <b>Non-Current</b> – no longer needed, due for appraisal. A closed file is not dormant: closing needs the ${DIRECTOR_RECORDS}'s approval and the file becomes Semi-Current. A file under <b>legal hold</b> is suspended from disposal. A volume is full at <b>${maxFolios()} folios</b>.</span></p>${simpleTable(['Reference', 'Subject', 'State', 'Stage', 'Location', 'Folios', 'Box', ''], list.map(f => {
       const a = activity(f), full = isFull(f);
-      const acts = [f.state !== 'Disposed' ? `<button class="btn btn-xs ${a === 'Active' ? 'btn-semi' : 'btn-light'}" data-act="setActivity" data-id="${f.id}" title="${a === 'Semi-active' ? 'Mark dormant: its subject matter no longer exists' : ''}">${ic(a === 'Active' ? 'archive' : a === 'Semi-active' ? 'moon' : 'refresh')} ${a === 'Active' ? 'Move to semi-active' : a === 'Semi-active' ? 'Mark dormant' : 'Make active'}</button>` : '',
+      const acts = [f.state !== 'Disposed' ? `<select class="select select-xs" data-change="setLife" data-id="${f.id}" aria-label="Stage of ${esc(f.name)}" title="${LIFE_NOTE[a]}">${LIFE.map(x => `<option ${x === a ? 'selected' : ''}>${x}</option>`).join('')}</select>` : '',
         f.state !== 'Disposed' ? `<button class="btn btn-xs ${f.legalHold ? 'btn-hold' : 'btn-light'}" data-act="legalHold" data-id="${f.id}" aria-pressed="${!!f.legalHold}">${ic('lock')} ${f.legalHold ? 'Lift legal hold' : 'Legal hold'}</button>` : '',
         f.state === 'Open' ? `<button class="btn btn-light btn-xs" data-act="recAsk" data-k="CLOSE" data-id="${f.id}">${ic('lock')} Close</button>` : '',
         f.state === 'Closed' ? `<button class="btn btn-light btn-xs" data-act="recAsk" data-k="DISPOSE" data-id="${f.id}" ${f.legalHold ? 'disabled title="Suspended from disposal: legal hold"' : ''}>${ic('trash')} Dispose</button>` : '',
@@ -2042,7 +2077,7 @@ function viewSettings(q = {}) {
     const ppl = Object.values(PEOPLE).sort(byDesig);
     body = head('users', 'User Management', `<a class="btn btn-dark set-ext" href="#/settings?tab=users" data-act="qbitsUsers">${ic('settings')} Manage in Q-BITS</a>`)
       + `<p class="set-note">Users, roles and departments come from the Q-BITS ERP. Change them there; EDRMS picks them up when the person next signs in.</p>
-      <div class="user-grid">${ppl.map(x => `<div class="user-card">${avatar(x.id, 'av-lg')}<div><b>${esc(x.name)}</b><small>${esc(emailOf(x))} · ${esc(x.title)}</small><span class="chip ghost">${ROLE_LABEL[x.role] || 'Officer'} · ${esc(regName(x.registry) || x.dept || '')}</span></div></div>`).join('')}</div>`;
+      <div class="user-grid">${ppl.map(x => { const u = (S.userInfo || {})[x.id] || {}; return `<div class="user-card">${avatar(x.id, 'av-lg')}<div><b>${esc(x.name)}</b><small>${esc(u.email || emailOf(x))} · ${esc(x.title)}</small>${u.phone ? `<small>${ic('phone')} ${esc(u.phone)}</small>` : ''}<span class="chip ghost">${ROLE_LABEL[x.role] || 'Officer'} · ${esc(regName(x.registry) || x.dept || '')}</span></div>${reg ? `<button class="btn btn-light btn-icon btn-xs" data-act="userEdit" data-id="${x.id}" aria-label="Edit ${esc(x.name)}" title="Edit user">${ic('pen')}</button>` : ''}</div>`; }).join('')}</div>`;
   } else if (tab === 'registries') {
     body = head('building', 'Registries', reg ? `<button class="btn btn-primary btn-sm" data-act="regAdd">${ic('plus')} New registry</button>` : '')
       + `<div class="user-grid">${REGISTRIES.map(r => { const fs = S.files.filter(f => f.registry === r.id && !f.draft); const off = Object.values(PEOPLE).filter(x => x.role === 'registry' && x.registry === r.id);
@@ -2118,15 +2153,15 @@ function newFileModal() {
   const inp = (k, ph, label) => `<input class="input" id="nf-${k}" data-nf="${k}" value="${esc(nf[k])}" placeholder="${ph}" aria-label="${label}">`;
   modal(`${mHead('folderPlus', vol ? 'New volume' : 'New File', vol ? 'Continue a full file in a new volume. No approval is needed.' : 'Open a new file once its opening is approved. The cover you set up here is the one used on the file.')}
     <div class="modal-b"><div class="nf"><div style="display:grid;gap:16px">
-      <div class="mstep"><div class="mstep-h"><i>1</i> The file</div>
-        <div class="seg solid" style="width:100%">${[['file', 'New file', 'folderPlus'], ['volume', 'New volume of a file', 'layers']].map(([k, l, i]) => `<button style="flex:1" class="${nf.type === k ? 'on' : ''}" data-act="nfType" data-k="${k}">${ic(i)} ${l}</button>`).join('')}</div>
-        ${vol ? `<div class="field"><label for="nf-base">File to continue <span class="req">*</span></label><select class="select" id="nf-base" data-change="nfBase"><option value="">Choose the file…</option>${S.files.filter(f => !f.draft && f.state !== 'Disposed').map(f => `<option value="${f.id}" ${nf.base === f.id ? 'selected' : ''}>${esc(f.name)} — ${esc(f.ref)} · Vol. ${esc(f.vol)}${liveDocs(f).length >= maxFolios() ? ' (full)' : ''}</option>`).join('')}</select>
+      <div class="mstep"><div class="mstep-h"><i>1</i> Reason for opening a file <span class="req">*</span></div>
+        <div class="choice-row nf-why" role="radiogroup" aria-label="Reason for opening a file">${[['file', OPEN_NEW, 'Needs the approval of the ' + DIRECTOR_RECORDS + '.', 'folderPlus'], ['volume', OPEN_FULL(), 'Opens a new volume straight away – no approval.', 'layers']].map(([k, l, sub, i]) => `<button class="choice ${nf.type === k ? 'on' : ''}" role="radio" aria-checked="${nf.type === k}" data-act="nfType" data-k="${k}">${ic(i)}<b>${l}</b>${sub}</button>`).join('')}</div>
+        ${vol ? `<div class="field"><label for="nf-base">File that exceeds ${maxFolios()} folios <span class="req">*</span></label><select class="select" id="nf-base" data-change="nfBase"><option value="">Choose the file…</option>${S.files.filter(f => !f.draft && f.state !== 'Disposed').map(f => `<option value="${f.id}" ${nf.base === f.id ? 'selected' : ''}>${esc(f.name)} — ${esc(f.ref)} · Vol. ${esc(f.vol)}${liveDocs(f).length >= maxFolios() ? ' (full)' : ''}</option>`).join('')}</select>
             <span class="hint">${ic('info')} A new volume is the exception: it opens straight away, without approval. It keeps the subject, reference and confidentiality of the file.</span></div>
           ${base ? `<p class="form-note">${ic('layers')} Opens <b>${esc(base.name)}</b> <span class="mono">${esc(base.ref)}</span> · <b>Vol. ${esc(nextVol(base))}</b>. Vol. ${esc(base.vol)} has ${plural(liveDocs(base).length, 'folio')} of ${maxFolios()}.</p>` : ''}`
         : `<p class="muted nf-lead">Start with the class, then the sub-class (if it has one), then the subject of the file. Pick a subject from the plan or type a new one – the reference number follows.</p>
           ${planPicker('nf', 'new')}
           ${(() => { const leaf = planLeaf('nf'); if (!leaf) return ''; const cur = planCurrent(leaf), q = S.recReqs.find(x => x.type === 'OPEN' && x.planRef === leaf && !x.fileId && x.status !== 'Rejected');
-            return cur ? `<div class="instruction">${ic('folder')}<div><b>This file is already open</b> – ${esc(cur.name)} Vol. ${esc(cur.vol)}. <a href="#/file/${cur.id}" data-act="close">Open it</a>, or choose <b>New volume of a file</b> above.</div></div>`
+            return cur ? `<div class="instruction">${ic('folder')}<div><b>This file is already open</b> – ${esc(cur.name)} Vol. ${esc(cur.vol)}. <a href="#/file/${cur.id}" data-act="close">Open it</a>, or if it exceeds ${maxFolios()} folios choose <b>${OPEN_FULL()}</b> above.</div></div>`
               : q && q.status === 'Approved' ? `<p class="form-note ok">${ic('checkCircle')}<span>Approved by the ${DIRECTOR_RECORDS} on ${fmtDay(q.decision)}. Create the file now.</span></p>`
               : q ? `<p class="form-note">${ic('clock')}<span>Waiting for the ${DIRECTOR_RECORDS} to approve it (sent ${fmtDay(q.at)}).</span></p>`
               : `<p class="form-note">${ic('info')}<span>Every new file is approved by the ${DIRECTOR_RECORDS} first. Press <b>Send for approval</b>; once approved, open this form again to create it.</span></p>`; })()}
@@ -2677,7 +2712,7 @@ const ACT = {
   newFile: () => { ui.newFile = null; newFileModal(); },
   newFileTy: el => { const q = S.recReqs.find(x => x.id === el.dataset.id); ui.newFile = null; newFileModal(); if (q.planRef) { if (planNode(q.planRef)) planSetPick('nf', q.planRef); else { planSetPick('nf', q.planRef.split('/').slice(0, -1).join('/')); ui.pick.nf.subj = q.subject; } } Object.assign(ui.newFile, { type: 'file', req: q.id, ref: q.planRef || nextInSeries(q.series), name: q.subject }); newFileModal(); },
   nfSendApproval: () => { const leaf = planLeaf('nf'), name = planLeafName('nf'); if (!leaf || !name) return;
-    S.recReqs.push({ id: nid('rq'), type: 'OPEN', series: leaf, subject: ui.newFile.name || name, planRef: leaf, reason: 'New subject with no existing file', status: 'Awaiting approval', at: now(), by: meId() });
+    S.recReqs.push({ id: nid('rq'), type: 'OPEN', series: leaf, subject: ui.newFile.name || name, planRef: leaf, reason: OPEN_NEW, status: 'Awaiting approval', at: now(), by: meId() });
     save(); newFileModal(); toast(`Sent for approval: ${name} (${leaf}). Create it here once the ${DIRECTOR_RECORDS} approves.`); },
   newVolume: el => { ui.newFile = null; newFileModal(); const b = getFile(el.dataset.id); if (b) volFrom(b); newFileModal(); },
   nfType: el => { const nf = ui.newFile; nf.type = el.dataset.k; nf.err = ''; if (nf.type === 'file') { nf.base = ''; nf.name = ''; nf.ref = ''; nf.vol = ''; } newFileModal(); },
@@ -2745,7 +2780,7 @@ const ACT = {
   gridExcel: el => { const f = getFile(el.dataset.id), q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
     const rows = [['Date', 'Folio', 'Document', 'Step', 'Officer to see', 'Initials', 'Acknowledged'], ...gridRows(f).map(r => [fmtDT(r.date), r.folio, r.doc, r.step, r.to, r.initials, r.ack])];
     saveFile(`File grid – ${f.ref.replace(/\//g, '-')}.csv`, rows.map(r => r.map(q).join(',')).join('\n'), 'text/csv'); },
-  setActivity: el => { const f = getFile(el.dataset.id); f.activity = nextLife(activity(f)); save(); render(); toast(f.activity === 'Dormant' ? `${f.name} is now dormant: its subject matter no longer exists.` : `${f.name} is now ${f.activity.toLowerCase()}.`); },
+  setActivity: el => { const f = getFile(el.dataset.id); f.activity = nextLife(activity(f)); save(); render(); toast(`${f.name} is now ${f.activity}. ${LIFE_NOTE[f.activity]}`); },
   tfClear: el => { const o = (ui.tf[el.dataset.k] || {}).open; ui.tf[el.dataset.k] = { fac: {}, open: o }; render(); },
   tfPage: el => { const st = ui.tf[el.dataset.k] || (ui.tf[el.dataset.k] = { fac: {} }); st.pg = (st.pg || 1) + +el.dataset.d; tfApply(el.closest('.tf-block')); },
   tfToggle: el => { const st = ui.tf[el.dataset.k] || (ui.tf[el.dataset.k] = { fac: {} }); st.open = !st.open; const bar = el.closest('.tf'); bar.classList.toggle('is-open', st.open); el.setAttribute('aria-expanded', st.open); },
@@ -2777,30 +2812,44 @@ const ACT = {
     if (!R.err && !R.reason) R.err = 'Select a reason.';
     if (!R.err && R.type === 'DISPOSE' && getFile(R.fileId)?.legalHold) R.err = 'This file is under legal hold, so it is suspended from disposal.';
     if (!R.err && R.type === 'DISPOSE' && R.reason === ARCHIVES && !(R.box || '').trim()) R.err = 'Enter the archival carton box number.';
+    if (!R.err && R.type === 'CLOSE' && R.reason === SUPERSEDED && !R.sup) R.err = 'Choose the file that supersedes it.';
     if (R.err) { render(); return; }
-    S.recReqs.push({ id: nid('q'), type: R.type, series: R.series.trim(), subject: R.subject.trim(), planRef: R.type === 'OPEN' ? R.planRef : undefined, fileId: R.type === 'OPEN' ? null : R.fileId, reason: R.reason, box: R.type === 'DISPOSE' && R.reason === ARCHIVES ? R.box.trim() : '', status: 'Awaiting approval', at: now(), by: meId() });
-    Object.assign(R, { series: '', subject: '', fileId: '', reason: '', box: '', err: '' }); if (ui.pick) delete ui.pick.rq; save(); render(); toast('Sent for approval.');
+    S.recReqs.push({ id: nid('q'), type: R.type, series: R.series.trim(), subject: R.subject.trim(), planRef: R.type === 'OPEN' ? R.planRef : undefined, fileId: R.type === 'OPEN' ? null : R.fileId, reason: R.reason, supersededBy: R.type === 'CLOSE' && R.reason === SUPERSEDED ? R.sup : undefined, box: R.type === 'DISPOSE' && R.reason === ARCHIVES ? R.box.trim() : '', status: 'Awaiting approval', at: now(), by: meId() });
+    Object.assign(R, { series: '', subject: '', fileId: '', reason: '', box: '', sup: '', err: '' }); if (ui.pick) delete ui.pick.rq; save(); render(); toast('Sent for approval.');
   },
   /* The Director of Records decides; closing makes the file semi-active, disposal waits for the National Archives certificate */
   recDecide: el => {
     const x = S.recReqs.find(r => r.id === el.dataset.id), k = el.dataset.k, f = x.fileId && getFile(x.fileId);
     if (k === 'Approved' && x.type === 'DISPOSE' && f?.legalHold) { toast('This file is under legal hold, so it cannot be disposed of.'); return; }
     Object.assign(x, { status: k, decision: now(), decidedBy: 'dor' });
-    if (k === 'Approved' && x.type === 'CLOSE' && f) { f.state = 'Closed'; f.activity = 'Semi-active'; f.closedAt = now(); }
+    if (k === 'Approved' && x.type === 'CLOSE' && f) { f.state = 'Closed'; f.activity = 'Semi-Current'; f.closedAt = now(); f.closeReason = x.reason; if (x.supersededBy) f.supersededBy = x.supersededBy; }
     if (k === 'Approved' && x.type === 'DISPOSE' && f && x.box) f.box = x.box;
-    save(); render(); toast(k === 'Approved' ? (x.type === 'CLOSE' ? `${f?.name || 'The file'} is closed and now semi-active.` : x.type === 'DISPOSE' ? 'Approved. Upload the National Archives certificate to complete the disposal.' : 'Approved. Create the file when ready.') : 'Request rejected.');
+    save(); render(); toast(k === 'Approved' ? (x.type === 'CLOSE' ? `${f?.name || 'The file'} is closed and now Semi-Current.` : x.type === 'DISPOSE' ? 'Approved. Upload the National Archives certificate to complete the disposal.' : 'Approved. Create the file when ready.') : 'Request rejected.');
   },
   legalHold: el => { const f = getFile(el.dataset.id); f.legalHold = !f.legalHold; save(); render(); toast(f.legalHold ? `${f.name} is under legal hold. It cannot be disposed of.` : `Legal hold lifted on ${f.name}.`); },
   setMaxFolios: () => { const v = parseInt($('#set-maxf').value, 10); if (!(v >= 20 && v <= 1000)) { toast('Enter a number from 20 to 1000.'); return; } S.maxFolios = v; save(); render(); toast(`A volume is now full at ${v} folios.`); },
   recCancel: el => { const x = S.recReqs.find(r => r.id === el.dataset.id); x.status = 'Cancelled'; save(); render(); toast('Request cancelled.'); },
   recAsk: el => { Object.assign(ui.rec, { type: el.dataset.k, fileId: el.dataset.id, reason: '', err: '' }); go('#/records?tab=requests'); toast(`Choose a reason, then send the ${el.dataset.k === 'CLOSE' ? 'closing' : 'disposal'} request for approval.`); },
+  userEdit: el => { const x = PEOPLE[el.dataset.id], u = (S.userInfo || {})[x.id] || {}, [first, ...rest] = x.name.split(' ');
+    const fld = (id, l, v, req, extra = '') => `<div class="field"><label for="ue-${id}">${l}${req ? ' <span class="req">*</span>' : ' <span class="muted" style="font-weight:500">(optional)</span>'}</label><input class="input" id="ue-${id}" value="${esc(v || '')}" ${extra}><p class="field-err" id="ue-${id}-err" role="alert" hidden></p></div>`;
+    modal(`${mHead('user', 'Edit user', esc(x.name))}<div class="modal-b"><div class="two">${fld('first', 'First name', u.first || first, true)}${fld('other', 'Other names', u.other ?? rest.join(' '), false)}</div>
+      <div class="two">${fld('email', 'Email address', u.email || emailOf(x), true, 'type="email" autocomplete="off"')}${fld('phone', 'Phone number', u.phone, false, 'type="tel" placeholder="e.g. 0712 345 678" autocomplete="off"')}</div>
+      <p class="hint">${ic('info')} A phone number is not needed to update a user. Add one when the user has it.</p>
+      <dl class="kv"><dt>Role</dt><dd>${ROLE_LABEL[x.role] || 'Officer'}</dd><dt>Designation</dt><dd>${esc(x.title)}</dd></dl></div>
+      <div class="modal-f"><button class="btn btn-light" data-act="close">Cancel</button><button class="btn btn-primary" data-act="userSave" data-id="${x.id}">${ic('check')} Update user</button></div>`, '', '#ue-first'); },
+  userSave: el => { const id = el.dataset.id, first = need('ue-first', 'First name'); if (!first) return; const email = need('ue-email', 'Email address'); if (!email) return;
+    const phone = val('ue-phone').trim(); if (phone && !/^[+\d][\d\s-]{6,}$/.test(phone)) { const e = $('#ue-phone-err'); e.textContent = 'Enter a valid phone number, or leave it empty.'; e.hidden = false; return; }
+    S.userInfo = S.userInfo || {}; S.userInfo[id] = { first, other: val('ue-other').trim(), email, phone }; save(); closeModal(); render(); toast(`${PEOPLE[id].name} updated.`); },
+  closedExcel: () => { const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`, rows = [['Reference', 'Volume', 'Subject', 'Date closed', 'Reason', 'Superseded by', 'Stage', 'Location', 'Box']];
+    S.files.filter(f => !f.draft && f.state === 'Closed').forEach(f => { const x = S.recReqs.filter(r => r.type === 'CLOSE' && r.fileId === f.id && r.status === 'Approved').pop(); rows.push([f.ref, f.vol, f.name, fmtDay(f.closedAt || x?.decision), f.closeReason || x?.reason || '', getFile(f.supersededBy)?.ref || '', activity(f), f.location, f.box || '']); });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([rows.map(r => r.map(q).join(',')).join('\n')], { type: 'text/csv' })); a.download = 'closed-file-register.csv'; a.click(); toast(`Downloaded the Closed File Register (${rows.length - 1} files).`); },
   regExcel: el => { const out = el.dataset.k === 'outward', q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
     const rows = S.files.flatMap(f => f.docs.filter(d => out ? d.kind === 'response' : d.kind !== 'response').map(d => ({ f, d }))).sort((a, b) => b.d.date.localeCompare(a.d.date));
     const head = out ? ['Date', 'To', 'Subject', 'Written by', 'File reference', 'File', 'Folio', 'Dispatch'] : ['No.', 'Received', 'From', 'Subject', 'File reference', 'File', 'Folio', 'Status'];
     const extra = out ? [] : (S.letters || []).filter(l => !l.fileId).map(l => [letterNo(l), fmtDay(l.received), l.from, l.title, '', 'Not filed yet', '', LETTER_STAGE[l.stage][0]]);
     const body = [...extra, ...rows.map(({ f, d }, i) => out
       ? [fmtDay(d.date), d.to, d.title, d.from, f.ref, f.name, d.folio, S.dispatch[d.id] ? 'Sent' : 'Waiting']
-      : [`IN/26/${String(d.serial || rows.length - i).padStart(3, '0')}`, fmtDay(d.date), d.from, d.title, f.ref, f.name, d.folio, d.status === 'landing' ? 'Landing' : 'Filed'])];
+      : [`IN/26/${String(d.serial || rows.length - i).padStart(3, '0')}`, fmtDay(d.date), d.from, d.title, f.ref, f.name, d.folio, 'Filed'])];
     saveFile(`${out ? 'Outward' : 'Inward'} Mail Register.csv`, [head, ...body].map(r => r.map(q).join(',')).join('\n'), 'text/csv');
     toast(`Downloaded the ${out ? 'outward' : 'inward'} mail register (${rows.length} ${rows.length === 1 ? 'entry' : 'entries'}).`); },
   recRegExcel: () => { const R = ui.rec, { head, rows } = lcRegister(R.reg, R.year), q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
@@ -3183,9 +3232,11 @@ document.addEventListener('change', e => {
   if (k === 'hoToKind') { ui.ho.toKind = t.value; handOverModal(); }
   if (k === 'hoTo') ui.ho.to = t.value;
   if (k === 'recType') { Object.assign(ui.rec, { type: t.value, fileId: '', reason: '', err: '' }); render(); }
-  if (k === 'recFile') ui.rec.fileId = t.value;
+  if (k === 'recFile') { ui.rec.fileId = t.value; if (ui.rec.type === 'OPEN') render(); }
   if (k === 'umClass') { const m = ui.upload.metas[ui.upload.idx]; m.class_code = t.value; m.subclass = ''; render(); }
-  if (k === 'recReason') { ui.rec.reason = t.value; render(); }
+  if (k === 'recReason') { ui.rec.reason = t.value; ui.rec.err = ''; if (ui.rec.type === 'OPEN') ui.rec.fileId = ''; render(); }
+  if (k === 'recSup') { ui.rec.sup = t.value; }
+  if (k === 'setLife') { const f = getFile(t.dataset.id); f.activity = t.value; save(); render(); toast(`${f.name} is now ${f.activity}. ${LIFE_NOTE[f.activity]}`); }
   if (k === 'recCert' && t.files?.[0]) { const x = S.recReqs.find(r => r.id === t.dataset.id), f = x.fileId && getFile(x.fileId);
     x.cert = { name: t.files[0].name, at: now(), by: meId() }; x.status = 'Completed'; if (f) { f.state = 'Disposed'; f.disposedAt = now(); }
     save(); render(); toast('Certificate uploaded. The disposal is complete.'); }

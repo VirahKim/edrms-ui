@@ -34,7 +34,7 @@ function ensureHr() {
   /* Personnel files that already exist (the others are still to be opened) */
   const pf = (id, name, pno, cadre, desig, d, color, docs) => ({ id, name: `${name} (P/NO ${pno})`, ref: `P/NO ${pno}`, pno, cadre, designation: desig, vol: '1', registry: 'hr', type: 'original', personnel: true,
     cover: { color, dept: 'Human Resource Management' }, createdBy: 'rachael', created: daysAgo(d), visibility: 'department', scopeDept: 'Directorate of Human Resource Management', confidentiality: 'Confidential',
-    description: `Personnel file of ${name}, ${desig}.`, stage: 'registry', withUser: 'registry', sentBy: 'rachael', updated: daysAgo(d - 1 > 0 ? d - 1 : 0, 10), movements: [], docs, state: 'Open', activity: 'Active', cabinet: 'HR Cabinet 1', shelf: `Digit ${digitOf(pno)}` });
+    description: `Personnel file of ${name}, ${desig}.`, stage: 'registry', withUser: 'registry', sentBy: 'rachael', updated: daysAgo(d - 1 > 0 ? d - 1 : 0, 10), movements: [], docs, state: 'Open', activity: 'Current', cabinet: 'HR Cabinet 1', shelf: `Digit ${digitOf(pno)}` });
   const PF = [
     pf('pf1', 'Kim Wambui', '1231238', 'Nursing Officer', 'Nursing Officer II', 40, 'blue', [doc('dp1', '1', 'Letter of First Appointment – Kim Wambui', 'letter', 'Public Service Commission', 40, { hrCat: 'Appointment' })]),
     pf('pf2', 'Mia Mike', '1231230', 'Clinical Officer', 'Clinical Officer I', 60, 'manila', [doc('dp2', '1', 'Letter of First Appointment – Mia Mike', 'letter', 'Public Service Commission', 60, { hrCat: 'Appointment' }), doc('dp3', '2', 'Promotion to Clinical Officer I', 'letter', 'Directorate of Human Resource Management', 20, { hrCat: 'Promotion' })]),
@@ -142,7 +142,7 @@ function hrFilesTab() {
       ${sel('sort', 'sortUD', 'Sort', [['recent', 'Most recent'], ['oldest', 'Oldest'], ['name', 'Name A–Z']])}
       ${sel('show', 'filter', 'Show', [['all', 'Files & registries'], ['files', 'Files only'], ['registries', 'Registries only'], ['starred', 'Starred files']])}
       <label class="lbl-select">${ic('building')}<select aria-label="Registry"><option>All registries</option><option selected>HR Registry</option></select></label>
-      ${sel('life', 'archive', 'Status', [['all', 'All statuses'], ['Active', 'Active'], ['Semi-active', 'Semi-Active'], ['Dormant', 'Dormant']])}
+      ${sel('life', 'archive', 'Status', [['all', 'All stages'], ...LIFE.map(x => [x, x])])}
       ${sel('digit', 'users', 'Digit', [['all', 'All digits'], ...[...Array(10).keys()].map(d => [String(d), `Digit ${d}${S.hr.digits[d] ? ` – ${S.hr.digits[d]}` : ' – no holder'}`])])}
       <div class="seg icons" role="group" aria-label="View">${[['grid', 'gridView', 'Grid view'], ['list', 'list', 'List view']].map(([k, i, l]) => `<button class="${H.view === k ? 'on' : ''}" data-act="hrfView" data-k="${k}" aria-label="${l}" title="${l}">${ic(i)}</button>`).join('')}</div>
     </div>
@@ -202,7 +202,7 @@ function hrPfModal(pre = {}) {
 function hrMakeFile(o) {
   const f = { id: nid('pf'), name: `${o.name} (P/NO ${o.pno})`, ref: `P/NO ${o.pno}`, pno: o.pno, cadre: o.cadre, designation: o.desig || '', vol: '1', registry: 'hr', type: 'original', personnel: true,
     cover: { color: 'blue', dept: 'Human Resource Management' }, createdBy: meId(), created: now(), visibility: 'department', scopeDept: 'Directorate of Human Resource Management', confidentiality: 'Confidential',
-    description: `Personnel file of ${o.name}.`, stage: 'registry', withUser: 'registry', sentBy: meId(), updated: now(), movements: [], docs: [], state: 'Open', activity: 'Active', cabinet: 'HR Cabinet 1', shelf: `Digit ${digitOf(o.pno)}` };
+    description: `Personnel file of ${o.name}.`, stage: 'registry', withUser: 'registry', sentBy: meId(), updated: now(), movements: [], docs: [], state: 'Open', activity: 'Current', cabinet: 'HR Cabinet 1', shelf: `Digit ${digitOf(o.pno)}` };
   S.files.unshift(f); return f;
 }
 
@@ -240,7 +240,7 @@ Object.assign(ACT, {
   hrAuthorise: el => { const t = S.hr.tout.find(x => x.id === el.dataset.id), miss = TR_CHECKS.filter(c => !t.checks.includes(c));
     if (miss.length) { modal(`${mHead('info', 'Documents missing', esc(t.name))}<div class="modal-b"><p style="margin:0">These are not marked as with the file: <b>${esc(miss.join(', '))}</b>. Authorise anyway?</p></div><div class="modal-f"><button class="btn btn-light" data-act="close">Not yet</button><button class="btn btn-primary" data-act="hrAuthoriseGo" data-id="${t.id}">${ic('check')} Authorise</button></div>`); return; }
     ACT.hrAuthoriseGo(el); },
-  hrAuthoriseGo: el => { const t = S.hr.tout.find(x => x.id === el.dataset.id); t.status = 'authorised'; const f = personnelFile(t.pno); if (f) { f.state = 'Closed'; f.activity = 'Semi-active'; f.location = `Transferred to ${t.to}`; } save(); closeModal(); render(); toast(`Authorised. ${t.name}'s file is dispatched to ${t.to}.`); },
+  hrAuthoriseGo: el => { const t = S.hr.tout.find(x => x.id === el.dataset.id); t.status = 'authorised'; const f = personnelFile(t.pno); if (f) { f.state = 'Closed'; f.activity = 'Semi-Current'; f.location = `Transferred to ${t.to}`; } save(); closeModal(); render(); toast(`Authorised. ${t.name}'s file is dispatched to ${t.to}.`); },
   hrTransferIn: () => { const p = val('ti-pno').trim(), name = val('ti-name').trim(), from = val('ti-from').trim(), err = $('#ti-err');
     if (!p || !name || !from) { err.textContent = 'Enter the P/NO, the name and where the file is coming from.'; err.hidden = false; return; }
     S.hr.tin.unshift({ id: nid('ti'), date: now().slice(0, 10), pno: p, name, from, ref: val('ti-ref').trim(), fwd: val('ti-fwd').trim(), cond: val('ti-cond'), checks: $$('input[name=ti-c]:checked').map(x => x.value), at: now(), status: 'registered' });
