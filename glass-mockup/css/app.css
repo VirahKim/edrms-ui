@@ -3272,3 +3272,12 @@ html { zoom: var(--z); }
 @media (max-width: 900px) { .sidebar { background: linear-gradient(180deg, #0052BD 0px, #1f66c8 70px, #6f9fe2 150px, #c9dcf6 250px, #ffffff 380px); } }
 [data-theme="dark"] .sidebar { background: linear-gradient(180deg, #0052BD 0px, #12305e 220px, #0e1c33 100%); }
 [data-theme="dark"] .sidebar .nav a { color: var(--ink); }
+/* Upload button in the side nav: white text and icon */
+.sidebar .nav a.nav-upload, .sidebar .nav a.nav-upload svg { color: #fff; }
+.sidebar .nav a.nav-upload:hover { background: #00449e; color: #fff; }
+/* User Manual panel: the open tab (Guide / Tutorial mode) in the main blue */
+.man-seg button.on { background: #0052BD; color: #fff; box-shadow: 0 4px 12px rgba(0,82,189,.28); }
+/* AI Suggestions: blue, no teal */
+.ai-sugg { background: linear-gradient(160deg, #1f66c8, #0047a6); }
+[data-theme="dark"] .ai-sugg { background: linear-gradient(160deg, #12305e, #0e1c33); }
+.ai-sugg-logo { box-shadow: 0 2px 8px rgba(0,30,80,.25); }
