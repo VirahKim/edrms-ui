@@ -3281,3 +3281,46 @@ html { zoom: var(--z); }
 .ai-sugg { background: linear-gradient(160deg, #1f66c8, #0047a6); }
 [data-theme="dark"] .ai-sugg { background: linear-gradient(160deg, #12305e, #0e1c33); }
 .ai-sugg-logo { box-shadow: 0 2px 8px rgba(0,30,80,.25); }
+
+/* ---------- Responsiveness pass ---------- */
+/* Selects never push their container wider than the screen */
+select.select, .lbl-select select { max-width: 100%; }
+.lbl-select { max-width: 100%; min-width: 0; }
+.lbl-select select { min-width: 0; text-overflow: ellipsis; }
+/* File plan tree: long names wrap instead of spilling */
+.pt-class, .pt-class summary, .plan-tree li { min-width: 0; overflow-wrap: anywhere; }
+.plan-tree ul { padding-left: 12px; }
+/* Org stamps: cards fit any width; the "add a person" list stays inside its card */
+.sys-stamps { grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); }
+.sys-stamp > div { min-width: 0; }
+.sys-stamp select.select { width: 100%; }
+.sys-orgs { grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); }
+@media (max-width: 480px) { .sys-stamp { grid-template-columns: 1fr; } .sys-stamp-img { width: 120px; } }
+/* Phones and tablets: the Q-BITS AI hub becomes a round button so it never covers row actions (stays teal) */
+@media (max-width: 1100px) {
+  body .qb-hub { right: 14px; bottom: 14px; }
+  body .qb-hub .qb-fab { width: 58px; height: 58px; border-radius: 50%; }
+  body .qb-hub .qb-fab .qb-fab__text { display: none; }
+  body .qb-hub .qb-fab .qb-fab__icon, body .qb-hub.is-open .qb-fab .qb-fab__icon { left: 2px; width: 52px; height: 52px; }
+  .main { padding-bottom: 96px; }
+}
+/* Registries & Files toolbar: search on its own row, filters two per row, view toggle at the end */
+@media (max-width: 700px) {
+  .files-toolbar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .files-toolbar .input-icon { grid-column: 1 / -1; min-width: 0; }
+  .files-toolbar .lbl-select { width: 100%; padding-left: 12px; font-size: 0; gap: 6px; }
+  .files-toolbar .lbl-select select { flex: 1; width: 100%; padding-right: 28px; font-size: 13.5px; }
+  .files-toolbar .seg.icons { justify-self: end; }
+}
+/* Joined filter segments: smaller on phones, scroll sideways inside the pill instead of clipping */
+@media (max-width: 640px) {
+  .ct-seg { display: flex; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .ct-seg a { height: 40px; padding: 0 12px; font-size: 14px; }
+  .ext-bar .ct-seg { flex-wrap: nowrap; width: 100%; }
+}
+td.nowrap, .nowrap { white-space: nowrap; }
+/* Correspondence main tabs: scroll sideways inside the bar when the side nav leaves little room */
+.ct-head .set-tabs { max-width: 100%; overflow-x: auto; scrollbar-width: none; flex-wrap: nowrap; }
+.ct-head .set-tabs::-webkit-scrollbar { display: none; }
+.ct-head .set-tabs .set-tab { flex-shrink: 0; }
+@media (max-width: 1200px) { .ct-head .set-tabs .set-tab { font-size: 15px; padding: 0 14px; } }

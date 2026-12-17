@@ -72,7 +72,7 @@ function viewSysAdmin(q) {
   if (tab === 'users') {
     right = `<button class="btn btn-primary" data-act="sysUserNew">${ic('userPlus')} Create user</button>`;
     body = simpleTable(['Name', 'Phone', 'Role', 'Two-step sign-in', 'Status', 'Last sign-in', ''], Y.users.map(u => `<tr><td><div class="fname">${avatar(u.id)}<div><b>${esc(u.name)}</b><small>${esc(u.email)}</small></div></div></td>
-      <td>${u.phone ? esc(u.phone) : '<span class="muted">—</span>'}</td><td>${esc(u.title)}</td><td data-v="${u.twofa ? 'On' : 'Off'}">${u.twofa ? '<span class="chip t-green">On</span>' : '<span class="chip t-neutral">Off</span>'}</td>
+      <td class="nowrap">${u.phone ? esc(u.phone) : '<span class="muted">—</span>'}</td><td>${esc(u.title)}</td><td data-v="${u.twofa ? 'On' : 'Off'}">${u.twofa ? '<span class="chip t-green">On</span>' : '<span class="chip t-neutral">Off</span>'}</td>
       <td data-v="${u.status}"><span class="chip ${u.status === 'Active' ? 't-green' : 't-neutral'}">${u.status}</span></td><td data-d="${u.lastLogin || ''}">${u.lastLogin ? ago(u.lastLogin) : 'Never'}</td>
       <td><div class="row-btns"><button class="btn btn-light btn-xs" data-act="sysUserEdit" data-id="${u.id}">${ic('pen')} Edit</button><button class="btn btn-light btn-xs" data-act="sysUserToggle" data-id="${u.id}">${u.status === 'Active' ? `${ic('x')} Deactivate` : `${ic('check')} Activate`}</button></div></td></tr>`),
       'No users.', { key: 'sysusers', search: 'Search users – name, email or phone', facets: [[2, 'Role'], [3, 'Two-step sign-in'], [4, 'Status']], paged: true });

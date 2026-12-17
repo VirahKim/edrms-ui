@@ -505,3 +505,10 @@ The admin only sees the admin pages, Settings and Q-BITS AI.
 - The main colour is now the login page blue **#0052BD** instead of teal: buttons, active tabs, top bar, page headers, tile icons, avatars and the mountain backdrop.
 - **Side nav** – ERM style: a gradient from the login blue at the top to white at the bottom; the open page is a solid blue pill.
 - The **Q-BITS AI** buttons (side-nav button, bottom-right hub) and the AI suggestion card stay teal.
+
+## Responsiveness
+Checked every page for every role at 360, 390, 768, 1024, 1280 and 1440 px wide: nothing scrolls sideways.
+- Below 1100 px the Q-BITS AI hub is a round teal button, so it never covers row actions (Review, Send, Dispose); pages keep room at the bottom for it.
+- Registries & Files toolbar on phones: search on its own row, Sort / Show / Stage / Registry two per row, view toggle at the end.
+- Joined filter segments (Correspondence, From SAGAS) and the Correspondence tabs scroll sideways inside their bar instead of being clipped.
+- Selects, the file plan tree and Org stamps fit any width; phone numbers don't break across lines.
