@@ -501,14 +501,16 @@ Built from the live Admin Center (Users, Roles, Security Audit, Organization Set
 - **Org stamps** – stamp images and who may apply each one; **Signing security** – one-time code switches for signatures and stamps.
 The admin only sees the admin pages, Settings and Q-BITS AI.
 
-## Main colour: login blue (#0052BD)
-- The main colour is now the login page blue **#0052BD** instead of teal: buttons, active tabs, top bar, page headers, tile icons, avatars and the mountain backdrop.
-- **Side nav** – ERM style: a gradient from the login blue at the top to white at the bottom; the open page is a solid blue pill.
-- The **Q-BITS AI** buttons (side-nav button, bottom-right hub) and the AI suggestion card stay teal.
-
 ## Responsiveness
 Checked every page for every role at 360, 390, 768, 1024, 1280 and 1440 px wide: nothing scrolls sideways.
 - Below 1100 px the Q-BITS AI hub is a round teal button, so it never covers row actions (Review, Send, Dispose); pages keep room at the bottom for it.
 - Registries & Files toolbar on phones: search on its own row, Sort / Show / Stage / Registry two per row, view toggle at the end.
 - Joined filter segments (Correspondence, From SAGAS) and the Correspondence tabs scroll sideways inside their bar instead of being clipped.
 - Selects, the file plan tree and Org stamps fit any width; phone numbers don't break across lines.
+
+
+## Main colour back to teal (18 Dec)
+The login-blue main colour and the blue-to-white side nav were undone: the main colour is teal **#007F7B** again. Kept from that round: white text on the side-nav Upload button, and the User Manual's open tab in the main colour.
+
+## EDRMS Learning Portal (`portal/index.html`)
+A tutorial portal: one learning path per demo role (Registry Officer, Marking Officer, Action Officer, Director HR, Head of HR Records, System Administrator), 32 short lessons with numbered steps, "Where" in the menus, a tip and a "Try it now" link to the mockup with the demo sign-in; a quick check quiz per path, glossary, FAQ, search, and progress ticks kept in the browser. Teal Q-BITS look, works on phones.

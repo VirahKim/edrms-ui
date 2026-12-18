@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EDRMS Learning Portal</title>
+<meta name="claude:search" content="A learning portal for the Q-BITS EDRMS records system, organised as role-by-role learning paths with short step-by-step lessons, quick quizzes, a glossary and FAQs. Learners pick their role, follow numbered steps, tick lessons off and track progress. Teal glass interface in the style of the Q-BITS design system, like an online course or help centre.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef5f4,#0b1716);--surface:light-dark(#ffffff,#12211f);--s2:light-dark(#f4f9f8,#182b29);--ink:light-dark(#0f1d1c,#e8f1f0);--ink2:light-dark(#3d5250,#b6c9c6);--ink3:light-dark(#5d716f,#8ea5a2);--line:light-dark(#d5e4e2,#24403d);--teal:light-dark(#007F7B,#2DB8B0);--teal-d:light-dark(#00625f,#5fd0c9);--on:light-dark(#fff,#062624);--mint:light-dark(#d6efed,#14403d);--amber:light-dark(#fff3d6,#3b2f12);--amber-ink:light-dark(#7a5300,#f3cf7a);--ok:light-dark(#1f7a4a,#5cd394)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Urbanist,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0}a{color:var(--teal)}button{font:inherit;cursor:pointer}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:600;text-decoration:none;transition:transform .12s,background .12s}
+.btn:hover{transform:translateY(-1px)}.btn:active{transform:scale(.97)}.btn.pri{background:var(--teal);border-color:transparent;color:var(--on)}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--teal) 55%,transparent);outline-offset:2px}
+svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--teal) 92%,#000);color:#fff}
+header .wrap{display:flex;align-items:center;gap:14px;min-height:66px;flex-wrap:wrap;padding-block:8px}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:800;letter-spacing:.01em}
+.brand .tile{width:40px;height:40px;border-radius:10px;background:#B7E4DF;display:grid;place-items:center}
+.brand small{display:block;font-weight:500;opacity:.85;font-size:13px}
+header nav{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+header nav a{color:#fff;text-decoration:none;font-weight:600;padding:9px 14px;border-radius:999px}
+header nav a:hover,header nav a.on{background:rgba(255,255,255,.16)}
+.srch{position:relative;flex:1 1 220px;max-width:320px}
+.srch input{width:100%;height:44px;border-radius:999px;border:0;padding:0 16px 0 42px;font:inherit;font-size:16px;background:rgba(255,255,255,.16);color:#fff}
+.srch input::placeholder{color:rgba(255,255,255,.75)}
+.srch svg{position:absolute;left:14px;top:13px;color:#fff}
+.hits{position:absolute;top:50px;left:0;right:0;background:var(--surface);color:var(--ink);border-radius:18px;box-shadow:0 18px 40px rgba(0,40,38,.25);padding:6px;display:none;max-height:60vh;overflow:auto}
+.hits a{display:block;padding:10px 12px;border-radius:12px;text-decoration:none;color:var(--ink)}.hits a:hover{background:var(--s2)}.hits small{color:var(--ink3);display:block}
+@media(max-width:700px){header{position:static}header .wrap{gap:10px}.srch{order:3;flex-basis:100%;max-width:none}header nav a{padding:9px 10px}}
+.where{align-items:flex-start}
+</style>
+<header><div class="wrap">
+  <a class="brand" href="#home"><span class="tile"><svg viewBox="100 140 1770 1240" width="30" height="21" fill="none" stroke-width="60" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M800 1355H135V168H1071V772" stroke="#187f7b"/><circle cx="1313" cy="772" r="242" stroke="#187f7b"/><path d="M1157 168H1850V1355H913V772" stroke="#0b4f4c"/><circle cx="669" cy="772" r="242" stroke="#0b4f4c"/></svg></span><span>Q-BITS EDRMS<small>Learning Portal</small></span></a>
+  <label class="srch"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><span class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Search lessons</span><input id="q" type="search" placeholder="Search lessons and terms" autocomplete="off"><div class="hits" id="hits"></div></label>
+  <nav aria-label="Portal"><a href="#home" data-n="home">Paths</a><a href="#glossary" data-n="glossary">Glossary</a><a href="#faq" data-n="faq">FAQ</a></nav>
+</div></header>
+
+<main id="view"></main>
+
+<style>
+.hero{background:linear-gradient(160deg,var(--teal) 0%,color-mix(in srgb,var(--teal) 70%,#00302e) 100%);color:#fff;padding:44px 0 40px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:36px;align-items:center}
+.hero h1{font-size:clamp(34px,5vw,52px);line-height:1.05;font-weight:800}
+.hero p{font-size:17px;max-width:56ch;opacity:.92}
+.hero .cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.hero .btn{border:0}.hero .btn.ghost{background:rgba(255,255,255,.14);color:#fff}
+.prog{display:flex;align-items:center;gap:12px;margin-top:18px;font-weight:600}
+.bar{height:8px;border-radius:99px;background:rgba(255,255,255,.22);flex:1;max-width:260px;overflow:hidden}.bar i{display:block;height:100%;background:#B7E4DF;border-radius:inherit}
+/* the journey picture */
+.jr{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.28);border-radius:28px;padding:22px;backdrop-filter:blur(20px) saturate(160%)}
+.jr h2{font-size:15px;font-weight:700;opacity:.9;margin-bottom:14px}
+.track{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding-top:6px}
+.track::before{content:"";position:absolute;left:10%;right:10%;top:34px;height:3px;background:rgba(255,255,255,.35);border-radius:3px}
+.stop{position:relative;text-align:center;font-size:13px;font-weight:600}
+.stop .dot{width:58px;height:58px;margin:0 auto 8px;border-radius:50%;background:#fff;color:var(--teal);display:grid;place-items:center;box-shadow:0 8px 18px rgba(0,30,28,.25);position:relative;z-index:1;transition:transform .3s,background .3s}
+.stop .dot svg{width:24px;height:24px}
+.stop.on .dot{background:#B7E4DF;transform:scale(1.12)}
+.stop small{display:block;font-weight:500;opacity:.8;font-size:12px}
+.cap{margin-top:16px;background:rgba(0,0,0,.16);border-radius:16px;padding:12px 14px;font-size:15px;min-height:70px}
+.cap b{display:block}
+@media(max-width:860px){.hero .wrap{grid-template-columns:1fr}.stop .dot{width:46px;height:46px}.track::before{top:28px}}
+</style>
+
+<style>
+.sec{padding:40px 0}.sec h2{font-size:clamp(26px,3vw,34px);font-weight:800;margin-bottom:6px}.sec .lead{color:var(--ink2);margin:0 0 22px;max-width:70ch}
+.paths{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));gap:20px}
+.path{display:flex;flex-direction:column;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:22px;text-decoration:none;color:var(--ink);transition:transform .15s,box-shadow .15s}
+.path:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(0,60,58,.12)}
+.path .top{display:flex;gap:12px;align-items:center}
+.ic{width:48px;height:48px;border-radius:14px;background:var(--mint);color:var(--teal);display:grid;place-items:center;flex:none}.ic svg{width:24px;height:24px}
+.path h3{font-size:20px;font-weight:700}.path .who{color:var(--ink3);font-size:14px}
+.path p{margin:0;color:var(--ink2)}
+.meta{display:flex;gap:14px;flex-wrap:wrap;color:var(--ink3);font-size:14px;font-weight:600}
+.pbar{height:8px;border-radius:99px;background:var(--s2);overflow:hidden}.pbar i{display:block;height:100%;background:var(--teal)}
+.done-tag{display:inline-flex;align-items:center;gap:6px;color:var(--ok);font-weight:700;font-size:14px}
+</style>
+
+<style>
+.crumbs{display:flex;gap:6px;flex-wrap:wrap;font-size:14px;color:var(--ink3);margin-bottom:12px}.crumbs a{text-decoration:none;font-weight:600}
+.phead{background:var(--surface);border-bottom:1px solid var(--line);padding:28px 0}
+.phead .row{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.phead h1{font-size:clamp(28px,4vw,42px);font-weight:800}
+.login{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px;background:var(--s2);border-radius:16px;padding:12px 14px;font-size:15px}
+.login code{font-family:inherit;font-weight:700;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:2px 8px}
+.lessons{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.lessons a{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px 18px;text-decoration:none;color:var(--ink)}
+.lessons a:hover{border-color:var(--teal)}
+.num{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--s2);font-weight:800;color:var(--teal)}
+.lessons .ok .num{background:var(--teal);color:var(--on)}
+.lessons b{display:block;font-size:17px}.lessons small{color:var(--ink3)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:28px;align-items:start}
+.side{position:sticky;top:86px;display:grid;gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:20px}
+.card h3{font-size:17px;margin-bottom:8px}
+@media(max-width:900px){.two{grid-template-columns:1fr}.side{position:static}}
+</style>
+
+<style>
+.lesson h1{font-size:clamp(28px,4vw,40px);font-weight:800;margin-bottom:8px}
+.where{display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--mint);color:var(--teal-d);font-weight:700;border-radius:999px;padding:8px 14px;font-size:14px;margin:6px 0 18px}
+.steps{list-style:none;counter-reset:s;margin:0;padding:0;display:grid;gap:12px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:40px minmax(0,1fr);gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+.steps li::before{content:counter(s);width:40px;height:40px;border-radius:50%;background:var(--teal);color:var(--on);display:grid;place-items:center;font-weight:800}
+.steps b{font-weight:700}
+.tip{display:flex;gap:12px;background:var(--amber);color:var(--amber-ink);border-radius:18px;padding:14px 18px;margin-top:16px;font-weight:500}
+.tip svg{margin-top:3px}
+.nav2{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:22px}
+.check{display:flex;align-items:center;gap:12px;font-weight:700;min-height:44px;cursor:pointer}
+.check input{width:22px;height:22px;accent-color:var(--teal)}
+.quiz .q{margin-bottom:16px}.quiz .q b{display:block;margin-bottom:8px}
+.opt{display:block;width:100%;text-align:left;margin:6px 0;min-height:44px;padding:10px 16px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--surface))}.opt.wrong{border-color:#c0392b;background:color-mix(in srgb,#c0392b 10%,var(--surface))}
+.why{font-size:14px;color:var(--ink2);margin:4px 2px 0}
+</style>
+
+<style>
+.gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:14px}
+.gl div{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px 18px}.gl b{display:block;font-size:17px;margin-bottom:4px;color:var(--teal-d)}
+.gfilter{width:100%;max-width:420px;height:48px;border-radius:999px;border:1px solid var(--line);padding:0 18px;font:inherit;font-size:16px;background:var(--surface);color:var(--ink);margin-bottom:18px}
+details.fq{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:4px 18px;margin-bottom:10px}
+details.fq summary{cursor:pointer;font-weight:700;font-size:17px;min-height:48px;display:flex;align-items:center}
+details.fq p{margin:0 0 14px;color:var(--ink2)}
+footer{background:color-mix(in srgb,var(--teal) 92%,#000);color:#fff;padding:30px 0;margin-top:30px}
+footer .wrap{display:flex;gap:20px;justify-content:space-between;flex-wrap:wrap;align-items:center}footer a{color:#fff}
+.note{font-size:13px;color:var(--ink3)}
+</style>
+
+<footer><div class="wrap"><div><b>Q-BITS EDRMS Learning Portal</b><div style="opacity:.85;font-size:14px">Ministry of Health – State Department for Medical Services · a product of CodexAI Company Limited</div></div>
+<a class="btn" style="background:#fff;color:#00625f;border:0" href="https://claude.ai/artifact/N2BCQGMbvhYtTvUsaV51mh">Open the EDRMS mockup</a></div></footer>
+
+<script>
+{
+const MOCK = 'https://claude.ai/artifact/N2BCQGMbvhYtTvUsaV51mh', PASS = 'Edrms@2026';
+const I = { home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>', reg:'<path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/>', mark:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>', act:'<path d="M20 6 9 17l-5-5"/>', hr:'<circle cx="9" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 12 0v1M17 11l2 2 4-4"/>', hrh:'<path d="M4 4h6l2 2h8v13a1 1 0 0 1-1 1H4z"/><circle cx="12" cy="13" r="2.5"/>', adm:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>', up:'<path d="M12 16V4M6 10l6-6 6 6M4 20h16"/>', send:'<path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/>', folder:'<path d="M3 6h6l2 2h10v11H3z"/>', tip:'<circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/>', arrowR:'<path d="M5 12h14M13 6l6 6-6 6"/>', arrowL:'<path d="M19 12H5M11 6l-6 6 6 6"/>', play:'<path d="M7 4v16l13-8z"/>', check:'<path d="M20 6 9 17l-5-5"/>', clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>' };
+const ic = k => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- Content: one learning path per demo role ---------- */
+const PATHS = [
+ { id:'registry', icon:'reg', title:'Registry Officer', who:'John Kimani · Central Registry', email:'john.kimani@health.go.ke',
+   blurb:'Receive and register mail, send it for marking, file it, open and close files and keep track of paper files.',
+   lessons:[
+   { t:'Find your way around', min:3, where:'Overview', steps:['Sign in. The <b>Overview</b> opens with your tiles: Upload Document, Correspondence, Registries and Files, My Tasks, File Movement and the registers. A red number on a tile is work waiting for you.','On every other page the <b>side navigation</b> is on the left: Overview, then <b>Mail management</b> (the Upload button and the Correspondence drop-down) and <b>File management</b> (Registries &amp; Files, File Movement Register, Closed File Register, Files &amp; Records).','Press <b>Ctrl K</b> or the search button at the top to find any letter, file or folio by subject, reference or sender.','Messages show as a banner under the top bar. It stays until you close it.','The teal <b>Q-BITS AI</b> button (bottom right) opens the User Manual, Capture Screen and Chat.'], tip:'Lost? Press the Back button in the top bar, or Overview in the side navigation.' },
+   { t:'Upload a letter', min:5, where:'Mail management › Upload', steps:['Press <b>Upload</b> in the side navigation. Choose <b>Single Document</b>, <b>Bulk Upload</b>, <b>Import from Email</b>, <b>From Officers</b> or <b>From SAGAS</b>.','Drop the scanned letter (PDF, Word, Excel or an image). OCR and AI read it while you fill in the details.','Check the sender, the sender\'s reference, the date and the confidentiality level: <b>Top Secret, Secret, Confidential or Restricted</b>.','Press <b>Upload</b>. The letter is recorded in the <b>Inward Mail Register</b> and waits under Correspondence › <b>Pending circulation</b>.'], tip:'Each upload becomes the next folio straight away. Every letter is a new folio; there are no sub-folios such as 1a or 1b.' },
+   { t:'Send a letter to the Marking Officer', min:3, where:'Correspondence › Pending circulation', steps:['Open <b>Correspondence</b>. The first tab, <b>Pending circulation</b>, lists letters you have recorded.','Press <b>Send to Marking Officer</b> on the letter and choose the officer (for example the Principal Secretary).','Follow it under the <b>Marking Officer</b> tab: <b>Sent</b> while it is with them, <b>Marked</b> once it comes back with an instruction.'], tip:'The red number on each tab is how many letters are waiting there.' },
+   { t:'File a marked letter and send it to the Action Officer', min:5, where:'Correspondence › Marking Officer › Marked', steps:['Open a letter under <b>Marked</b> and read the red minute: who should act and what to do.','Press <b>File</b>. Choose the file with the cascade: <b>class</b>, then <b>sub-class</b> (if it has one), then <b>subject</b>. The letter takes the next folio number.','Open the <b>Action Officer</b> tab. The letter is under <b>To send</b>. Press <b>Send to Action Officer</b>.','When the officer has acted it moves to <b>Actioned</b>.'], tip:'If a file is full, EDRMS opens the next volume for you and files the letter there.' },
+   { t:'Open a new file', min:5, where:'Registries & Files › New File', steps:['Press <b>New File</b>. Choose the <b>reason for opening a file</b> – there are only two: <b>The subject does not have a file yet</b>, or <b>The file exceeds 200 folios</b>.','For a new subject, pick the <b>class</b>, the <b>sub-class</b> if there is one, and type the <b>subject of the file</b>. The reference number is filled in from the file plan.','Set the <b>maximum folios per volume</b>, then press <b>Send for approval</b>. The Director of Records approves it, then you create the file.','For a file past 200 folios, choose the file and press <b>Open new volume</b>. No approval is needed.'], tip:'You can also ask from Files &amp; Records › Requests, using the File opening &amp; closure request button.' },
+   { t:'Close a file', min:4, where:'Registries & Files › File opening & closure request', steps:['Press <b>File opening &amp; closure request</b> and choose <b>Close a file</b>.','Choose the file and the <b>reason for closing</b>: Matter concluded, The file exceeds 200 folios, or <b>Superseded by another file</b> (then choose the file that replaces it).','Press <b>Send for approval</b>. Once the Director of Records approves, the file is closed and becomes <b>Semi-Current</b>.','See every closed file, its reason and who approved it in the <b>Closed File Register</b>.'], tip:'Closed is not the same as dormant. The stage – Current, Semi-Current or Non-Current – shows how much a file is still used.' },
+   { t:'Move a folio filed in the wrong file', min:4, where:'Open the file › folio menu › Move', steps:['Open the file and the folio, then choose <b>Move to another file</b>.','Pick the right file with the class › sub-class › subject cascade and choose who approves.','The letter joins the right file as its newest folio.','In the old file a <b>folio transfer slip</b> stays at the old folio number: from and to file subject and reference, the correspondence, the date, and the initiator\'s and approver\'s names and signatures.'], tip:'Nothing is deleted – the slip keeps the numbering in the old file complete.' },
+   { t:'Keep track of paper files', min:4, where:'File management', steps:['<b>File Movement Register</b> – every time a whole file leaves the Registry, who received it and when it came back.','<b>Physical files</b> – press <b>Hand over</b> when a paper file changes hands; the receiver acknowledges it.','<b>Bring Up Diary</b> – set a date for a file to come back to an officer; it shows as <b>Due</b> on that day.','<b>File census</b> – check every file against its recorded location; missing files are reported.'], tip:'Files should not stay with an officer for more than 30 days without a bring-up date.' },
+   { t:'Dispose of a file', min:4, where:'Files & Records › Requests › Dispose', steps:['Only closed files can be disposed of. A file on <b>legal hold</b> cannot be disposed of until the hold is lifted.','Ask for disposal and choose the reason. For a transfer to the National Archives, enter the <b>archival carton box number</b>.','After approval, upload the <b>certificate from the National Archives</b>. Disposal is complete only then.'], tip:'Non-Current files are the ones due for appraisal: disposal or transfer to the National Archives.' }
+   ], quiz:[
+   { q:'How many reasons are there for opening a new file?', o:['One','Two','Four'], a:1, why:'The subject does not have a file yet, or the file exceeds 200 folios.' },
+   { q:'A letter was filed in the wrong file. What stays in the old file?', o:['Nothing','A folio transfer slip','A copy of the letter'], a:1, why:'The slip keeps the old folio number with the details of the move.' },
+   { q:'Which register lists every closed file?', o:['Inward Mail Register','Closed File Register','Outward Register'], a:1, why:'It is under File management.' } ] },
+ { id:'marking', icon:'mark', title:'Marking Officer', who:'Vera Wambui · Principal Secretary', email:'vera.wambui@health.go.ke',
+   blurb:'Read letters the Registry sends, mark each one to the right officer with an instruction, and approve file requests.',
+   lessons:[
+   { t:'Letters to mark', min:2, where:'Overview › Letters to mark', steps:['The <b>Letters to mark</b> tile shows how many letters the Registry has sent you.','Open <b>My Queue</b>. Each letter shows the sender, its reference and when it arrived.','Press <b>Mark</b> on a letter to read it.'], tip:'Notes for Me holds sticky notes other officers left for you.' },
+   { t:'Mark a letter', min:4, where:'My Queue › Mark', steps:['Read the letter. Turn the pages in <b>flip</b> view or scroll them as a list.','Choose the <b>Action Officer</b> – the list is in order of seniority.','Write your instruction. It is saved as a <b>red minute</b> on the letter with your initials.','Press <b>Mark</b>. The letter goes back to the Registry to be filed and sent on.'], tip:'Add a sticky note for anything that should not be part of the minute.' },
+   { t:'Follow what you marked', min:2, where:'Overview › Letters I have marked', steps:['<b>Letters I have marked</b> lists everything you have marked and where it is now.','Open one to see the movement sheet: Registry, filed, with the Action Officer, actioned.'], tip:'Use Bring Up Diary to have a letter come back to you on a date.' },
+   { t:'Approve requests', min:3, where:'My Pending Approvals', steps:['Open <b>My Pending Approvals</b>. Requests to open, close or dispose of files and document approvals wait here.','Open a request, read the reason and press <b>Approve</b> or <b>Reject</b> with a comment.','Decided requests move to the <b>Decided</b> tab.'], tip:'An Overdue tag means the request is past its due date.' }
+   ], quiz:[
+   { q:'Where is your instruction saved when you mark a letter?', o:['As a red minute on the letter','In an email','On the file cover'], a:0, why:'The minute carries your initials automatically.' },
+   { q:'Where does a marked letter go next?', o:['Straight to the Action Officer','Back to the Registry','To the archives'], a:1, why:'The Registry files it, then sends it to the Action Officer.' } ] },
+ { id:'action', icon:'act', title:'Action Officer', who:'Virah Kimani · Head, National Vaccination Services', email:'virah.creates@health.go.ke',
+   blurb:'Act on letters and files marked to you, write responses and comments, ask for other files and send work back.',
+   lessons:[
+   { t:'Files to act on', min:2, where:'Overview › Files to act on', steps:['The <b>Files to act on</b> tile shows how many files are waiting for you.','Open <b>My Queue</b> and press <b>Open</b> on a file.'], tip:'A red flag on a file means it is a priority.' },
+   { t:'Read the marking', min:3, where:'Open the file', steps:['The yellow <b>Marking instruction</b> at the top of the file tells you what to do and who asked.','Read the folios in flip view or as a list. Press the star to mark one you need again.'], tip:'Press See minute on the instruction to jump to the folio it is written on.' },
+   { t:'Respond and comment', min:4, where:'Open the file › folio', steps:['Write a response to the letter. It is saved as the next folio.','Add a <b>comment</b> (a minute) or a <b>sticky note</b> on any page.','Write in hand with a stylus or mouse, or add your saved signature.'], tip:'Comments are signed with your initials and the date automatically.' },
+   { t:'Need another file?', min:2, where:'Request Files', steps:['Open <b>Request Files</b> and search by subject or reference.','Press <b>Request</b> and say why you need it. The Registry sends it to you.'], tip:'You see only what a file is about until access is granted.' },
+   { t:'Send it back', min:2, where:'Open the file › Send back', steps:['When you have acted, press <b>Return to Registry</b> (or <b>Acted on</b> for a letter).','The Registry files it away or sends a reply outside the Ministry.'], tip:'Files I have acted on keeps a list of everything you returned.' },
+   { t:'Start new correspondence', min:3, where:'Overview › New correspondence', steps:['Press <b>Start new correspondence</b>. Choose a letter, memo, circular or notice.','Write it, then send it. The Registry records it in the Inward Register, files it, and sends, prints or posts it.'], tip:'Track it under My correspondence.' }
+   ], quiz:[
+   { q:'Where do you see what you were asked to do?', o:['In the yellow marking instruction','In Settings','In the Outward Register'], a:0, why:'It sits at the top of the file.' },
+   { q:'You need a file you do not have. What do you do?', o:['Email the Registry','Use Request Files','Open a new file'], a:1, why:'The Registry receives the request and sends the file.' } ] },
+ { id:'dirhr', icon:'hr', title:'Director, HR', who:'Peter Njoroge · Director, HRM&D', email:'peter.njoroge@health.go.ke',
+   blurb:'Mark HR letters, write instructions by hand or keyboard, and send them to the HR Records unit.',
+   lessons:[
+   { t:'Your In-tray', min:2, where:'Overview › In-tray', steps:['The <b>In-tray</b> holds HR letters waiting for your instruction.','Open a letter to read it.'], tip:'The Out-tray keeps the letters you have already marked.' },
+   { t:'Write your instruction', min:3, where:'In-tray › letter', steps:['Press <b>Write your instruction</b>.','Type it, or choose <b>Write in hand</b> and set the pen size.','Add your <b>signature</b> and, if needed, a sticky note.'], tip:'Your initials (D/HR) are added to every comment automatically.' },
+   { t:'Send to HR', min:2, where:'In-tray › Send to HR', steps:['Press <b>Send to HR</b>. The letter goes to the Head of HR Records.','They file it in the officer\'s personnel file by P/NO.'], tip:'Each personnel file is looked after by the digit holder for the last digit of the P/NO.' }
+   ], quiz:[
+   { q:'Who receives a letter when you press Send to HR?', o:['The Principal Secretary','The Head of HR Records','The officer'], a:1, why:'They file it in the personnel file.' } ] },
+ { id:'hrhead', icon:'hrh', title:'Head of HR Records', who:'Rachael Nyagah · HR Registry', email:'rachael.nyagah@health.go.ke',
+   blurb:'Open personnel files, file HR letters by P/NO, look after digit holders, file requests and transfers.',
+   lessons:[
+   { t:'Your Overview', min:2, where:'Overview', steps:['The amber box lists <b>personnel files that need to be opened</b> – letters arrived for staff who have no file yet.','Press <b>Open the letter</b> to see one, or <b>Request a personnel file</b>.','The side menu <b>HR Records</b> has Overview, Personnel files, Digit holders, In-tray, Out-tray, Bring Up Diary and File requests.'], tip:'The tiles show counts for each part of your work.' },
+   { t:'Open a personnel file', min:4, where:'HR Records › Personnel files › New Personnel File', steps:['Press <b>New Personnel File</b>.','Enter the officer\'s name and <b>P/NO</b>, and choose the <b>Job cadre</b> – it is required.','Send it for approval. Once approved, press <b>Open file now</b>.'], tip:'The digit is the last digit of the P/NO, for example P/NO 21324543111 is digit 1.' },
+   { t:'File an HR letter', min:3, where:'HR Records › In-tray', steps:['Letters marked by the Director, HR arrive in your <b>In-tray</b>.','Press <b>File it</b>. EDRMS finds the personnel file from the P/NO on the letter.','Choose the <b>category</b> of the letter (appointment, leave, promotion…). It takes the next folio.'], tip:'If there is no personnel file yet, the letter waits in the amber box until one is opened.' },
+   { t:'Digit holders', min:2, where:'HR Records › Digit holders', steps:['Give each digit 0–9 a <b>holder</b>. They look after the personnel files whose P/NO ends in that digit.','A digit with no holder shows <b>No holder yet</b>.'], tip:'Filter personnel files by digit to see one holder\'s files.' },
+   { t:'File requests and transfers', min:4, where:'HR Records › File requests · Transfers', steps:['HR officers ask to borrow a personnel file. Choose the number of days and press <b>Grant</b>, or <b>Decline</b>.','<b>Transfer out</b>: choose the file, the receiving ministry, the transfer letter reference and tick the documents going with it.','<b>Transfer in</b>: record a file received from another institution and its condition.'], tip:'Granted files show in the File Movement Register until they come back.' }
+   ], quiz:[
+   { q:'Which digit holder looks after P/NO 2007021146?', o:['Digit 2','Digit 6','Digit 0'], a:1, why:'The digit is the last digit of the P/NO.' },
+   { q:'Which field is required when opening a personnel file?', o:['Phone number','Job cadre','Home county'], a:1, why:'Job cadre is mandatory.' } ] },
+ { id:'admin', icon:'adm', title:'System Administrator', who:'Joy Achieng · ICT', email:'joy.achieng@health.go.ke',
+   blurb:'Manage users, roles and routing, watch sign-ins, and set organisation stamps and signing security.',
+   lessons:[
+   { t:'Your Overview', min:2, where:'Overview', steps:['The amber box flags <b>repeated failed sign-ins</b> from one address and users with <b>two-step sign-in off</b>.','Press <b>Block this address</b> or <b>Turn it on for them</b> straight from the box.','Tiles lead to Users, Roles &amp; routing, Security audit, Org stamps and Signing security.'], tip:'Latest sign-ins at the bottom show who signed in and from where.' },
+   { t:'Create and edit users', min:3, where:'Access controls › Users', steps:['Press <b>Create user</b>. Enter the first name, email and role. A <b>phone number is optional</b>.','Tick <b>Require two-step sign-in</b> to send a code by email at sign-in.','Use <b>Edit</b> to change details, or <b>Deactivate</b> to stop someone signing in.'], tip:'Search and filter by role, two-step sign-in or status.' },
+   { t:'Roles and routing', min:3, where:'Access controls › Roles & routing', steps:['Each role has a <b>routing job</b>: Registry Officer, Marking Officer, Action Officer, Head of HR Records, HR Action Officer or none.','Change it in the row – it applies straight away and sets the page the role opens on.','Press <b>New role</b> to add one: name, initials, routing job, secretary to (optional) and description.'], tip:'Initials are written on every comment that role makes.' },
+   { t:'Security audit', min:2, where:'Access controls › Security audit', steps:['See every sign-in attempt: Signed in, Code sent, Wrong password or Blocked.','A warning shows when one address fails three times or more. Press <b>Block this address</b>.'], tip:'Unblock an address from the same page.' },
+   { t:'Stamps and signing security', min:3, where:'Organisation', steps:['<b>Org stamps</b>: create a stamp (for example Records Office) and add the people who may apply it.','<b>Signing security</b>: switch on a one-time code for signatures and for stamps.'], tip:'Signing security applies to the whole organisation straight away.' }
+   ], quiz:[
+   { q:'Is a phone number needed to create a user?', o:['Yes','No'], a:1, why:'It is optional.' },
+   { q:'What does a role\'s routing job decide?', o:['Its colour','The work it receives and the page it opens on','Its password'], a:1, why:'For example a Marking Officer receives letters to mark.' } ] }
+];
+const GLOSSARY = [
+ ['Folio','A numbered document in a file. Every letter or document is a new folio; sub-folios such as 1a or 1b are not used.'],['Volume','A part of a file. When a volume reaches its maximum folios (for example 200), the next volume opens.'],
+ ['File plan','The classification scheme: class, sub-class (if any) and subject. Files are opened and letters filed using it.'],['Registry Officer','Receives, records and files mail and sends it on.'],
+ ['Marking Officer','Reads letters and marks each one to an Action Officer with an instruction, for example the Principal Secretary.'],['Action Officer','Acts on what was marked to them and returns it to the Registry.'],
+ ['Minute','A comment written on a folio, signed with the officer\'s initials. Marking instructions are red minutes.'],['Sticky note','A note on a page that is not part of the record.'],
+ ['Pending circulation','Letters recorded by the Registry and waiting to be sent to a Marking Officer.'],['Bring-up','A date on which a file must come back to an officer.'],
+ ['Current','A file in regular use for day-to-day work, kept in the registry.'],['Semi-Current','A file referred to now and then, kept in the records centre – for example a closed file.'],
+ ['Non-Current','A file no longer needed for business, due for appraisal: disposal or transfer to the National Archives.'],['Superseded','A closed file replaced by another file; it points to the file that took over its subject.'],
+ ['Legal hold','A file suspended from disposal because of litigation, audit or investigation.'],['Folio transfer slip','Left at the old folio number when a folio moves to another file, with the details of the move and the approver.'],
+ ['Closed File Register','The list of every closed file, why it was closed, who approved it and where it is.'],['Inward / Outward Register','The record of every letter received / sent outside the Ministry.'],
+ ['P/NO','Personal number of an officer; personnel files are filed by it.'],['Digit holder','The officer who looks after the personnel files whose P/NO ends in a given digit.'],
+ ['Job cadre','The career group of an officer, for example Records Management Officer. Required when opening a personnel file.'],['Confidentiality levels','Top Secret, Secret, Confidential and Restricted.'],
+ ['Two-step sign-in','A code sent by email that a user enters after their password.'],['Routing job','What a role does in the flow of letters: Registry, Marking, Action or HR.']
+];
+const FAQ = [
+ ['How do I sign in to practise?','Open the EDRMS mockup and choose a demo account on the sign-in page, or type its email and the demo password '+PASS+'. Each learning path shows the account to use.'],
+ ['Can I break anything while practising?','No. The mockup keeps practice data in your own browser only. Sign out and in again with a demo account to start over.'],
+ ['Why can\'t I add a folio as 3a?','Every letter or document is a new folio. A folio moved to another file leaves a folio transfer slip instead.'],
+ ['When do I need approval to open a file?','When the subject does not have a file yet – the Director of Records approves it. A new volume of a file past 200 folios needs no approval.'],
+ ['Does closing a file make it dormant?','No. Closing stops new folios. The stage – Current, Semi-Current or Non-Current – shows how much it is still used.'],
+ ['Where do I get help inside EDRMS?','Press the teal Q-BITS AI button at the bottom right: User Manual, Capture Screen to report a problem, and Chat.'],
+ ['Does my progress here follow me to another device?','No. Ticks are kept in this browser only.']
+];
+
+/* ---------- Progress (this browser only) ---------- */
+let done = {};
+try { done = JSON.parse(localStorage.getItem('edrms-portal-done') || '{}'); } catch (e) {}
+const saveDone = () => { try { localStorage.setItem('edrms-portal-done', JSON.stringify(done)); } catch (e) {} };
+const lid = (p, i) => `${p.id}-${i + 1}`;
+const pDone = p => p.lessons.filter((_, i) => done[lid(p, i)]).length;
+const allN = PATHS.reduce((n, p) => n + p.lessons.length, 0), allDone = () => PATHS.reduce((n, p) => n + pDone(p), 0);
+const view = document.getElementById('view');
+
+/* ---------- Views ---------- */
+const JOURNEY = [['up','Registry','records it','The Registry Officer uploads the letter. It is recorded in the Inward Register and waits under Pending circulation.'],['mark','Marking Officer','marks it','The Marking Officer reads it and writes a red minute: who should act and what to do.'],['folder','Registry','files it','Back at the Registry, the letter is filed in the right file as the next folio.'],['act','Action Officer','acts on it','The Action Officer acts, responds or comments, then sends it back.'],['send','Registry','closes the loop','The Registry files it away, or sends the reply outside the Ministry.']];
+function home() {
+  const pct = Math.round(allDone() / allN * 100), next = PATHS.find(p => pDone(p) < p.lessons.length);
+  return `<section class="hero"><div class="wrap"><div>
+      <h1>Learn EDRMS, one role at a time</h1>
+      <p>Short lessons for each part of the Ministry's Electronic Document and Records Management System. Pick the role you work in, follow the steps, then try them in the mockup.</p>
+      <div class="cta"><a class="btn" style="background:#fff;color:#00625f" href="#${next ? next.id : 'registry'}">${ic('play')} ${allDone() ? 'Continue learning' : 'Start learning'}</a><a class="btn ghost" href="${MOCK}">Open the mockup ${ic('arrowR')}</a></div>
+      <div class="prog"><span>${allDone()} of ${allN} lessons done</span><span class="bar"><i style="width:${pct}%"></i></span></div></div>
+    <div class="jr" aria-label="How a letter moves through EDRMS"><h2>How a letter moves</h2>
+      <div class="track">${JOURNEY.map(([i, a, b], n) => `<div class="stop" data-s="${n}"><div class="dot">${ic(i)}</div>${a}<small>${b}</small></div>`).join('')}</div>
+      <div class="cap" id="cap" aria-live="polite"></div></div></div></section>
+    <section class="sec"><div class="wrap"><h2>Choose your learning path</h2><p class="lead">Each path follows one demo account in the mockup, so you can practise exactly what you read.</p>
+      <div class="paths">${PATHS.map(p => { const d = pDone(p), n = p.lessons.length, mins = p.lessons.reduce((s, l) => s + l.min, 0);
+        return `<a class="path" href="#${p.id}"><div class="top"><span class="ic">${ic(p.icon)}</span><div><h3>${p.title}</h3><div class="who">${p.who}</div></div></div><p>${p.blurb}</p>
+          <div class="meta"><span>${n} lessons</span><span>${ic('clock')} ${mins} min</span>${d === n ? `<span class="done-tag">${ic('check')} Completed</span>` : d ? `<span>${d} done</span>` : ''}</div><div class="pbar"><i style="width:${d / n * 100}%"></i></div></a>`; }).join('')}</div></div></section>`;
+}
+const loginBox = p => `<div class="login">${ic('tip')}<span>Practise as <b>${p.who.split(' · ')[0]}</b>: open the mockup and sign in with <code>${p.email}</code> and password <code>${PASS}</code>, or press the demo account on the sign-in page.</span><a class="btn pri" href="${MOCK}">Open the mockup</a></div>`;
+function pathView(p) {
+  const d = pDone(p);
+  return `<section class="phead"><div class="wrap"><div class="crumbs"><a href="#home">Paths</a> › <span>${p.title}</span></div>
+      <div class="row"><span class="ic">${ic(p.icon)}</span><div><h1>${p.title}</h1><div class="who" style="color:var(--ink3)">${p.who}</div></div></div>
+      <p style="color:var(--ink2);max-width:70ch">${p.blurb}</p>${loginBox(p)}</div></section>
+    <section class="sec"><div class="wrap two"><div><h2 style="font-size:24px;margin-bottom:14px">Lessons</h2>
+      <ol class="lessons">${p.lessons.map((l, i) => `<li class="${done[lid(p, i)] ? 'ok' : ''}"><a href="#${lid(p, i)}"><span class="num">${done[lid(p, i)] ? ic('check') : i + 1}</span><span><b>${l.t}</b><small>${esc(l.where)} · ${l.min} min</small></span>${ic('arrowR')}</a></li>`).join('')}
+        <li><a href="#${p.id}-quiz"><span class="num">?</span><span><b>Quick check</b><small>${p.quiz.length} questions</small></span>${ic('arrowR')}</a></li></ol></div>
+      <aside class="side"><div class="card"><h3>Your progress</h3><div class="pbar" style="margin:10px 0"><i style="width:${d / p.lessons.length * 100}%"></i></div><div style="color:var(--ink2)">${d} of ${p.lessons.length} lessons done</div></div>
+        <div class="card"><h3>Other paths</h3>${PATHS.filter(x => x !== p).map(x => `<div><a href="#${x.id}">${x.title}</a></div>`).join('')}</div></aside></div></section>`;
+}
+function lessonView(p, i) {
+  const l = p.lessons[i], id = lid(p, i), prev = i > 0 ? `#${lid(p, i - 1)}` : `#${p.id}`, next = i < p.lessons.length - 1 ? `#${lid(p, i + 1)}` : `#${p.id}-quiz`;
+  return `<section class="sec lesson"><div class="wrap two"><div><div class="crumbs"><a href="#home">Paths</a> › <a href="#${p.id}">${p.title}</a> › <span>Lesson ${i + 1}</span></div>
+      <h1>${l.t}</h1><div class="where">${ic('folder')} Where: ${esc(l.where)}</div>
+      <ol class="steps">${l.steps.map(s => `<li><div>${s}</div></li>`).join('')}</ol>
+      <div class="tip">${ic('tip')}<span>${l.tip}</span></div>
+      <label class="check" style="margin-top:18px"><input type="checkbox" id="done-${id}" data-done="${id}" ${done[id] ? 'checked' : ''}> I've done this lesson</label>
+      <div class="nav2"><a class="btn" href="${prev}">${ic('arrowL')} ${i > 0 ? 'Previous lesson' : 'All lessons'}</a><a class="btn pri" href="${next}">${i < p.lessons.length - 1 ? 'Next lesson' : 'Quick check'} ${ic('arrowR')}</a></div></div>
+    <aside class="side"><div class="card"><h3>Try it now</h3><p style="margin:0 0 12px;color:var(--ink2)">Sign in as <b>${p.who.split(' · ')[0]}</b> with <code style="font-family:inherit;font-weight:700">${p.email}</code> and password <b>${PASS}</b>.</p><a class="btn pri" href="${MOCK}">Open the mockup ${ic('arrowR')}</a></div>
+      <div class="card"><h3>${p.title}</h3>${p.lessons.map((x, k) => `<div style="padding:4px 0">${done[lid(p, k)] ? '✓ ' : ''}${k === i ? `<b>${x.t}</b>` : `<a href="#${lid(p, k)}">${x.t}</a>`}</div>`).join('')}</div></aside></div></section>`;
+}
+function quizView(p) {
+  return `<section class="sec quiz"><div class="wrap" style="max-width:820px"><div class="crumbs"><a href="#home">Paths</a> › <a href="#${p.id}">${p.title}</a> › <span>Quick check</span></div>
+    <h1 style="font-size:clamp(28px,4vw,40px);font-weight:800;margin-bottom:16px">Quick check: ${p.title}</h1>
+    ${p.quiz.map((q, n) => `<div class="q card"><b>${n + 1}. ${q.q}</b>${q.o.map((o, k) => `<button class="opt" data-q="${n}" data-k="${k}">${o}</button>`).join('')}<p class="why" id="why-${n}" hidden>${q.why}</p></div>`).join('')}
+    <div class="nav2"><a class="btn" href="#${p.id}">${ic('arrowL')} Back to the lessons</a><a class="btn pri" href="#home">All paths ${ic('arrowR')}</a></div></div></section>`;
+}
+function glossaryView() {
+  return `<section class="sec"><div class="wrap"><h2>Glossary</h2><p class="lead">The words you will meet in EDRMS, in plain language.</p>
+    <input class="gfilter" id="gq" type="search" placeholder="Filter terms" aria-label="Filter terms" autocomplete="off">
+    <div class="gl" id="gl">${GLOSSARY.map(([t, d]) => `<div data-t="${esc((t + ' ' + d).toLowerCase())}"><b>${t}</b>${d}</div>`).join('')}</div></div></section>`;
+}
+function faqView() {
+  return `<section class="sec"><div class="wrap" style="max-width:860px"><h2>Frequently asked questions</h2><p class="lead">Quick answers for people learning EDRMS.</p>
+    ${FAQ.map(([q, a], n) => `<details class="fq" ${n === 0 ? 'open' : ''}><summary>${q}</summary><p>${a}</p></details>`).join('')}</div></section>`;
+}
+
+/* ---------- Router (plain #names) ---------- */
+let timer;
+function route() {
+  clearInterval(timer);
+  const h = (location.hash || '#home').slice(1);
+  let html = '', nav = 'home', m;
+  const P = id => PATHS.find(p => p.id === id);
+  if (h === 'glossary') { html = glossaryView(); nav = 'glossary'; }
+  else if (h === 'faq') { html = faqView(); nav = 'faq'; }
+  else if (P(h)) html = pathView(P(h));
+  else if ((m = h.match(/^([a-z]+)-quiz$/)) && P(m[1])) html = quizView(P(m[1]));
+  else if ((m = h.match(/^([a-z]+)-(\d+)$/)) && P(m[1]) && P(m[1]).lessons[m[2] - 1]) html = lessonView(P(m[1]), m[2] - 1);
+  else html = home();
+  view.innerHTML = html;
+  document.querySelectorAll('header nav a').forEach(a => a.classList.toggle('on', a.dataset.n === nav));
+  if (h !== 'home' && location.hash) scrollTo(0, 0);
+  const cap = document.getElementById('cap');
+  if (cap) { let s = 0; const show = () => { document.querySelectorAll('.stop').forEach((e, n) => e.classList.toggle('on', n === s)); cap.innerHTML = `<b>${s + 1}. ${JOURNEY[s][1]} ${JOURNEY[s][2]}</b>${JOURNEY[s][3]}`; };
+    show(); if (!matchMedia('(prefers-reduced-motion: reduce)').matches) timer = setInterval(() => { s = (s + 1) % JOURNEY.length; show(); }, 3200);
+    document.querySelectorAll('.stop').forEach(e => e.addEventListener('click', () => { s = +e.dataset.s; show(); })); }
+}
+addEventListener('hashchange', route);
+
+/* ---------- Events ---------- */
+document.addEventListener('change', e => { const id = e.target.dataset.done; if (id) { if (e.target.checked) done[id] = 1; else delete done[id]; saveDone(); } });
+document.addEventListener('click', e => { const b = e.target.closest('.opt'); if (!b) return; const p = PATHS.find(x => location.hash.slice(1) === x.id + '-quiz'), q = p.quiz[b.dataset.q];
+  b.parentElement.querySelectorAll('.opt').forEach(o => { o.classList.remove('right', 'wrong'); if (+o.dataset.k === q.a) o.classList.add('right'); });
+  if (+b.dataset.k !== q.a) b.classList.add('wrong'); document.getElementById('why-' + b.dataset.q).hidden = false; });
+document.addEventListener('input', e => { if (e.target.id === 'gq') { const t = e.target.value.trim().toLowerCase(); document.querySelectorAll('#gl > div').forEach(d => d.hidden = t && !d.dataset.t.includes(t)); } });
+const q = document.getElementById('q'), hits = document.getElementById('hits');
+const IDX = [...PATHS.flatMap(p => p.lessons.map((l, i) => ({ h: '#' + lid(p, i), t: l.t, s: p.title + ' · ' + l.where, x: (l.t + ' ' + l.where + ' ' + l.steps.join(' ') + ' ' + l.tip).replace(/<[^>]+>/g, '').toLowerCase() }))), ...GLOSSARY.map(([t, d]) => ({ h: '#glossary', t, s: 'Glossary', x: (t + ' ' + d).toLowerCase() }))];
+q.addEventListener('input', () => { const t = q.value.trim().toLowerCase(); if (t.length < 2) { hits.style.display = 'none'; return; }
+  const r = IDX.filter(x => x.x.includes(t)).slice(0, 8); hits.innerHTML = r.length ? r.map(x => `<a href="${x.h}">${esc(x.t)}<small>${esc(x.s)}</small></a>`).join('') : '<a>No matches</a>'; hits.style.display = 'block'; });
+hits.addEventListener('click', () => { hits.style.display = 'none'; q.value = ''; });
+document.addEventListener('click', e => { if (!e.target.closest('.srch')) hits.style.display = 'none'; });
+addEventListener('claude:export', e => e.detail.setRows('#view', PATHS.flatMap(p => p.lessons.map((l, i) => ({ Path: p.title, Lesson: l.t, Where: l.where, Steps: l.steps.join(' ').replace(/<[^>]+>/g, ''), Done: done[lid(p, i)] ? 'Yes' : 'No' })))));
+route();
+}
+</script>
+</body>
+</html>
