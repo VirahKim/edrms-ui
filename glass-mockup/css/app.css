@@ -3513,3 +3513,17 @@ ol.trace li::before { content: ''; position: absolute; left: -25px; top: 4px; wi
 .ai-ask-chips { display: flex; flex-direction: column; gap: 6px; margin: 12px 0 4px; }
 .ai-ask-chips button { text-align: left; padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,.35); background: rgba(255,255,255,.14); color: #fff; font: inherit; font-size: 13.5px; cursor: pointer; transition: background .12s; }
 .ai-ask-chips button:hover { background: rgba(255,255,255,.26); }
+/* Chat: scrolled up, the input shrinks to a round arrow that brings you back down */
+.w-down { position: fixed; left: 50%; bottom: 28px; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; border: 1px solid rgba(255,255,255,.8);
+  background: rgba(0,127,123,.9); color: #fff; box-shadow: 0 10px 26px rgba(0,60,58,.28); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); cursor: pointer; z-index: 4;
+  opacity: 0; transform: translateX(-50%) scale(.6); pointer-events: none; transition: opacity .2s, transform .25s cubic-bezier(.3,1.4,.6,1); }
+.w-down svg { width: 22px; height: 22px; }
+.w-down:hover { background: #006a66; }
+.w-down:focus-visible { outline: 3px solid rgba(45,184,176,.55); outline-offset: 3px; }
+.has-chat .w-search, .has-chat .w-mascot { transition: opacity .2s, transform .25s cubic-bezier(.2,.8,.2,1); transform-origin: 50% 100%; }
+.w-away .w-search, .w-away .w-mascot { opacity: 0; transform: scale(.1); pointer-events: none; }
+.w-away .w-seat { pointer-events: none; }
+.w-away .w-down { opacity: 1; transform: translateX(-50%); pointer-events: auto; }
+@media (prefers-reduced-motion: reduce) { .w-down, .has-chat .w-search, .has-chat .w-mascot { transition: none; } }
+@media (max-width: 980px) { .w-chat-h { padding-right: 120px; } .w-chat-h .w-clear { white-space: nowrap; } }
+@media (max-width: 640px) { .w-chat-h .role-pill { display: none; } .w-down { bottom: 22px; } }

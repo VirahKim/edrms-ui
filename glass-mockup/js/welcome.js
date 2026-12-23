@@ -158,7 +158,8 @@ function wDraftStep(c, q) {
     else if ((m = t.match(/(?:add|also say)\s+(.+)/i))) d.body += '\n' + m[1][0].toUpperCase() + m[1].slice(1);
     else if ((m = t.match(/(?:change the text to|it should say|say)\s+(.+)/i))) { d.details = m[1]; d.body = wBody(d); }
     else if (CORR_KINDS.some(([k, l]) => l.toLowerCase() === t.toLowerCase())) d.kind = CORR_KINDS.find(([k, l]) => l.toLowerCase() === t.toLowerCase())[0];
-    else return { text: 'Tell me what to change: the subject, who it goes to, the type, or the text. For example "change the subject to …" or "add …".', follow: ['Change the type', 'Open and edit'] };
+    else if (/^(change|edit|fix|update)\b/i.test(t)) return { text: 'Tell me what to change: the subject, who it goes to, the type, or the text. For example "change the subject to …" or "add …".', follow: ['Change the type', 'Open and edit'] };
+    else { c.draft = null; return null; } /* something else: answer it normally */
     return wDraftShow(d);
   }
   const step = !d.kind ? 'kind' : !d.to ? 'to' : !d.subject ? 'subject' : 'details';
@@ -171,7 +172,7 @@ function wDraftStep(c, q) {
   d.body = wBody(d); d.ready = true; return wDraftShow(d);
 }
 function wAnswer(q, c) {
-  if (c && c.draft) return wDraftStep(c, q);
+  if (c && c.draft) { const r = wDraftStep(c, q); if (r) return r; }
   if (/\b(write|draft|start|create|prepare|compose)\b.*\b(correspondence|letter|memo|circular|savingram|notice|minutes)\b|^(new|start a new) correspondence/i.test(q)) {
     if (!wCanWrite()) return { text: 'Writing correspondence is not part of your role in EDRMS. Officers write letters and memos; the Registry records and sends them.', follow: wPrompts().map(x => x[1]).slice(0, 3) };
     c.draft = {}; wParseDraft(c.draft, q); const ask = wDraftAsk(c.draft); if (ask) return ask;
@@ -217,7 +218,7 @@ function viewWelcome() {
   const notes = myNotifs().slice(0, 5), chats = wChats().slice(0, 12), log = myLog().slice(0, 14);
   const seat = `<form class="w-seat" role="search"><label class="w-search"><span class="w-s-ic">${ic('sparkles')}</span><span class="sr">Ask Q-BITS</span>
       <input id="w-q" type="search" autocomplete="off" enterkeyhint="send" placeholder="${chat ? 'Ask a follow-up…' : 'Ask Q-BITS or search a file, letter or reference'}"><button class="w-send" type="submit" aria-label="Send">${ic('arrowUp')}</button></label>
-      <qbits-mascot state="resting" look="glass" class="w-mascot"></qbits-mascot></form>`;
+      <qbits-mascot state="resting" look="glass" class="w-mascot"></qbits-mascot>${chat ? `<button type="button" class="w-down" data-act="wDown" aria-label="Back to the latest message" title="Back to the latest message">${ic('scrollDown')}</button>` : ''}</form>`;
   const hero = `<section class="w-hero">
       <h1 class="w-hello"><span>Hello,</span> <span class="w-name">${esc(first)}</span> ${roleTag}</h1>
       <p class="w-role">${esc(where)}</p>
@@ -254,6 +255,7 @@ const wScroll = () => setTimeout(() => { const t = $('#w-thread'); if (t) { t.la
 Object.assign(ACT, {
   wGo: () => { go('#/'); },
   wPrompt: el => wRun(el.dataset.q),
+  wDown: () => { const sc = wScroller(); sc.scrollTo({ top: sc.scrollHeight, behavior: 'smooth' }); setTimeout(() => $('#w-q')?.focus({ preventScroll: true }), 400); },
   wDraftOpen: el => { const c = wChats().find(x => x.id === el.dataset.chat), d = c && c.draft; if (!d) return;
     const co = { id: nid('co'), subject: d.subject, kind: d.kind, from: meId(), goes: d.kind === 'letter' || d.kind === 'forwarding' ? 'External' : 'Internal', to: d.to, at: new Date().toISOString(), status: 'draft', body: d.body };
     S.corr.unshift(co); c.draft = null; c.msgs.push({ who: 'ai', text: `Saved as a draft in My correspondence: “${co.subject}”.`, items: [{ kind: CORR_KIND[co.kind], icon: 'fileEdit', title: co.subject, sub: 'Draft · to ' + co.to, go: '#/mycorrespondence' }] });
@@ -269,6 +271,13 @@ Object.assign(ACT, {
   wHist: () => { const W = ui.welcome; W.hist = !W.hist; try { localStorage.setItem('edrms-hist', W.hist ? '1' : '0'); } catch (e) {} render(); },
   wGoLog: el => { const h = el.dataset.h; if (h === '#home') return; location.hash = h || '#overview'; },
 });
+/* Scrolled up in a chat: the input shrinks to an arrow that brings you back down */
+const wScroller = () => { let el = $('#w-thread'); while (el && el !== document.body) { const o = getComputedStyle(el).overflowY; if ((o === 'auto' || o === 'scroll') && el.scrollHeight > el.clientHeight) return el; el = el.parentElement; } return document.scrollingElement; };
+function wAwayCheck() { const w = $('.welcome.has-chat'); if (!w) return; const sc = wScroller(), gap = sc.scrollHeight - sc.scrollTop - sc.clientHeight;
+  const away = gap > 160; w.classList.toggle('w-away', away);
+  const d = $('.w-down'), m = $('.w-chat'); if (d && m) { const r = m.getBoundingClientRect(); const z = parseFloat(getComputedStyle(document.documentElement).zoom) || 1; d.style.left = ((r.left + r.width / 2) / z) + 'px'; } }
+document.addEventListener('scroll', () => requestAnimationFrame(wAwayCheck), true);
+addEventListener('resize', () => requestAnimationFrame(wAwayCheck));
 document.addEventListener('submit', e => { if (!e.target.matches('.w-seat')) return; e.preventDefault(); const v = $('#w-q').value; $('#w-q').value = ''; wRun(v); });
 if (typeof LIVE_ROUTES === 'object') LIVE_ROUTES.home = viewWelcome;
 /* every script is loaded now: draw again so routes added by later files (welcome, admin, digit) work on a reload */
