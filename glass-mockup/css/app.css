@@ -3464,3 +3464,8 @@ ol.trace li::before { content: ''; position: absolute; left: -25px; top: 4px; wi
 .has-chat .w-seat { width: 100%; max-width: 880px; margin-left: auto; margin-right: auto; }
 .welcome { min-height: calc(100vh / var(--z, 1)); }
 .app.welcome-app { min-height: calc(100vh / var(--z, 1)); background: #eef7f6; }
+/* Tighter gap between the question and the Q-BITS mascot */
+.welcome .w-seat { margin-top: 8px; padding-top: 56px; }
+.welcome .w-mascot { top: -16px; }
+.welcome .has-chat .w-seat, .has-chat .w-seat { margin-top: 0; }
+@media (max-width: 640px) { .welcome .w-seat { padding-top: 46px; } .welcome .w-mascot { top: -12px; } }
