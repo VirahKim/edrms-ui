@@ -3527,3 +3527,23 @@ ol.trace li::before { content: ''; position: absolute; left: -25px; top: 4px; wi
 @media (prefers-reduced-motion: reduce) { .w-down, .has-chat .w-search, .has-chat .w-mascot { transition: none; } }
 @media (max-width: 980px) { .w-chat-h { padding-right: 120px; } .w-chat-h .w-clear { white-space: nowrap; } }
 @media (max-width: 640px) { .w-chat-h .role-pill { display: none; } .w-down { bottom: 22px; } }
+/* + upload button and menu in the Q-BITS box */
+.w-plus { display: grid; place-items: center; width: 38px; height: 38px; flex: none; margin-left: -6px; border-radius: 50%; border: 1px solid rgba(0,127,123,.25); background: rgba(0,127,123,.08); color: #007F7B; cursor: pointer; transition: background .12s, transform .2s; }
+.w-plus svg { width: 20px; height: 20px; transition: transform .2s; }
+.w-plus:hover { background: rgba(0,127,123,.16); }
+.w-plus.on { background: #007F7B; color: #fff; } .w-plus.on svg { transform: rotate(45deg); }
+.w-plus:focus-visible { outline: 3px solid rgba(45,184,176,.5); outline-offset: 2px; }
+.w-upmenu { position: absolute; left: 0; bottom: calc(100% - 60px); z-index: 6; width: min(320px, 100%); padding: 8px; border-radius: 22px; background: rgba(255,255,255,.92); border: 1px solid rgba(255,255,255,.9);
+  -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%); box-shadow: 0 18px 40px rgba(0,50,48,.2); animation: wUp .2s cubic-bezier(.2,.8,.2,1); }
+.w-upmenu[hidden] { display: none; }
+.w-upmenu p { margin: 4px 10px 6px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+.w-upmenu button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 9px 10px; border: 0; border-radius: 14px; background: none; font: inherit; text-align: left; color: var(--ink); cursor: pointer; }
+.w-upmenu button:hover, .w-upmenu button:focus-visible { background: rgba(0,127,123,.09); outline: none; }
+.w-upmenu .w-ic { display: grid; place-items: center; width: 36px; height: 36px; flex: none; border-radius: 12px; background: rgba(0,127,123,.1); color: #007F7B; }
+.w-upmenu .w-ic svg { width: 18px; height: 18px; }
+.w-upmenu b { display: block; font-size: 14.5px; font-weight: 600; } .w-upmenu small { display: block; font-size: 12.5px; color: var(--ink-2); }
+.has-chat .w-upmenu { bottom: calc(100% + 8px); }
+[data-theme="dark"] .w-upmenu { background: rgba(20,32,36,.94); border-color: rgba(255,255,255,.12); }
+.welcome:not(.has-chat) .w-upmenu { bottom: auto; top: calc(100% + 8px); }
+.welcome .w-hero { position: relative; z-index: 5; } .welcome .w-seat { z-index: 6; }
+.w-upmenu { background: rgba(255,255,255,.98); }

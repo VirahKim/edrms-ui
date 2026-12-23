@@ -209,6 +209,16 @@ function wMsg(m) {
     ${m.follow && m.follow.length ? `<div class="w-follow">${m.follow.map(f => `<button class="w-fchip" data-act="wPrompt" data-q="${esc(f)}">${esc(f)}</button>`).join('')}</div>` : ''}</div></div>`;
 }
 
+/* The + in the Q-BITS box: the same ways to upload as the Upload page, for this role */
+function wUploads() {
+  if (['admin', 'digit'].includes(role())) return [];
+  const list = [['single', 'file', 'Single document', 'One letter or document'], ['bulk', 'layers', 'Bulk upload', 'Several files, each its own folio'], ['email', 'mail', 'From email', 'Attachments from a mailbox']];
+  if (role() === 'registry') { list.push(['officers', 'users', 'From officers', 'Correspondence officers wrote']); if (!(typeof isHrHead === 'function' && isHrHead())) list.push(['outside', 'globe', 'From SAGAs', 'Letters from state agencies']); }
+  return list;
+}
+function wPlusMenu(open) { const m = $('.w-upmenu'), b = $('.w-plus'); if (!m || !b) return; m.hidden = !open; b.setAttribute('aria-expanded', open); b.classList.toggle('on', open); if (open) m.querySelector('button')?.focus(); }
+document.addEventListener('click', e => { if ($('.w-upmenu:not([hidden])') && !e.target.closest('.w-upmenu, .w-plus')) wPlusMenu(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('.w-upmenu:not([hidden])')) { wPlusMenu(false); $('.w-plus')?.focus(); } });
 function viewWelcome() {
   const p = me(), W = ui.welcome = ui.welcome || { q: '', chatId: null }, first = (p.fullName || p.name).split(' ')[0];
   if (W.hist === undefined) { const wide = innerWidth > 980; let v = null; try { v = localStorage.getItem('edrms-hist'); } catch (e) {} W.hist = wide ? v !== '0' : false; }
@@ -216,7 +226,10 @@ function viewWelcome() {
   const roleTag = `<span class="role-pill">${esc(p.title)}</span>`;
   const where = [(p.dept || regName(p.registry) || '').replace(/^Ministry of Health\s*[-–]\s*/i, ''), 'Ministry of Health'].filter(Boolean).join(' · ');
   const notes = myNotifs().slice(0, 5), chats = wChats().slice(0, 12), log = myLog().slice(0, 14);
-  const seat = `<form class="w-seat" role="search"><label class="w-search"><span class="w-s-ic">${ic('sparkles')}</span><span class="sr">Ask Q-BITS</span>
+  const ups = wUploads();
+  const plus = ups.length ? `<button type="button" class="w-plus" data-act="wPlus" aria-haspopup="menu" aria-expanded="false" aria-label="Upload" title="Upload">${ic('plus')}</button>` : `<span class="w-s-ic">${ic('sparkles')}</span>`;
+  const menu = ups.length ? `<div class="w-upmenu" role="menu" hidden><p>Upload</p>${ups.map(([k, i, l, d]) => `<button type="button" role="menuitem" data-act="wUpload" data-k="${k}"><span class="w-ic">${ic(i)}</span><span><b>${l}</b><small>${d}</small></span></button>`).join('')}</div>` : '';
+  const seat = `<form class="w-seat" role="search">${menu}<label class="w-search">${plus}<span class="sr">Ask Q-BITS</span>
       <input id="w-q" type="search" autocomplete="off" enterkeyhint="send" placeholder="${chat ? 'Ask a follow-up…' : 'Ask Q-BITS or search a file, letter or reference'}"><button class="w-send" type="submit" aria-label="Send">${ic('arrowUp')}</button></label>
       <qbits-mascot state="resting" look="glass" class="w-mascot"></qbits-mascot>${chat ? `<button type="button" class="w-down" data-act="wDown" aria-label="Back to the latest message" title="Back to the latest message">${ic('scrollDown')}</button>` : ''}</form>`;
   const hero = `<section class="w-hero">
@@ -255,6 +268,11 @@ const wScroll = () => setTimeout(() => { const t = $('#w-thread'); if (t) { t.la
 Object.assign(ACT, {
   wGo: () => { go('#/'); },
   wPrompt: el => wRun(el.dataset.q),
+  wPlus: () => wPlusMenu($('.w-upmenu')?.hidden !== false),
+  wUpload: el => { const k = el.dataset.k, L = { single: 'Single document', bulk: 'Bulk upload', email: 'From email', officers: 'From officers', outside: 'From SAGAs' };
+    logAct(`Upload · ${L[k]}`, '#/upload', 'upload');
+    if (k === 'officers') return go('#/fromofficers'); if (k === 'outside') return go('#/fromsagas');
+    ui.upload.tab = k; ui.upload.files = []; ui.upload.step = 1; ui.upload.err = ''; go('#/upload'); },
   wDown: () => { const sc = wScroller(); sc.scrollTo({ top: sc.scrollHeight, behavior: 'smooth' }); setTimeout(() => $('#w-q')?.focus({ preventScroll: true }), 400); },
   wDraftOpen: el => { const c = wChats().find(x => x.id === el.dataset.chat), d = c && c.draft; if (!d) return;
     const co = { id: nid('co'), subject: d.subject, kind: d.kind, from: meId(), goes: d.kind === 'letter' || d.kind === 'forwarding' ? 'External' : 'Internal', to: d.to, at: new Date().toISOString(), status: 'draft', body: d.body };

@@ -25,6 +25,8 @@ After signing in, a Welcome screen fades in: "Hello, <name>" with the role in a 
 
 Ask anything and it becomes a chat: while Q-BITS searches, glass placeholder cards bounce with a moving border line, then the answer shows result cards you can open and follow-up chips. It understands "where is / who has <file>" (electronic stage and paper location), "how many…", and screen names. The AI is a simulated demo.
 
+The **+** at the left of the Q-BITS box opens the upload choices for your role: Single document, Bulk upload, From email, and for the Registry From officers and From SAGAs. Each opens the Upload page on that tab.
+
 When you scroll up in a chat, the input shrinks into a round arrow; tap it to jump back to the latest message.
 
 The **History** panel on the right lists your chats with Q-BITS and "What you did" (screens opened and actions taken). Hide it with **Hide**, show it with **History**. On phones it opens as an overlay.
