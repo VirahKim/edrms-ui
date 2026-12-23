@@ -15,7 +15,7 @@ Ask "Letters to mark", "Files to act on", "Letters pending circulation", "Show m
 Say "Start a new correspondence" (or in one go: "Write a memo to all Heads of Departments about … saying …"). Q-BITS asks for what is missing – the type (letter, memo, circular…), who it goes to, the subject and the main points – then shows the draft in the right template. Tell it what to change ("change the subject to …", "add …", "make it a circular"), then **Open and edit** (saved as a draft in My correspondence and opened in the editor) or **Send to the Registry**.
 
 ### Q-BITS AI opens the Welcome page
-The side-nav **Q-BITS AI** button now opens the same Welcome page you see after signing in (the old #/ai link redirects there). The Overview hero has an **Ask Q-BITS** box: type a question, press send, and the Welcome page opens with Q-BITS answering it.
+The side-nav **Q-BITS AI** button now opens the same Welcome page you see after signing in (the old #/ai link redirects there). On the Overview, the **Ask Q-BITS** card (where AI Suggestions used to be) has a chat box and three helper prompts: type a question or tap a prompt, and the Welcome page opens with Q-BITS answering it.
 
 ### Q-BITS AI chat panel
 The panel's first section is now **What do you want to do?** with helper prompts for your role ("I want to upload a document", "I want to search for a file"…). Each answer says how and has a **Take me to…** button. The panel is teal instead of blue.

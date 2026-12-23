@@ -3506,3 +3506,10 @@ ol.trace li::before { content: ''; position: absolute; left: -25px; top: 4px; wi
 .w-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .w-more { margin: 8px 0 0; font-size: 13px; color: var(--ink-2); }
 @media (max-width: 640px) { .w-draft { padding: 6px; max-height: 380px; } }
+/* Ask Q-BITS card (Overview, where AI Suggestions was) */
+.ai-ask .dash-ask { margin-top: 4px; width: 100%; max-width: none; padding: 5px 5px 5px 16px; }
+.ai-ask .dash-ask input { font-size: 14.5px; }
+.ai-ask .dash-ask__send { width: 38px; height: 38px; }
+.ai-ask-chips { display: flex; flex-direction: column; gap: 6px; margin: 12px 0 4px; }
+.ai-ask-chips button { text-align: left; padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,.35); background: rgba(255,255,255,.14); color: #fff; font: inherit; font-size: 13.5px; cursor: pointer; transition: background .12s; }
+.ai-ask-chips button:hover { background: rgba(255,255,255,.26); }

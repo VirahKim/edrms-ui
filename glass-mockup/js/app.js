@@ -769,15 +769,14 @@ function insights() {
   if (!out.length) add('You are up to date. Nothing needs your attention right now.', 'Info', 'Open the guide', '#/guide');
   return out;
 }
+/* Ask Q-BITS (where AI Suggestions used to be): type a question, it opens on the Q-BITS AI page */
 function aiCard() {
-  const list = insights(), i = clamp(ui.aiIdx || 0, 0, list.length - 1), x = list[i];
-  const tagTone = { Urgent: 'urgent', Today: 'today', Review: 'review', Info: 'info' }[x.tag];
-  return `<section class="ai-sugg" aria-label="AI suggestions">
-    <div class="ai-sugg-h"><span class="ai-sugg-logo" role="img" aria-label="Q-BITS">${QB_MARK('ai-mark')}</span><h2>AI Suggestions</h2><span class="pill">${plural(list.length, 'insight')}</span></div>
-    <p class="ai-sugg-sub">Recommendations based on your files</p>
-    <div class="ai-sugg-item" aria-live="polite"><div class="t"><span>${esc(x.text)}</span><span class="tag ${tagTone}">${x.tag}</span></div>
-      ${x.target.startsWith('#') ? `<a class="btn btn-white btn-sm" href="${x.target}">${x.cta} ${ic('chevR')}</a>` : `<button class="btn btn-white btn-sm" data-act="${x.target}">${x.cta} ${ic('chevR')}</button>`}</div>
-    ${list.length > 1 ? `<div class="dots" role="group" aria-label="Choose suggestion">${list.map((_, k) => `<button class="${k === i ? 'on' : ''}" data-act="aiIdx" data-i="${k}" aria-label="Suggestion ${k + 1} of ${list.length}"></button>`).join('')}</div>` : ''}
+  const chips = (typeof aiHelpers === 'function' ? aiHelpers() : []).slice(0, 3);
+  return `<section class="ai-sugg ai-ask" aria-label="Ask Q-BITS">
+    <div class="ai-sugg-h"><span class="ai-sugg-logo" role="img" aria-label="Q-BITS">${QB_MARK('ai-mark')}</span><h2>Ask Q-BITS</h2></div>
+    <p class="ai-sugg-sub">Ask about your files and letters, or tell it what you want to do.</p>
+    <form class="dash-ask" onsubmit="ACT.dashAsk();return false" role="search"><input id="ask-q" placeholder="Ask Q-BITS anything…" aria-label="Ask Q-BITS" autocomplete="off"><button class="dash-ask__send" aria-label="Send to Q-BITS">${ic('arrowUp')}</button></form>
+    ${chips.length ? `<div class="ai-ask-chips">${chips.map(q => `<button type="button" data-act="dashAskQ" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>` : ''}
   </section>`;
 }
 function roleFilesPanel() {
@@ -796,8 +795,7 @@ function viewDashboard() {
   const line = [dept, 'Ministry of Health'].filter(Boolean).map(t => `<span class="hello-part">${esc(t)}</span>`).join('');
   const hero = `<div class="dash-hero">
       <div class="disc-big">${MOH_LOCKUP}</div>
-      <div class="dash-hello"><h1>Hello, ${esc(p.name)} <span class="role-pill">${esc(p.title)}</span></h1><p class="hello-line">${line}</p>
-        <form class="dash-ask" onsubmit="ACT.dashAsk();return false" role="search"><span class="dash-ask__mark" aria-hidden="true">${QB_MARK('dash-ask__svg')}</span><input id="dash-q" placeholder="Ask Q-BITS anything…" aria-label="Ask Q-BITS" autocomplete="off"><button class="dash-ask__send" aria-label="Send to Q-BITS">${ic('arrowUp')}</button></form></div>
+      <div class="dash-hello"><h1>Hello, ${esc(p.name)} <span class="role-pill">${esc(p.title)}</span></h1><p class="hello-line">${line}</p></div>
     </div>`;
   if (r === 'admin' && typeof viewSysHome === 'function') return viewSysHome(hero);
   if (r === 'digit' && typeof viewDigitHome === 'function') return viewDigitHome(hero);
@@ -2561,7 +2559,8 @@ function aiAttention() {
 function aiHelpers() {
   const list = typeof wPrompts === 'function' ? wPrompts() : [['', 'Upload a document'], ['', 'Search for a file']];
   return list.map(x => { const l = x[1].replace(/\?$/, '');
-    if (/^(upload|search|open|track|show|start|request|trace|create|change|file)\b/i.test(l)) return 'I want to ' + l[0].toLowerCase() + l.slice(1);
+    if (/^show\b/i.test(l)) return l;
+    if (/^(upload|search|open|track|start|request|trace|create|change|file)\b/i.test(l)) return 'I want to ' + l[0].toLowerCase() + l.slice(1);
     if (/^what/i.test(l)) return x[1];
     return 'Show me ' + l[0].toLowerCase() + l.slice(1); });
 }
@@ -3155,7 +3154,8 @@ const ACT = {
   aipNew: () => { ui.chat = []; render(); },
   fabCapture: () => captureScreen(),
   corrToggle: () => { const g = document.querySelector('.nav-grp'); ui.corrOpen = !(g && g.classList.contains('open')); render(); },
-  dashAsk: () => { const q = ($('#dash-q')?.value || '').trim(); if (!q) { $('#dash-q')?.focus(); return; }
+  dashAskQ: el => { ui.welcome = ui.welcome || { q: '', chatId: null }; ui.welcome.chatId = null; go('#/home'); setTimeout(() => typeof wRun === 'function' && wRun(el.dataset.q), 60); },
+  dashAsk: () => { const q = ($('#ask-q')?.value || '').trim(); if (!q) { $('#ask-q')?.focus(); return; }
     ui.welcome = ui.welcome || { q: '', chatId: null }; ui.welcome.chatId = null; go('#/home'); setTimeout(() => typeof wRun === 'function' && wRun(q), 60); },
   closeChatSoft: () => { $('#ai-panel')?.remove(); },
   closeChat: () => { $('#ai-panel')?.remove(); $('.qb-side-ai')?.classList.remove('is-active'); },
