@@ -64,7 +64,121 @@ addEventListener('hashchange', () => { if (!S.session) return; const h = locatio
 /* ---------- Chats with Q-BITS AI ---------- */
 const wChats = () => { S.wchats = S.wchats || {}; return (S.wchats[meId()] = S.wchats[meId()] || []); };
 const curChat = () => wChats().find(c => c.id === ui.welcome.chatId);
-function wAnswer(q) {
+/* ---------- Answers taken from what is in the system ---------- */
+const wLetterItem = l => ({ kind: 'Letter', icon: 'mail', title: l.title, sub: `${l.from} · Ref ${l.senderRef} · received ${ago(l.received)}`, go: typeof letterOpen === 'function' ? letterOpen(l) : '#/correspondence' });
+const wFileItem = f => ({ kind: f.personnel ? 'Personnel file' : 'File', icon: 'folder', title: f.name, sub: `${f.ref} · ${(STAGES[f.stage] || STAGES.registry).label}`, go: `#/file/${f.id}` });
+const wGoCard = (go, label, desc, icon) => ({ go, label, desc, icon });
+function wCount(n, one, many, none) { return n ? (n === 1 ? one : many.replace('#', n)) : none; }
+function wFacts(q) {
+  const t = q.toLowerCase(), r = role(), hrHead = r === 'registry' && typeof isHrHead === 'function' && isHrHead();
+  const ret = (text, items, intent) => ({ text, items: (items || []).slice(0, 5), intent, more: (items || []).length > 5 ? items.length - 5 : 0 });
+  const L = S.letters || [];
+  if (/to mark|letters? (for|waiting for) marking/.test(t)) {
+    if (r === 'marking') { const a = lettersToMark();
+      return ret(wCount(a.length, 'You have 1 letter to mark.', 'You have # letters to mark.', 'You have no letters to mark right now.') + (a.length ? ' The oldest is first.' : ''), a.sort((x, y) => (x.received || '').localeCompare(y.received || '')).map(wLetterItem), wGoCard('#/queue', 'My Queue', 'Mark each letter to an Action Officer.', 'inboxIn')); }
+    const a = L.filter(l => l.stage === 'marking');
+    return ret(wCount(a.length, '1 letter is with the Marking Officer, waiting to be marked.', '# letters are with the Marking Officer, waiting to be marked.', 'No letters are waiting to be marked.'), a.map(wLetterItem), wGoCard('#/correspondence?tab=marking', 'Correspondence › Marking Officer', 'Letters sent for marking.', 'inboxIn')); }
+  if (/pending circulation|to circulate|not sent yet/.test(t)) { const a = L.filter(l => l.stage === 'registry');
+    return ret(wCount(a.length, '1 letter is pending circulation. Send it to the Marking Officer next.', '# letters are pending circulation. Send them to the Marking Officer next.', 'No letters are pending circulation.'), a.map(wLetterItem), wGoCard('#/correspondence', 'Correspondence › Pending circulation', 'Send letters to the Marking Officer.', 'inboxIn')); }
+  if (/act on|to act|marked to me|files? (with|for) me/.test(t) || (r === 'action' && /in-?tray/.test(t))) { const a = filesToAct();
+    return ret(wCount(a.length, 'You have 1 file to act on.', 'You have # files to act on.', 'You have no files to act on right now.'), a.map(wFileItem), wGoCard('#/routing?stage=action', 'Files to act on', 'Files marked to you.', 'inboxIn')); }
+  if (r === 'registry' && /route|routing|send on|files? (to send|waiting)|came back/.test(t)) { const a = filesNeedRouting();
+    return ret(wCount(a.length, '1 file needs to be sent on.', '# files need to be sent on.', 'No files are waiting for you to send on.'), a.map(wFileItem), wGoCard('#/routing', 'File Movement Register', 'Send each file to the next officer.', 'swap')); }
+  if (/approval/.test(t)) { const a = typeof myApprovals === 'function' ? myApprovals() : [];
+    return ret(wCount(a.length, 'You have 1 request waiting for your approval.', 'You have # requests waiting for your approval.', 'Nothing is waiting for your approval.'), a.map(x => ({ kind: typeof apLabel === 'function' ? apLabel(x) : 'Approval', icon: 'checkCircle', title: x.title, sub: `No. ${x.no} · from ${person(x.by).fullName || person(x.by).name} · ${ago(x.at)}`, go: '#/approvals' })), wGoCard('#/approvals', 'My pending approvals', 'Approve or decline each request.', 'checkCircle')); }
+  if (/due today|bring ?up|due back/.test(t)) { const a = bringupsDue();
+    return ret(wCount(a.length, '1 file is due back today.', '# files are due back today.', 'Nothing is due back today.'), a.map(b => { const f = getFile(b.fileId) || {}; return { kind: 'Bring up', icon: 'clock', title: f.name || 'File', sub: b.note, go: f.id ? `#/file/${f.id}` : '#/bringup' }; }), wGoCard('#/bringup', 'Bring Up Diary', 'Every bring-up, by date.', 'clock')); }
+  if (/missing/.test(t) && r === 'digit') { const a = digitReqs().filter(x => x.dh === 'missing');
+    return ret(wCount(a.length, '1 file is marked missing.', '# files are marked missing.', 'No files are marked missing.'), a.map(x => ({ kind: 'Personnel file', icon: 'info', title: x.name, sub: `P/NO ${x.pno} · ${x.dhNote || 'Missing'}`, go: '#/digit?tab=missing' })), wGoCard('#/digit?tab=missing', 'Missing files', 'Mark one found when it turns up.', 'info')); }
+  if (/requests?/.test(t) && !/request a file/.test(t)) {
+    if (r === 'digit' || hrHead) { const a = (r === 'digit' ? digitReqs() : S.hr.reqs).filter(x => x.status === 'waiting' && !x.dh);
+      return ret(wCount(a.length, '1 personnel file request is waiting.', '# personnel file requests are waiting.', 'No personnel file requests are waiting.'), a.map(x => ({ kind: 'Request', icon: 'send', title: `${x.name} · P/NO ${x.pno}`, sub: x.purpose, go: r === 'digit' ? '#/digit?tab=requests' : '#/hrrecords?tab=requests' })), wGoCard(r === 'digit' ? '#/digit?tab=requests' : '#/hrrecords?tab=requests', 'File requests', 'Hand each file over, or mark it missing.', 'send')); }
+    const a = S.access.filter(x => x.status === 'open' && (r === 'registry' || x.by === meId()));
+    return ret(wCount(a.length, r === 'registry' ? '1 file request is waiting for you.' : 'You have 1 open file request.', r === 'registry' ? '# file requests are waiting for you.' : 'You have # open file requests.', 'No file requests are open.'), a.map(x => { const f = getFile(x.fileId) || {}; return { kind: 'Request', icon: 'lock', title: f.name || 'File', sub: `${person(x.by).fullName || person(x.by).name} · ${x.reason}`, go: '#/access' }; }), wGoCard('#/access', 'Access Requests', 'Grant or decline each request.', 'lock')); }
+  if (/notification|unread|what('s| is) new/.test(t)) { const a = myNotifs().filter(n => !n.read);
+    return ret(wCount(a.length, 'You have 1 unread notification.', 'You have # unread notifications.', "You're all caught up."), a.map(n => ({ kind: 'Notification', icon: 'bell', title: n.text, sub: `${n.from ? (person(n.from).fullName || person(n.from).name) + ' · ' : ''}${ago(n.at)}`, go: n.fileId ? `#/file/${n.fileId}` : '#/notifications' }))); }
+  if (/my (correspondence|drafts?|letters)/.test(t) && S.corr) { const a = S.corr.filter(c => c.from === meId()), st = { draft: 'Draft', waiting: 'With the Registry', recorded: 'Recorded', sent: 'Sent', returned: 'Returned to you' };
+    return ret(wCount(a.length, 'You have 1 correspondence.', 'You have # correspondences.', "You haven't written any correspondence yet."), a.map(c => ({ kind: CORR_KIND[c.kind], icon: 'fileEdit', title: c.subject, sub: `${st[c.status] || c.status} · to ${c.to || '—'}`, go: '#/mycorrespondence' })), wGoCard('#/mycorrespondence', 'My correspondence', 'Drafts, returned and sent.', 'fileEdit')); }
+  if (/how many|waiting|my queue|to do|what do i have|pending|what needs me/.test(t)) {
+    const parts = [], items = [];
+    if (r === 'marking') { const a = lettersToMark(); parts.push(plural(a.length, 'letter') + ' to mark'); items.push(...a.map(wLetterItem)); }
+    if (r === 'action') { const a = filesToAct(); parts.push(plural(a.length, 'file') + ' to act on'); items.push(...a.map(wFileItem)); }
+    if (r === 'registry') { const a = filesNeedRouting(), b = L.filter(l => l.stage === 'registry'); parts.push(plural(a.length, 'file') + ' to send on', plural(b.length, 'letter') + ' pending circulation'); items.push(...b.map(wLetterItem), ...a.map(wFileItem)); }
+    if (r === 'digit') { const a = digitReqs().filter(x => x.status === 'waiting' && !x.dh); parts.push(plural(a.length, 'file request')); }
+    const ap = typeof myApprovals === 'function' ? myApprovals().length : 0, bu = r === 'digit' ? 0 : bringupsDue().length;
+    if (ap) parts.push(plural(ap, 'approval')); if (bu) parts.push(plural(bu, 'bring-up') + ' due today');
+    return ret(`You have ${parts.join(', ').replace(/, ([^,]*)$/, ' and $1')}.`, items, wGoCard('#/queue', 'My Queue', 'Everything assigned to you.', 'inboxIn')); }
+  return null;
+}
+
+/* ---------- Writing a correspondence with Q-BITS ---------- */
+const W_KIND_RX = [['memo', /\bmemo(randum)?\b/], ['circular', /\bcircular\b/], ['savingram', /\bsavingram\b/], ['forwarding', /\bforwarding\b/], ['notice', /\bnotice\b/], ['minutes', /\bminutes\b/], ['letter', /\bletter\b/]];
+const wKindOf = t => (W_KIND_RX.find(([, rx]) => rx.test(t.toLowerCase())) || [])[0];
+const wCanWrite = () => !['admin', 'digit'].includes(role());
+function wParseDraft(d, q) {
+  const k = wKindOf(q); if (k) d.kind = k;
+  const to = q.match(/\b(?:to|addressed to|for)\s+(the\s+.+?|all\s+.+?|[A-Z].+?)(?=\s+(?:about|on|regarding|concerning|asking|saying|requesting|informing)\b|[.;]|$)/);
+  if (to && !/^(write|draft|start|make|create)\b/i.test(to[1])) { const x = to[1].trim(); d.to = d.to || x[0].toUpperCase() + x.slice(1); }
+  const sub = q.match(/\b(?:about|regarding|concerning|subject[:]?|on the subject of)\s+(.+?)(?=\s+(?:asking|saying|requesting|informing|to say|that)\b|[,.;]|$)/i);
+  if (sub) { const x = sub[1].trim(); d.subject = d.subject || x[0].toUpperCase() + x.slice(1); }
+  const body = q.match(/\b(?:asking|saying|requesting|informing|to say|that|details?[:])\s+(.+)$/i);
+  if (body) d.details = d.details || body[1].trim();
+}
+function wBody(d) {
+  const cap = x => x ? x[0].toUpperCase() + x.slice(1).replace(/\s*$/, '') : '';
+  let det = cap(d.details || ''); if (det && !/[.!?]$/.test(det)) det += '.';
+  const open = { memo: 'This is to bring to your attention the matter above.', circular: 'This circular is issued to all Heads of Departments and Directorates.', notice: 'Notice is hereby given as follows.', minutes: 'Minutes of the meeting held on the above subject.', forwarding: 'Please find attached the document named above, forwarded for your information and action.' }[d.kind] || 'I write to you on the above subject.';
+  const close = { memo: 'Please accord this matter the attention it deserves.', circular: 'Please bring the contents of this circular to the attention of all staff in your department.', notice: '' , minutes: '' }[d.kind] ?? 'Your assistance in this matter will be highly appreciated.';
+  return [open, det, close].filter(Boolean).join('\n');
+}
+function wDraftAsk(d) {
+  const kinds = CORR_KINDS.map(([, l]) => l);
+  if (!d.kind) return { text: 'Sure. What are you writing?', follow: kinds.slice(0, 5) };
+  if (!d.to) return { text: `${/^[aeiou]/i.test(CORR_KIND[d.kind]) ? 'An' : 'A'} ${CORR_KIND[d.kind].toLowerCase()}. Who does it go to?`, follow: d.kind === 'memo' || d.kind === 'circular' ? ['All Heads of Departments', 'The Principal Secretary', 'All staff, National Vaccines and Immunization Programme'] : ['The Director, KEMSA', 'The Chief Executive Officer, KMPDC', 'The County Director of Health, Nairobi'] };
+  if (!d.subject) return { text: `To ${d.to}. What is it about? Give me the subject.`, follow: [] };
+  if (!d.details) return { text: `Subject: ${d.subject}. What should it say? Give me the main points and I'll put them into the template.`, follow: ['Use a standard text'] };
+  return null;
+}
+function wDraftShow(d) {
+  const p = me(), ctx = { ref: 'Draft', date: new Date().toISOString(), to: d.to, subject: d.subject.toUpperCase(), body: toParas(d.body), signer: { name: p.fullName || p.name, title: p.title }, signed: false, org: '' };
+  return { text: `Here is your draft, in the ${({ letter: 'official letter', memo: 'internal memo', circular: 'circular' })[CORR_TPL(d.kind)]} template. Check it, then open it to edit or send it to the Registry. You can also tell me what to change, for example "change the subject to …".`,
+    html: `<div class="w-draft cw-prev"><div class="page"><div class="content">${tplHTML(CORR_TPL(d.kind), ctx)}</div></div></div>`,
+    actions: [['wDraftOpen', 'pen', 'Open and edit'], ['wDraftSend', 'send', 'Send to the Registry'], ['wDraftKind', 'swap', 'Change the type']], follow: [] };
+}
+function wDraftStep(c, q) {
+  const d = c.draft, t = q.trim();
+  if (/^(cancel|stop|never ?mind)\b/i.test(t)) { c.draft = null; return { text: 'Okay, I have dropped that draft.', follow: wPrompts().map(x => x[1]).slice(0, 3) }; }
+  if (d.ready) { /* changes to a finished draft */
+    let m;
+    if (/^change the type$/i.test(t)) return { text: 'Which type should it be?', follow: CORR_KINDS.map(([, l]) => l) };
+    if (/^open and edit$|^show (it|the draft)$/i.test(t)) return wDraftShow(d);
+    if ((m = t.match(/(?:change|set|make) the subject to\s+(.+)/i))) d.subject = m[1];
+    else if ((m = t.match(/(?:change|send|address) (?:it |the recipient )?to\s+(.+)/i)) && !/subject|type|text/i.test(t)) d.to = m[1];
+    else if ((m = t.match(/(?:make it|change (?:it|the type) to)\s+(?:an? )?(.+)/i)) && wKindOf(m[1])) d.kind = wKindOf(m[1]);
+    else if ((m = t.match(/(?:add|also say)\s+(.+)/i))) d.body += '\n' + m[1][0].toUpperCase() + m[1].slice(1);
+    else if ((m = t.match(/(?:change the text to|it should say|say)\s+(.+)/i))) { d.details = m[1]; d.body = wBody(d); }
+    else if (CORR_KINDS.some(([k, l]) => l.toLowerCase() === t.toLowerCase())) d.kind = CORR_KINDS.find(([k, l]) => l.toLowerCase() === t.toLowerCase())[0];
+    else return { text: 'Tell me what to change: the subject, who it goes to, the type, or the text. For example "change the subject to …" or "add …".', follow: ['Change the type', 'Open and edit'] };
+    return wDraftShow(d);
+  }
+  const step = !d.kind ? 'kind' : !d.to ? 'to' : !d.subject ? 'subject' : 'details';
+  const byLabel = CORR_KINDS.find(([k, l]) => l.toLowerCase() === t.toLowerCase());
+  if (step === 'kind') { d.kind = byLabel ? byLabel[0] : wKindOf(t); if (!d.kind) return { text: 'Which type is it?', follow: CORR_KINDS.map(([, l]) => l).slice(0, 5) }; wParseDraft(d, t); }
+  else if (step === 'to') { const x = t.replace(/^to\s+/i, ''); d.to = x[0].toUpperCase() + x.slice(1); }
+  else if (step === 'subject') { const x = t.replace(/^(about|subject[:]?|re[:]?)\s+/i, ''); d.subject = x[0].toUpperCase() + x.slice(1); }
+  else d.details = /^use a standard text$/i.test(t) ? '' : t;
+  const ask = wDraftAsk(d); if (ask) return ask;
+  d.body = wBody(d); d.ready = true; return wDraftShow(d);
+}
+function wAnswer(q, c) {
+  if (c && c.draft) return wDraftStep(c, q);
+  if (/\b(write|draft|start|create|prepare|compose)\b.*\b(correspondence|letter|memo|circular|savingram|notice|minutes)\b|^(new|start a new) correspondence/i.test(q)) {
+    if (!wCanWrite()) return { text: 'Writing correspondence is not part of your role in EDRMS. Officers write letters and memos; the Registry records and sends them.', follow: wPrompts().map(x => x[1]).slice(0, 3) };
+    c.draft = {}; wParseDraft(c.draft, q); const ask = wDraftAsk(c.draft); if (ask) return ask;
+    c.draft.body = wBody(c.draft); c.draft.ready = true; return wDraftShow(c.draft);
+  }
+  {
+  const f0 = wFacts(q); if (f0) return { ...f0, follow: wPrompts().map(x => x[1]).filter(x => x.toLowerCase() !== q.toLowerCase()).slice(0, 3) }; }
   const t = q.toLowerCase(), intent = wIntent(q), follow = wPrompts().map(x => x[1]).filter(x => x.toLowerCase() !== t).slice(0, 3);
   if (/^(hi|hello|hey|habari|good (morning|afternoon|evening))\b/.test(t) || /what can you do|help me|how do i use/.test(t))
     return { text: `Hello ${(me().fullName || me().name).split(' ')[0]}. I can find files, letters and documents, tell you what is waiting for you, and take you to the right screen. Try one of these:`, items: [], follow };
@@ -89,7 +203,8 @@ function wMsg(m) {
     <div class="w-cards">${[0, 1, 2].map(i => `<div class="w-card w-ph" style="--d:${i * 0.12}s"><span class="w-ph-i"></span><span class="w-ph-l w1"></span><span class="w-ph-l w2"></span><span class="w-ph-l w3"></span></div>`).join('')}</div></div></div>`;
   const cards = [...(m.intent ? [{ ...m.intent, kind: 'Go to', title: m.intent.label, sub: m.intent.desc }] : []), ...(m.items || [])];
   return `<div class="w-msg ai"><qbits-mascot state="waiting" size="small" once class="w-av"></qbits-mascot><div class="w-ai"><p>${esc(m.text)}</p>
-    ${cards.length ? `<div class="w-cards">${cards.map(wCard).join('')}</div>` : ''}
+    ${m.html || ''}${m.actions && curChat()?.draft ? `<div class="w-acts">${m.actions.map(([a, i, l], k) => `<button class="btn ${k ? 'btn-light' : 'btn-primary'} btn-sm" data-act="${a}" data-chat="${esc(ui.welcome.chatId || '')}">${ic(i)} ${esc(l)}</button>`).join('')}</div>` : ''}
+    ${cards.length ? `<div class="w-cards">${cards.map(wCard).join('')}</div>` : ''}${m.more ? `<p class="w-more">and ${m.more} more – open the screen to see them all.</p>` : ''}
     ${m.follow && m.follow.length ? `<div class="w-follow">${m.follow.map(f => `<button class="w-fchip" data-act="wPrompt" data-q="${esc(f)}">${esc(f)}</button>`).join('')}</div>` : ''}</div></div>`;
 }
 
@@ -129,16 +244,26 @@ function viewWelcome() {
 function wRun(q) {
   const W = ui.welcome; q = (q || '').trim(); if (!q) return;
   let c = curChat(); if (!c) { c = { id: nid('ch'), title: q.length > 42 ? q.slice(0, 40) + '…' : q, at: new Date().toISOString(), msgs: [] }; wChats().unshift(c); W.chatId = c.id; }
-  c.at = new Date().toISOString(); c.msgs.push({ who: 'me', text: q }); c.msgs.push({ who: 'ai', thinking: true });
+  c.at = new Date().toISOString(); c.msgs.push({ who: 'me', text: q }); const tk = nid('tk'); c.msgs.push({ who: 'ai', thinking: true, tk });
   logAct(`Asked Q-BITS: “${q.length > 34 ? q.slice(0, 32) + '…' : q}”`, '#home', 'sparkles');
   save(); render(); wScroll();
-  clearTimeout(W.t); W.t = setTimeout(() => { const ch = wChats().find(x => x.id === c.id); if (!ch) return; const i = ch.msgs.findIndex(m => m.thinking); if (i < 0) return;
-    ch.msgs[i] = { who: 'ai', ...wAnswer(q) }; save(); if (parseHash().parts[0] === 'home') { render(); wScroll(); } }, 1700);
+  setTimeout(() => { const ch = wChats().find(x => x.id === c.id); if (!ch) return; const i = ch.msgs.findIndex(m => m.tk === tk); if (i < 0) return;
+    ch.msgs[i] = { who: 'ai', ...wAnswer(q, ch) }; save(); if (parseHash().parts[0] === 'home') { render(); wScroll(); } }, c.draft || /correspondence|letter|memo|circular/i.test(q) ? 900 : 1700);
 }
 const wScroll = () => setTimeout(() => { const t = $('#w-thread'); if (t) { t.lastElementChild?.scrollIntoView({ block: 'end', behavior: 'smooth' }); } $('#w-q')?.focus(); }, 60);
 Object.assign(ACT, {
   wGo: () => { go('#/'); },
   wPrompt: el => wRun(el.dataset.q),
+  wDraftOpen: el => { const c = wChats().find(x => x.id === el.dataset.chat), d = c && c.draft; if (!d) return;
+    const co = { id: nid('co'), subject: d.subject, kind: d.kind, from: meId(), goes: d.kind === 'letter' || d.kind === 'forwarding' ? 'External' : 'Internal', to: d.to, at: new Date().toISOString(), status: 'draft', body: d.body };
+    S.corr.unshift(co); c.draft = null; c.msgs.push({ who: 'ai', text: `Saved as a draft in My correspondence: “${co.subject}”.`, items: [{ kind: CORR_KIND[co.kind], icon: 'fileEdit', title: co.subject, sub: 'Draft · to ' + co.to, go: '#/mycorrespondence' }] });
+    logAct(`Drafted ${CORR_KIND[co.kind]}: ${co.subject}`, '#/mycorrespondence', 'fileEdit'); save(); go('#/mycorrespondence'); setTimeout(() => corrWriteModal(co), 120); },
+  wDraftSend: el => { const c = wChats().find(x => x.id === el.dataset.chat), d = c && c.draft; if (!d) return;
+    const co = { id: nid('co'), subject: d.subject, kind: d.kind, from: meId(), goes: d.kind === 'letter' || d.kind === 'forwarding' ? 'External' : 'Internal', to: d.to, at: new Date().toISOString(), status: 'waiting', body: d.body, returnNote: '' };
+    S.corr.unshift(co); notify('registry', `${CORR_KIND[co.kind]} from ${me().name}: ${co.subject}`, meId(), null); c.draft = null;
+    c.msgs.push({ who: 'ai', text: `Sent to the Registry to record, file and send: “${co.subject}”. You'll be told when it is recorded.`, items: [{ kind: CORR_KIND[co.kind], icon: 'send', title: co.subject, sub: 'With the Registry · to ' + co.to, go: '#/mycorrespondence' }], follow: wPrompts().map(x => x[1]).slice(0, 3) });
+    logAct(`Sent ${CORR_KIND[co.kind]} to the Registry: ${co.subject}`, '#/mycorrespondence', 'send'); save(); render(); wScroll(); toast('Sent to the Registry'); },
+  wDraftKind: el => { const c = wChats().find(x => x.id === el.dataset.chat); if (!c || !c.draft) return; c.msgs.push({ who: 'ai', text: 'Which type should it be?', follow: CORR_KINDS.map(([, l]) => l) }); save(); render(); wScroll(); },
   wNew: () => { ui.welcome.chatId = null; render(); setTimeout(() => $('#w-q')?.focus(), 0); },
   wOpen: el => { ui.welcome.chatId = el.dataset.id; render(); wScroll(); },
   wHist: () => { const W = ui.welcome; W.hist = !W.hist; try { localStorage.setItem('edrms-hist', W.hist ? '1' : '0'); } catch (e) {} render(); },

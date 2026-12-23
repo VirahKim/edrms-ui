@@ -8,6 +8,12 @@ It is plain HTML, CSS and JavaScript with no build step. Fonts and the screen-ca
 
 ## What's in it
 
+### Q-BITS answers from what is in the system
+Ask "Letters to mark", "Files to act on", "Letters pending circulation", "Show my pending approvals", "What is due today?", "Show file requests", "Show missing files", "my correspondence" or "How many things are waiting for me?" and Q-BITS counts them from the mockup's data ("You have 3 letters to mark.") and lists each one as a card, with a link to the screen.
+
+### Write a correspondence with Q-BITS
+Say "Start a new correspondence" (or in one go: "Write a memo to all Heads of Departments about … saying …"). Q-BITS asks for what is missing – the type (letter, memo, circular…), who it goes to, the subject and the main points – then shows the draft in the right template. Tell it what to change ("change the subject to …", "add …", "make it a circular"), then **Open and edit** (saved as a draft in My correspondence and opened in the editor) or **Send to the Registry**.
+
 ### Q-BITS AI opens the Welcome page
 The side-nav **Q-BITS AI** button now opens the same Welcome page you see after signing in (the old #/ai link redirects there). The Overview hero has an **Ask Q-BITS** box: type a question, press send, and the Welcome page opens with Q-BITS answering it.
 
