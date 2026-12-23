@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EDRMS – screen sizes</title>
+<meta name="claude:search" content="A screen-size tester for the Q-BITS EDRMS mockup: the working system shown inside desktop, laptop, tablet, foldable (open and cover) and flip-phone frames, to check its responsive layout. Switch devices from a row of buttons; the system stays fully clickable.">
+<style>
+:root{color-scheme:light;--teal:#007F7B;--ink:#0f1d1c;--ink2:#3d5250;--line:#d5e4e2}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:15px/1.5 Urbanist,system-ui,sans-serif;color:var(--ink);background:radial-gradient(900px 500px at 20% 0,rgba(45,184,176,.25),transparent 60%),#eef5f4;min-height:100vh;display:flex;flex-direction:column}
+@font-face{font-family:Urbanist;src:url(assets/fonts/urbanist-latin-600-normal.woff2) format('woff2');font-weight:600}
+@font-face{font-family:Urbanist;src:url(assets/fonts/urbanist-latin-400-normal.woff2) format('woff2');font-weight:400}
+header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 18px;background:rgba(255,255,255,.75);backdrop-filter:blur(18px);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+header b{font-size:16px;margin-right:6px}
+a.back,button{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);font:inherit;font-weight:600;text-decoration:none;cursor:pointer}
+button.on{background:var(--teal);border-color:transparent;color:#fff}
+button:focus-visible,a:focus-visible{outline:3px solid rgba(0,127,123,.45);outline-offset:2px}
+.devs{display:flex;gap:6px;flex-wrap:wrap}
+.size{color:var(--ink2);font-weight:600;margin-left:auto}
+svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+main{flex:1;display:grid;place-items:center;padding:24px}
+.dev{position:relative;overflow:hidden;background:#fff;border-radius:14px;box-shadow:0 24px 60px rgba(0,40,38,.22)}
+.dev iframe{border:0;display:block;transform-origin:0 0;background:#dfeeed}
+.dev.ph{background:#111b1a;border-radius:40px}
+.dev.ph iframe{border-radius:26px}
+.dev.fold::after{content:"";position:absolute;top:14px;bottom:14px;left:50%;width:2px;margin-left:-1px;background:linear-gradient(rgba(0,0,0,.2),rgba(255,255,255,.4),rgba(0,0,0,.2));pointer-events:none}
+.dev.flip::after{content:"";position:absolute;left:14px;right:14px;top:50%;height:2px;margin-top:-1px;background:linear-gradient(90deg,rgba(0,0,0,.2),rgba(255,255,255,.4),rgba(0,0,0,.2));pointer-events:none}
+.dev.notch::before{content:"";position:absolute;top:22px;left:50%;width:76px;height:20px;margin-left:-38px;border-radius:12px;background:#111b1a;z-index:2;pointer-events:none}
+@media(max-width:700px){.devs span{display:none}}
+</style>
+</head>
+<body>
+<header><b>Screen sizes</b><a class="back" id="back" href="index.html"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg> Back to the mockup</a>
+  <div class="devs" id="devs" role="radiogroup" aria-label="Device"></div><button id="rot" title="Turn the device"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5"/></svg><span>Rotate</span></button><span class="size" id="size"></span></header>
+<main id="main"><div class="dev" id="dev"><iframe id="f" title="EDRMS mockup"></iframe></div></main>
+<script>
+{
+const D = [['desktop','Desktop',1440,900,''],['laptop','Laptop',1280,800,''],['tablet','Tablet',820,1180,'ph'],['fold','Fold – open',884,1104,'ph fold'],['cover','Fold – cover',344,882,'ph'],['flip','Flip phone',412,915,'ph flip notch'],['phone','Phone',390,844,'ph notch']];
+const P = { desktop:'<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>', laptop:'<rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/>', tablet:'<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M11 18h2"/>', fold:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 3v18"/>', cover:'<rect x="8" y="2" width="8" height="20" rx="2"/>', flip:'<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M6 12h12"/>', phone:'<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/>' };
+let cur = 'laptop', rot = false; try { cur = localStorage.getItem('edrms-preview-dev') || 'laptop'; } catch (e) {}
+const $ = id => document.getElementById(id), f = $('f'), dev = $('dev');
+$('devs').innerHTML = D.map(([k, l]) => `<button role="radio" data-k="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${P[k]}</svg><span>${l}</span></button>`).join('');
+f.src = 'index.html' + location.hash;
+$('back').href = 'index.html' + location.hash;
+function fit() {
+  const d = D.find(x => x[0] === cur); let [, l, w, h, cls] = d; if (rot && cls) [w, h] = [h, w];
+  const bez = cls ? 14 : 0, main = $('main'), W = main.clientWidth - 48, H = innerHeight - document.querySelector('header').offsetHeight - 48;
+  const k = Math.min(1, W / (w + bez * 2), cls ? H / (h + bez * 2) : 1);
+  dev.className = 'dev ' + cls; dev.style.padding = bez + 'px';
+  Object.assign(f.style, { width: w + 'px', height: h + 'px', transform: `scale(${k})` });
+  dev.style.width = (w * k + bez * 2) + 'px'; dev.style.height = (h * k + bez * 2) + 'px';
+  $('size').textContent = `${l} · ${w} × ${h}${k < 1 ? ` · shown at ${Math.round(k * 100)}%` : ''}`;
+  document.querySelectorAll('#devs button').forEach(b => { b.classList.toggle('on', b.dataset.k === cur); b.setAttribute('aria-checked', b.dataset.k === cur); });
+  $('rot').disabled = !cls;
+}
+$('devs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cur = b.dataset.k; rot = false; try { localStorage.setItem('edrms-preview-dev', cur); } catch (e) {} fit(); });
+$('rot').addEventListener('click', () => { rot = !rot; fit(); });
+addEventListener('resize', fit);
+f.addEventListener('load', () => { try { const w = f.contentWindow; w.addEventListener('hashchange', () => { $('back').href = 'index.html' + w.location.hash; }); } catch (e) {} });
+fit();
+}
+</script>
+</body>
+</html>

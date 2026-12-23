@@ -357,7 +357,7 @@ function encodeRoute(h) {
   return '#' + seg.join('-');
 }
 /* Names used by Back links: "Back to Registries & Files" */
-const SCREEN_NAME = { incoming: 'Incoming for me', correspondence: 'Correspondence', letter: 'Letter', files: 'Registries & Files', routing: 'My Queue', queue: 'My Queue', bringup: 'Bring Up Diary', settings: 'Settings', guide: 'User Manual', upload: 'Upload Document', inward: 'Inward Mail Register', outward: 'Outward Mail Register', movements: 'Movement Sheets', physical: 'Physical Files', access: 'Files Requested', senders: 'Mail Senders', records: 'Files & Records', closedfiles: 'Closed File Register', admin: 'Admin', digit: 'My digits', physical: 'Physical File Register', census: 'Physical Files', tutorial: 'Tutorial', grid: 'File grid', ai: 'Q-BITS AI', notifications: 'Notifications' };
+const SCREEN_NAME = { incoming: 'Incoming for me', correspondence: 'Correspondence', letter: 'Letter', files: 'Registries & Files', routing: 'My Queue', queue: 'My Queue', bringup: 'Bring Up Diary', settings: 'Settings', guide: 'User Manual', upload: 'Upload Document', inward: 'Inward Mail Register', outward: 'Outward Mail Register', movements: 'Movement Sheets', physical: 'Physical Files', access: 'Files Requested', senders: 'Mail Senders', records: 'Files & Records', closedfiles: 'Closed File Register', home: 'Welcome', admin: 'Admin', digit: 'My digits', physical: 'Physical File Register', census: 'Physical Files', tutorial: 'Tutorial', grid: 'File grid', ai: 'Q-BITS AI', notifications: 'Notifications' };
 function screenName(h) {
   const { parts } = parseHash(h);
   if (!parts.length) return 'Overview';
@@ -389,9 +389,9 @@ function render() {
   if (!S.session) { root.innerHTML = viewLogin(); if (ui.banner) placeBanner(); return; }
   if (parts[0] === 'login') { go('#/'); return; }
   /* The System Administrator works only on the admin pages, settings and Q-BITS AI */
-  if (role() === 'admin' && parts[0] && !['admin', 'settings', 'ai', 'notifications', 'guide', 'tutorial'].includes(parts[0])) { go('#/'); return; }
+  if (role() === 'admin' && parts[0] && !['home', 'admin', 'settings', 'ai', 'notifications', 'guide', 'tutorial'].includes(parts[0])) { go('#/'); return; }
   /* The HR Digit Holder works on their digits, the Physical File Register and personnel files */
-  if (role() === 'digit' && parts[0] && !['digit', 'physical', 'file', 'settings', 'ai', 'notifications', 'guide', 'tutorial'].includes(parts[0])) { go('#/'); return; }
+  if (role() === 'digit' && parts[0] && !['home', 'digit', 'physical', 'file', 'settings', 'ai', 'notifications', 'guide', 'tutorial'].includes(parts[0])) { go('#/'); return; }
   if (!location.hash || location.hash.startsWith('#/')) { const e = encodeRoute(location.hash || '#/'); if (e !== location.hash) { history.replaceState(null, '', e); } }
   if (parts[0] !== 'file') ui.curFile = null; // entering a file again starts on the folio table
   let view, nav = 'dashboard', after = null;
@@ -430,7 +430,7 @@ function render() {
     case 'settings': view = viewSettings(q); nav = 'settings'; break;
     default: if (LIVE_ROUTES[parts[0]]) { view = LIVE_ROUTES[parts[0]](q); nav = parts[0]; } else view = viewDashboard();
   }
-  root.innerHTML = parts.length ? `<div class="app">${sidebar(nav)}<main class="main">${view}</main></div>` : `<div class="app no-side"><main class="main">${view}</main></div>`;
+  root.innerHTML = parts[0] === 'home' ? `<div class="app no-side welcome-app"><main class="main">${view}</main></div>` : parts.length ? `<div class="app">${sidebar(nav)}<main class="main">${view}</main></div>` : `<div class="app no-side"><main class="main">${view}</main></div>`;
 
   const path = location.hash;
   if (path !== lastPath) { lastPath = path; window.scrollTo(0, 0); }
@@ -793,10 +793,10 @@ function roleFilesPanel() {
 function viewDashboard() {
   const r = role(), p = me();
   const dept = (p.dept || regName(p.registry)).replace(/^Ministry of Health\s*[-–]\s*/i, '');
-  const line = [p.title, dept, 'Ministry of Health'].filter(Boolean).map(t => `<span class="hello-part">${esc(t)}</span>`).join('');
+  const line = [dept, 'Ministry of Health'].filter(Boolean).map(t => `<span class="hello-part">${esc(t)}</span>`).join('');
   const hero = `<div class="dash-hero">
       <div class="disc-big">${MOH_LOCKUP}</div>
-      <div class="dash-hello"><h1>Hello, ${esc(p.name)}</h1><p class="hello-line">${line}</p></div>
+      <div class="dash-hello"><h1>Hello, ${esc(p.name)} <span class="role-pill">${esc(p.title)}</span></h1><p class="hello-line">${line}</p></div>
     </div>`;
   if (r === 'admin' && typeof viewSysHome === 'function') return viewSysHome(hero);
   if (r === 'digit' && typeof viewDigitHome === 'function') return viewDigitHome(hero);
@@ -2369,6 +2369,7 @@ function openAcct(btn) {
   m.innerHTML = `<div class="acct-h">${avatar(meId(), 'av-xl')}<div><b>${esc(p.name)}</b><span>${esc(p.title)}</span><small>${ic('building')} ${esc(deptLine(p))}</small></div></div>
     <button role="menuitem" data-act="myProfile"><span class="i">${ic('user')}</span><span>My Profile</span></button>
     <button role="menuitem" data-act="changePw"><span class="i">${ic('settings')}</span><span>Change Password</span></button>
+    ${window.parent === window ? `<button role="menuitem" data-act="screenSizes"><span class="i">${ic('expand')}</span><span>Test screen sizes</span></button>` : ''}
     <button role="menuitem" data-act="logout"><span class="i">${ic('lock')}</span><span>Logout</span></button>`;
   document.body.appendChild(m);
   const z = uiZ(), r = btn.getBoundingClientRect(); m.style.top = (r.bottom + 10) / z + 'px'; m.style.right = Math.max(12, innerWidth - r.right) / z + 'px';
@@ -2663,11 +2664,12 @@ const ACT = {
     if (!email || !pass) ui.lgErr = 'Enter your work email and password.';
     else if (!r) ui.lgErr = 'That email does not have an EDRMS account. Check it, or ask your administrator.';
     else if (pass !== DEMO_PASSWORD) ui.lgErr = 'That password is not right. Try again.';
-    else { ui.lgErr = ''; ui.lgEmail = ''; S.session = r; S.as = LOGIN_AS[email] || null; save(); go('#/'); toast(`Signed in as ${me().name}, ${me().title}`); return; }
+    else { ui.lgErr = ''; ui.lgEmail = ''; S.session = r; S.as = LOGIN_AS[email] || null; ui.welcome = null; save(); go('#/home'); return; }
     render(); setTimeout(() => (r && email ? $('#lg-pass') : $('#lg-email'))?.focus(), 0);
   },
   logout: () => { closeAcct(); S.session = null; S.as = null; save(); closeModal(); ui.fabOpen = false; history.replaceState(null, '', '#login'); render(); },
   switchRole: () => switchRoleModal(),
+  screenSizes: () => { location.href = 'preview.html' + (location.hash || ''); },
   acctMenu: el => { if ($('#acct-menu')) closeAcct(); else openAcct(el); },
   myProfile: () => { closeAcct(); profileModal(); },
   changePw: () => { closeAcct(); passwordModal(); },

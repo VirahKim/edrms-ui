@@ -40,7 +40,7 @@ function digitSections(L) {
   const t = parseHash().q?.tab || 'requests', cur = parseHash().parts[0], open = digitReqs().filter(r => !r.dh).length, miss = myPfs().filter(f => f.missing).length, ack = S.handovers.filter(h => h.to === meId() && h.status === 'SENT').length;
   const A = (k, l, i, n) => { const on = cur === 'digit' && t === k; return `<a href="#/digit?tab=${k}" class="${on ? 'on' : ''}" ${on ? 'aria-current="page"' : ''}>${ic(i)} <span>${l}</span>${n ? `<span class="count">${n}</span>` : ''}</a>`; };
   return [['Overview', [L('dashboard', '#/', 'Overview', 'grid')]],
-    ['My digits', [A('requests', 'File requests', 'send', open), A('tracing', 'Tracing', 'search'), A('files', 'My personnel files', 'folders'), A('missing', 'Missing files', 'alert', miss)]],
+    ['My digits', [A('requests', 'File requests', 'send', open), A('tracing', 'Tracing', 'search'), A('files', 'My personnel files', 'folders'), A('missing', 'Missing files', 'info', miss)]],
     ['Physical files', [L('physical', '#/physical', 'Physical File Register', 'archive', ack)]]];
 }
 
@@ -51,12 +51,12 @@ function viewDigitHome(hero) {
   const alert = reqs.length ? `<section class="pf-alert" role="region" aria-label="File requests"><h2>${plural(reqs.length, 'personnel file')} requested</h2>
     <p>Find each file, then hand it to the Head of HR Records – she confirms she has it – or mark it missing.</p>
     <ul class="pf-rows">${reqs.map(r => `<li class="pf-row"><span class="pf-row-t"><b>P/NO ${esc(r.pno)}</b> ${esc(r.name)} <span class="muted">– ${esc(person(r.by).title)}: “${esc(r.purpose)}”</span></span>
-      <span class="row-btns"><button class="btn btn-primary btn-xs" data-act="dhHand" data-id="${r.id}">${ic('send')} Handed to Head of HR</button><button class="btn btn-light btn-xs" data-act="dhMissing" data-id="${r.id}">${ic('alert')} Missing</button></span></li>`).join('')}</ul></section>` : '';
+      <span class="row-btns"><button class="btn btn-primary btn-xs" data-act="dhHand" data-id="${r.id}">${ic('send')} Handed to Head of HR</button><button class="btn btn-light btn-xs" data-act="dhMissing" data-id="${r.id}">${ic('info')} Missing</button></span></li>`).join('')}</ul></section>` : '';
   const tiles = [tile('send', 'File requests', `${plural(reqs.length, 'waiting')}`, '#/digit?tab=requests', reqs.length || ''),
     tile('search', 'Tracing', 'Which room each file is in', '#/digit?tab=tracing'),
     tile('folders', 'My personnel files', `${plural(pfs.length, 'file')} · digits ${myDigits().join(', ') || '—'}`, '#/digit?tab=files'),
     tile('archive', 'Out with officers', plural(out.length, 'file'), '#/digit?tab=tracing'),
-    tile('alert', 'Missing files', plural(miss.length, 'file'), '#/digit?tab=missing', miss.length || ''),
+    tile('info', 'Missing files', plural(miss.length, 'file'), '#/digit?tab=missing', miss.length || ''),
     tile('swap', 'Physical File Register', 'Hand over and confirm receipt', '#/physical')];
   return pageHead({ hero }) + physAckStrip() + `<div class="dash-stack sys-home"><div class="tiles-wrap">${alert}<section class="tiles" aria-label="Digit holder tasks">${tiles.join('')}</section></div></div>`;
 }
@@ -76,7 +76,7 @@ function viewDigit(q) {
     body = simpleTable(['Personnel file', 'Asked by', 'Purpose', 'Asked', 'Status', ''], all.map(r => { const f = personnelFile(r.pno), [s, tone] = st(r);
       return `<tr><td><b>${esc(r.name)}</b><small class="sub mono">P/NO ${esc(r.pno)} · digit ${digitOf(r.pno)}</small>${f ? `<small class="sub">${esc(f.room || '')}${f.cabinet ? ' · ' + esc(f.cabinet) : ''}${f.shelf ? ' · ' + esc(f.shelf) : ''}</small>` : '<small class="sub">No personnel file yet</small>'}</td>
         <td>${esc(person(r.by).title)}</td><td>${esc(r.purpose)}</td><td data-d="${r.at}">${fmtDT(r.at)}</td><td data-v="${s}"><span class="chip ${tone}">${s}</span>${r.dhNote ? `<small class="sub">${esc(r.dhNote)}</small>` : ''}</td>
-        <td>${r.dh ? '' : `<div class="row-btns"><button class="btn btn-primary btn-xs" data-act="dhHand" data-id="${r.id}" ${f ? '' : 'disabled'}>${ic('send')} Handed to Head of HR</button><button class="btn btn-light btn-xs" data-act="dhMissing" data-id="${r.id}">${ic('alert')} Missing</button></div>`}</td></tr>`; }),
+        <td>${r.dh ? '' : `<div class="row-btns"><button class="btn btn-primary btn-xs" data-act="dhHand" data-id="${r.id}" ${f ? '' : 'disabled'}>${ic('send')} Handed to Head of HR</button><button class="btn btn-light btn-xs" data-act="dhMissing" data-id="${r.id}">${ic('info')} Missing</button></div>`}</td></tr>`; }),
       'No requests for your digits.', { key: 'dhreqs', search: 'Search – name, P/NO or purpose', facets: [[4, 'Status']] });
   } else if (tab === 'tracing' || tab === 'files' || tab === 'missing') {
     const list = tab === 'missing' ? myPfs().filter(f => f.missing) : myPfs();
@@ -106,10 +106,10 @@ Object.assign(ACT, {
     (f.trace = f.trace || []).push({ at: now(), by: meId(), room: 'Head of HR Records office – Room 10', cabinet: '', shelf: '', note: `Handed to ${person('rachael').name} for a file request` });
     save(); render(); toast(`${f.name} handed to ${person('rachael').name}. She confirms when she has it.`); },
   dhMissing: el => { const r = S.hr.reqs.find(x => x.id === el.dataset.id), f = personnelFile(r.pno);
-    modal(`${mHead('alert', 'Mark the file missing', `${esc(r.name)} · P/NO ${esc(r.pno)}`)}<div class="modal-b">
+    modal(`${mHead('info', 'Mark the file missing', `${esc(r.name)} · P/NO ${esc(r.pno)}`)}<div class="modal-b">
       <p class="muted" style="margin-top:0">${f ? `It should be in <b>${esc([f.room, f.cabinet, f.shelf].filter(Boolean).join(' · '))}</b>.` : 'There is no personnel file for this P/NO yet.'} The Head of HR Records is told it is missing.</p>
       <div class="field"><label for="dm-note">Where did you look, and where was it last seen? <span class="req">*</span></label><textarea class="textarea" id="dm-note" placeholder="e.g. Not on shelf Digit 6. Last booked out to the Pensions office in March."></textarea></div><p class="form-err" id="dm-err" role="alert" hidden></p></div>
-      <div class="modal-f"><button class="btn btn-light" data-act="close">Cancel</button><button class="btn btn-primary" data-act="dhMissingOk" data-id="${r.id}">${ic('alert')} Mark missing</button></div>`, '', '#dm-note'); },
+      <div class="modal-f"><button class="btn btn-light" data-act="close">Cancel</button><button class="btn btn-primary" data-act="dhMissingOk" data-id="${r.id}">${ic('info')} Mark missing</button></div>`, '', '#dm-note'); },
   dhMissingOk: el => { const note = val('dm-note').trim(); if (!note) { const e = $('#dm-err'); e.textContent = 'Say where you looked.'; e.hidden = false; return; }
     const r = S.hr.reqs.find(x => x.id === el.dataset.id), f = personnelFile(r.pno); r.dh = 'missing'; r.dhNote = note; r.dhAt = now();
     if (f) { f.missing = { at: now(), by: meId(), note }; (f.trace = f.trace || []).push({ at: now(), by: meId(), room: f.room, cabinet: f.cabinet, shelf: f.shelf, note: `Marked missing: ${note}` }); }

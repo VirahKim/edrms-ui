@@ -409,9 +409,8 @@ const view = document.getElementById('view');
 const APP = 'app/index.html';
 const NAMES = { john:'John Kimani · Registry Officer', vera:'Vera Wambui · Principal Secretary', virah:'Virah Kimani · Action Officer', dhr:'Peter Njoroge · Director, HR', rachael:'Rachael Nyagah · Head of HR Records', lucy:'Lucy Wairimu · HR Digit Holder', sysadmin:'Joy Achieng · System Administrator' };
 const DEVICES = [['desktop','Desktop',1440,900],['laptop','Laptop',1280,800],['tablet','Tablet',820,1180],['fold','Fold – open',884,1104],['cover','Fold – cover',344,882],['flip','Flip phone',412,915],['phone','Phone',390,844]];
-let dev = 'laptop'; try { dev = localStorage.getItem('edrms-portal-dev') || 'laptop'; } catch (e) {}
-const screenHTML = cap => `<div class="screen" id="screen"><div class="chrome"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="addr" id="addr">EDRMS</span><span class="who" id="lwho"></span><button type="button" id="lreset" title="Put the demo data back to the start">Reset</button>
-  <div class="devs" role="radiogroup" aria-label="Screen view">${DEVICES.map(([k, l, w, h]) => `<button type="button" role="radio" aria-checked="${k === dev}" class="${k === dev ? 'on' : ''}" data-dev="${k}" title="${l} · ${w}×${h}">${devIcon(k)}<span>${l}</span></button>`).join('')}</div></div>
+const dev = 'laptop';   /* the portal always shows the laptop view; screen sizes are tested in the mockup itself */
+const screenHTML = cap => `<div class="screen" id="screen"><div class="chrome"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="addr" id="addr">EDRMS</span><span class="who" id="lwho"></span><button type="button" id="lreset" title="Put the demo data back to the start">Reset</button></div>
   <div class="stage" id="stage"><div class="dev d-${dev}" id="devbox"><div class="load">Loading the screen…</div><iframe id="live" title="Working EDRMS screen"></iframe></div></div><div class="live-cap" id="lcap">${cap || 'This is the working mockup – you can click around in it.'}</div></div>`;
 function devIcon(k) { const P = { desktop:'<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>', laptop:'<rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/>', tablet:'<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M11 18h2"/>', fold:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 3v18"/>', cover:'<rect x="8" y="2" width="8" height="20" rx="2"/>', flip:'<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M6 12h12"/>', phone:'<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/>' };
   return `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${P[k]}</svg>`; }
@@ -441,8 +440,6 @@ function liveOpen(as, route, sel, click, cap) {
 function liveMount(as, route, cap) {
   const st = document.getElementById('stage'); if (!st) return; live.as = null; live.ready = false; fitObs.observe(st); fit(); liveOpen(as, route, null, false, cap);
   document.getElementById('lreset').onclick = () => { try { document.getElementById('live').contentWindow.postMessage({ edrms: 'reset', as: live.last[0], hash: live.last[1] }, '*'); } catch (e) {} };
-  document.querySelectorAll('[data-dev]').forEach(b => b.onclick = () => { dev = b.dataset.dev; try { localStorage.setItem('edrms-portal-dev', dev); } catch (e) {}
-    document.querySelectorAll('[data-dev]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b); }); document.getElementById('devbox').className = 'dev d-' + dev; fit(); });
 }
 
 /* ---------- Views ---------- */
@@ -452,7 +449,7 @@ function home() {
   const pct = Math.round(allDone() / allN * 100), next = PATHS.find(p => pDone(p) < p.lessons.length);
   return `<section class="hero"><div class="wrap"><div>
       <h1>Learn EDRMS, one role at a time</h1>
-      <p>Short lessons for each part of the Ministry's Electronic Document and Records Management System. Every lesson shows the working screen next to the steps – press a step and the screen goes there. Switch the view between desktop, laptop, tablet, fold, flip and phone.</p>
+      <p>Short lessons for each part of the Ministry's Electronic Document and Records Management System. Every lesson shows the working screen next to the steps – press a step and the screen goes there.</p>
       <div class="cta"><a class="btn" style="background:#fff;color:#00625f" href="#${next ? next.id : 'registry'}">${ic('play')} ${allDone() ? 'Continue learning' : 'Start learning'}</a><a class="btn ghost" href="${MOCK}">Open the full mockup ${ic('arrowR')}</a></div>
       <div class="prog"><span>${allDone()} of ${allN} lessons done</span><span class="bar"><i style="width:${pct}%"></i></span></div></div>
     <div class="jr" aria-label="How a letter moves through EDRMS"><h2>How a letter moves – press a step to open its lesson</h2>

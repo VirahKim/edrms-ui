@@ -8,6 +8,23 @@ It is plain HTML, CSS and JavaScript with no build step. Fonts and the screen-ca
 
 ## What's in it
 
+### Welcome screen with Q-BITS (`js/welcome.js`)
+After signing in, a Welcome screen fades in: "Hello, <name>" with the role in a glass pill, the department, and "What can Q-BITS help you with today?". The search bar has the sitting Q-BITS mascot on top. Below it: recent notifications on the left and "Start here" prompts for that role on the right (Upload a document, Search for a file, Track a file movement…). **Go to system** opens the Overview.
+
+Ask anything and it becomes a chat: while Q-BITS searches, glass placeholder cards bounce with a moving border line, then the answer shows result cards you can open and follow-up chips. It understands "where is / who has <file>" (electronic stage and paper location), "how many…", and screen names. The AI is a simulated demo.
+
+The **History** panel on the right lists your chats with Q-BITS and "What you did" (screens opened and actions taken). Hide it with **Hide**, show it with **History**. On phones it opens as an overlay.
+
+### Role pill on the Overview
+The role now sits in a rounded glass pill beside the user's name; the second line shows only the department and Ministry of Health.
+
+### Test screen sizes (`preview.html`)
+Account menu › **Test screen sizes** opens the mockup inside device frames: Desktop, Laptop, Tablet, Fold open, Fold cover, Flip and Phone, with Rotate. Used for checking responsiveness; not part of the training portal.
+
+### Mobile sign-in
+On phones the blue sign-in panel is centred and the system name is smaller.
+
+
 ### Marking Officer tiles
 Files awaiting marking · My tasks · Start a new correspondence · Files I have marked · Request Files · Bring Up Diary.
 
