@@ -728,9 +728,22 @@ document.addEventListener('submit', e => {
 /* Learning Portal: ?as=<person id> opens the mockup signed in as that demo user; ?embed=1 hides reminders.
    window.edrmsSpot(selector, click) highlights an element on the current screen (and can press it). */
 (() => {
-  const q = new URLSearchParams(location.search), as = q.get('as');
-  if (q.has('embed')) { window.__noRem = true; document.documentElement.classList.add('embedded'); }
-  if (as && PEOPLE[as]) { S.session = PEOPLE[as].role; S.as = as; save(); }
+  /* The portal opens the mockup as app/index.html#portal=<person id> (a query string may not reach it inside Claude) */
+  const q = new URLSearchParams(location.search), hm = location.hash.match(/^#portal=(\w+)/), as = (hm && hm[1]) || q.get('as');
+  const signIn = id => { if (id && PEOPLE[id] && (S.as !== id || S.session !== PEOPLE[id].role)) { S.session = PEOPLE[id].role; S.as = id; save(); return true; } return false; };
+  if (hm || q.has('embed')) { window.__noRem = true; document.documentElement.classList.add('embedded'); }
+  signIn(as);
+  if (hm) history.replaceState(null, '', '#overview');
+  const inPortal = window.parent !== window;
+  /* The portal drives the screen with messages: go to a screen as a person, highlight, or reset the demo data */
+  window.addEventListener('message', e => { const d = e.data; if (!d || !d.edrms) return;
+    if (d.edrms === 'reset') { const keep = S.as; S = seedState(); ensureIds(); signIn(keep); S.session = PEOPLE[keep]?.role || S.session; S.as = keep; save(); }
+    const changed = signIn(d.as);
+    closeModal();
+    if (d.hash) go(d.hash); else if (changed || d.edrms === 'reset') render();
+    setTimeout(() => window.edrmsSpot(d.sel, d.click), 550); });
+  const tell = () => { if (inPortal) try { window.parent.postMessage({ edrmsHash: location.hash, edrmsAs: S.as }, '*'); } catch (e) {} };
+  window.addEventListener('hashchange', tell); setTimeout(tell, 300);
   /* "opener >> target": press the opener first (e.g. New File) when the target (inside its dialog) is not on screen yet */
   const vis = s => [...document.querySelectorAll(s)].find(e => e.offsetParent !== null || getComputedStyle(e).position === 'fixed');
   window.edrmsSpot = (sel, click) => {

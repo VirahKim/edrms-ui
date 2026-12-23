@@ -145,7 +145,7 @@ footer .wrap{display:flex;gap:20px;justify-content:space-between;flex-wrap:wrap;
 .chrome .who{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--teal-d);background:var(--mint);border-radius:999px;padding:5px 12px}
 .chrome button{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:600;font-size:14px}
 .stage{position:relative;overflow:hidden;background:#dfeeed}
-.stage iframe{position:absolute;top:0;left:0;border:0;transform-origin:0 0;background:#dfeeed}
+.stage iframe{border:0;transform-origin:0 0;background:#dfeeed}
 .stage .load{position:absolute;inset:0;display:grid;place-items:center;color:var(--ink3);font-weight:600}
 .live-cap{padding:10px 16px;font-size:14px;color:var(--ink2);border-top:1px solid var(--line);min-height:44px}
 .live-cap b{color:var(--ink)}
@@ -154,7 +154,20 @@ footer .wrap{display:flex;gap:20px;justify-content:space-between;flex-wrap:wrap;
 .steps li.go{cursor:pointer;transition:border-color .12s,box-shadow .12s}.steps li.go:hover{border-color:var(--teal)}
 .steps li.cur{border-color:var(--teal);box-shadow:0 0 0 3px color-mix(in srgb,var(--teal) 22%,transparent)}
 .show{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:14px;font-weight:700;color:var(--teal);background:none;border:0;padding:0;min-height:30px}
-.live-home{padding:0 0 10px}.live-home .screen{margin-top:-6px}
+.devs{display:flex;gap:4px;flex-wrap:wrap;width:100%}
+.devs button{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink2);font-weight:600;font-size:13px}
+.devs button.on{background:var(--teal);border-color:transparent;color:var(--on)}
+.devs svg.i{width:16px;height:16px}
+@media(max-width:720px){.devs span{display:none}}
+.stage{display:grid;place-items:center}
+.dev{position:relative;overflow:hidden}
+.dev iframe{position:absolute;top:0;left:0}
+.dev:not(.d-desktop):not(.d-laptop){background:#14201f;border-radius:34px;box-shadow:0 20px 40px rgba(0,30,28,.28)}
+.dev:not(.d-desktop):not(.d-laptop) iframe{position:relative;border-radius:22px}
+.dev.d-tablet{border-radius:28px}
+.dev.d-fold::after{content:"";position:absolute;top:12px;bottom:12px;left:50%;width:2px;margin-left:-1px;background:linear-gradient(rgba(0,0,0,.18),rgba(255,255,255,.35),rgba(0,0,0,.18));pointer-events:none}
+.dev.d-flip::after{content:"";position:absolute;left:12px;right:12px;top:50%;height:2px;margin-top:-1px;background:linear-gradient(90deg,rgba(0,0,0,.18),rgba(255,255,255,.35),rgba(0,0,0,.18));pointer-events:none}
+.dev.d-phone::before,.dev.d-flip::before{content:"";position:absolute;top:18px;left:50%;width:70px;height:18px;margin-left:-35px;border-radius:12px;background:#14201f;z-index:2;pointer-events:none}
 @media(max-width:1000px){.lsplit{grid-template-columns:1fr}.lsplit .live{position:static;order:-1}}
 </style>
 
@@ -209,9 +222,14 @@ const PATHS = [
      ['The letter joins the right file as its newest folio. In the old file a <b>folio transfer slip</b> stays at the old folio number.',null,null]], tip:'Nothing is deleted – the slip keeps the numbering in the old file complete.' },
    { t:'Keep track of paper files', min:4, where:'File management', go:'#/routing', steps:[
      ['<b>File Movement Register</b> – every time a whole file leaves the Registry, who received it and when it came back.','#/routing','.panel'],
-     ['<b>Physical files</b> – hand over a paper file and the receiver acknowledges it.','#/physical','.panel'],
+     ['<b>Physical File Register</b> – the paper file beside its electronic copy. Press <b>Hand over</b>; the receiver must confirm they have it before it shows as received.','#/physical','[data-act=handOver]'],
      ['<b>Bring Up Diary</b> – set a date for a file to come back; it shows as <b>Due</b> on that day.','#/bringup','.panel'],
      ['<b>File census</b> – check every file against its recorded location.','#/census','.panel']], tip:'Files should not stay with an officer for more than 30 days without a bring-up date.' },
+   { t:'Physical and electronic movement together', min:4, where:'File management › File Movement Register', go:'#/routing', steps:[
+     ['The <b>File Movement Register</b> has two tabs: <b>Electronic File Movement</b> and <b>Physical File Movement</b>.','#/routing','.fm-head .set-tabs'],
+     ['On the physical tab each row shows where the paper file is <b>and</b> where its electronic copy is (for example With Action Officer).','#/physical','.panel table'],
+     ['Press <b>Hand over</b>, choose the file and the officer or room. It stays <b>On its way</b> until the receiver presses <b>I have it</b>.','#/physical','[data-act=handOver] >> #ho-file'],
+     ['If the receiver presses <b>I don\'t have it</b>, the row turns red so you can follow it up.','#/physical','.tabs']], tip:'Every confirmation and return is dated, so the register is a full chain of custody.' },
    { t:'Dispose of a file', min:4, where:'Files & Records › Requests › Dispose', go:'#/records?tab=requests', steps:[
      ['Only closed files can be disposed of. A file on <b>legal hold</b> cannot be disposed of until the hold is lifted.','#/closedfiles','[data-act=recAsk]'],
      ['Ask for disposal and choose the reason. For the National Archives, enter the <b>archival carton box number</b>.','#/records?tab=requests','#rq-type'],
@@ -294,12 +312,41 @@ const PATHS = [
    { t:'Digit holders', min:2, where:'HR Records › Digit holders', go:'#/hrrecords?tab=digits', steps:[
      ['Give each digit 0–9 a <b>holder</b>. They look after the personnel files whose P/NO ends in that digit.','#/hrrecords?tab=digits','.panel'],
      ['Filter personnel files by digit to see one holder\'s files.','#/hrrecords?tab=files','[data-change=hrfSet], select']], tip:'A digit with no holder shows No holder yet.' },
+   { t:'Confirm files handed to you', min:2, where:'Overview', go:'#/', steps:[
+     ['When a digit holder hands you a personnel file, your Overview shows <b>physical files handed to you</b>.','#/','.phys-ack'],
+     ['Press <b>I have it</b> once it is in your hands, or <b>I don\'t have it</b> if it never arrived.','#/','.phys-ack [data-act=hoReceive]'],
+     ['On <b>File requests</b> each request shows what the digit holder did: handed to you, or missing with their note.','#/hrrecords?tab=requests','.hr-reqs, .panel']], tip:'A file stays “on its way” on the Physical File Register until you confirm.' },
    { t:'File requests and transfers', min:4, where:'HR Records › File requests · Transfers', go:'#/hrrecords?tab=requests', steps:[
      ['HR officers ask to borrow a personnel file. Choose the days and press <b>Grant</b>, or <b>Decline</b>.','#/hrrecords?tab=requests','.panel'],
      ['<b>Transfer out</b> a file to another ministry, or record a file <b>transferred in</b>.','#/hrrecords?tab=transfers','.panel']], tip:'Granted files show in the File Movement Register until they come back.' }
    ], quiz:[
    { q:'Which digit holder looks after P/NO 2007021146?', o:['Digit 2','Digit 6','Digit 0'], a:1, why:'The digit is the last digit of the P/NO.' },
    { q:'Which field is required when opening a personnel file?', o:['Phone number','Job cadre','Home county'], a:1, why:'Job cadre is mandatory.' } ] },
+ { id:'digit', icon:'hrh', as:'lucy', title:'HR Digit Holder', who:'Lucy Wairimu · Digits 1 and 6', email:'lucy.wairimu@health.go.ke',
+   blurb:'Look after the personnel files whose P/NO ends in your digits: find requested files, hand them to the Head of HR Records or mark them missing, and trace every file to its room.',
+   lessons:[
+   { t:'Your Overview', min:2, where:'Overview', go:'#/', steps:[
+     ['The amber box lists <b>personnel files requested</b> from your digits, with who asked and why.','#/','.pf-alert'],
+     ['Tiles lead to File requests, Tracing, My personnel files, files out with officers, Missing files and the Physical File Register.','#/','.tiles']], tip:'Your digits are the last digit of the P/NO – P/NO 2007021146 is digit 6.' },
+   { t:'Hand a requested file to the Head of HR', min:3, where:'My digits › File requests', go:'#/digit?tab=requests', steps:[
+     ['Open <b>File requests</b>. Each row shows the file\'s room, cabinet and shelf so you can find it.','#/digit?tab=requests','.panel table'],
+     ['Press <b>Handed to Head of HR</b>. The file shows as <b>Handed – waiting for her to confirm</b>.','#/digit?tab=requests','[data-act=dhHand]'],
+     ['When the Head of HR Records presses <b>I have it</b>, the status changes to <b>Head of HR has it</b>.',null,null]], tip:'Handing over also adds a line to the file\'s tracing history.' },
+   { t:'Mark a file missing', min:2, where:'My digits › File requests', go:'#/digit?tab=requests', steps:[
+     ['If the file is not where it should be, press <b>Missing</b>.','#/digit?tab=requests','[data-act=dhMissing]'],
+     ['Say where you looked and where it was last seen, then press <b>Mark missing</b>. The Head of HR Records sees your note.','#/digit?tab=requests','[data-act=dhMissing] >> #dm-note'],
+     ['It moves to <b>Missing files</b>. Press <b>Found it</b> when it turns up.','#/digit?tab=missing','.panel']], tip:'A missing file\'s request goes back to your list once it is found.' },
+   { t:'Trace a file to its room', min:3, where:'My digits › Tracing', go:'#/digit?tab=tracing', steps:[
+     ['<b>Tracing</b> lists every file in your digits: room, cabinet and shelf, and who has it now.','#/digit?tab=tracing','.panel table'],
+     ['Search by name or P/NO, or filter by room.','#/digit?tab=tracing','.panel input'],
+     ['Press <b>Update location</b> when you move a file to another room, cabinet or shelf.','#/digit?tab=tracing','[data-act=dhMove] >> #dl-room'],
+     ['Press <b>History</b> to see every move: shelved, handed over, confirmed, returned.','#/digit?tab=tracing','[data-act=dhTrace]',true]], tip:'Rooms: HR Registry – Room 12, Records Strongroom B, Basement Archive and the HR offices.' },
+   { t:'Confirm files handed to you', min:2, where:'Physical File Register', go:'#/physical', steps:[
+     ['Files handed to you appear on your Overview and on the <b>Physical File Register</b>.','#/physical','.panel'],
+     ['Press <b>Acknowledge receipt</b> (or <b>I have it</b>) when the file is in your hands.',null,'.tabs']], tip:'Until you confirm, the file shows as on its way.' }
+   ], quiz:[
+   { q:'A requested file is not on its shelf. What do you do?', o:['Ignore the request','Mark it missing and say where you looked','Open a new file'], a:1, why:'The Head of HR Records sees your note.' },
+   { q:'When does a handed-over file show as received?', o:['Straight away','When the Head of HR Records presses I have it','At the end of the day'], a:1, why:'The receiver confirms they have it.' } ] },
  { id:'admin', icon:'adm', as:'sysadmin', title:'System Administrator', who:'Joy Achieng · ICT', email:'joy.achieng@health.go.ke',
    blurb:'Manage users, roles and routing, watch sign-ins, and set organisation stamps and signing security.',
    lessons:[
@@ -336,6 +383,7 @@ const GLOSSARY = [
  ['Closed File Register','The list of every closed file, why it was closed, who approved it and where it is.'],['Inward / Outward Register','The record of every letter received / sent outside the Ministry.'],
  ['P/NO','Personal number of an officer; personnel files are filed by it.'],['Digit holder','The officer who looks after the personnel files whose P/NO ends in a given digit.'],
  ['Job cadre','The career group of an officer, for example Records Management Officer. Required when opening a personnel file.'],['Confidentiality levels','Top Secret, Secret, Confidential and Restricted.'],
+ ['Physical File Register','Where each paper file is, beside where its electronic copy is. A handed-over file is on its way until the receiver confirms they have it.'],['Tracing','The digit holder\'s view of where each personnel file is: room, cabinet, shelf, who has it, and every move.'],
  ['Two-step sign-in','A code sent by email that a user enters after their password.'],['Routing job','What a role does in the flow of letters: Registry, Marking, Action or HR.']
 ];
 const FAQ = [
@@ -357,51 +405,59 @@ const pDone = p => p.lessons.filter((_, i) => done[lid(p, i)]).length;
 const allN = PATHS.reduce((n, p) => n + p.lessons.length, 0), allDone = () => PATHS.reduce((n, p) => n + pDone(p), 0);
 const view = document.getElementById('view');
 
-/* ---------- Live screen: the working mockup, signed in as the lesson's demo user ---------- */
+/* ---------- Live screen: the working mockup, signed in as the lesson's demo user, in a choice of devices ---------- */
 const APP = 'app/index.html';
-const NAMES = { john:'John Kimani · Registry Officer', vera:'Vera Wambui · Principal Secretary', virah:'Virah Kimani · Action Officer', dhr:'Peter Njoroge · Director, HR', rachael:'Rachael Nyagah · Head of HR Records', sysadmin:'Joy Achieng · System Administrator' };
-const screenHTML = cap => `<div class="screen" id="screen"><div class="chrome"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="addr" id="addr">EDRMS</span><span class="who" id="lwho"></span><button type="button" id="lreset" title="Start this screen again">Reset</button></div>
-  <div class="stage" id="stage"><div class="load">Loading the screen…</div><iframe id="live" title="Working EDRMS screen" loading="lazy"></iframe></div><div class="live-cap" id="lcap">${cap || 'This is the working mockup – you can click around in it.'}</div></div>`;
-const live = { as: null, ready: false, pending: null, last: null };
+const NAMES = { john:'John Kimani · Registry Officer', vera:'Vera Wambui · Principal Secretary', virah:'Virah Kimani · Action Officer', dhr:'Peter Njoroge · Director, HR', rachael:'Rachael Nyagah · Head of HR Records', lucy:'Lucy Wairimu · HR Digit Holder', sysadmin:'Joy Achieng · System Administrator' };
+const DEVICES = [['desktop','Desktop',1440,900],['laptop','Laptop',1280,800],['tablet','Tablet',820,1180],['fold','Fold – open',884,1104],['cover','Fold – cover',344,882],['flip','Flip phone',412,915],['phone','Phone',390,844]];
+let dev = 'laptop'; try { dev = localStorage.getItem('edrms-portal-dev') || 'laptop'; } catch (e) {}
+const screenHTML = cap => `<div class="screen" id="screen"><div class="chrome"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="addr" id="addr">EDRMS</span><span class="who" id="lwho"></span><button type="button" id="lreset" title="Put the demo data back to the start">Reset</button>
+  <div class="devs" role="radiogroup" aria-label="Screen view">${DEVICES.map(([k, l, w, h]) => `<button type="button" role="radio" aria-checked="${k === dev}" class="${k === dev ? 'on' : ''}" data-dev="${k}" title="${l} · ${w}×${h}">${devIcon(k)}<span>${l}</span></button>`).join('')}</div></div>
+  <div class="stage" id="stage"><div class="dev d-${dev}" id="devbox"><div class="load">Loading the screen…</div><iframe id="live" title="Working EDRMS screen"></iframe></div></div><div class="live-cap" id="lcap">${cap || 'This is the working mockup – you can click around in it.'}</div></div>`;
+function devIcon(k) { const P = { desktop:'<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>', laptop:'<rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/>', tablet:'<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M11 18h2"/>', fold:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 3v18"/>', cover:'<rect x="8" y="2" width="8" height="20" rx="2"/>', flip:'<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M6 12h12"/>', phone:'<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/>' };
+  return `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${P[k]}</svg>`; }
+const live = { as: null, ready: false, queue: [], last: null };
 function fit() {
-  const st = document.getElementById('stage'), f = document.getElementById('live'); if (!st || !f) return;
-  const w = st.clientWidth;
-  if (w >= 620) { const k = w / 1280; Object.assign(f.style, { width: '1280px', height: '800px', transform: `scale(${k})` }); st.style.height = Math.round(800 * k) + 'px'; }
-  else { Object.assign(f.style, { width: w + 'px', height: '620px', transform: 'none' }); st.style.height = '620px'; }
+  const st = document.getElementById('stage'), box = document.getElementById('devbox'), f = document.getElementById('live'); if (!st || !f) return;
+  const [, , w, h] = DEVICES.find(d => d[0] === dev), wide = dev === 'desktop' || dev === 'laptop', bez = wide ? 0 : 12;
+  const W = st.clientWidth - (wide ? 0 : 32), Hm = Math.max(420, Math.min(innerHeight - 170, 820));
+  const k = wide ? W / w : Math.min(1, W / (w + bez * 2), Hm / (h + bez * 2));
+  Object.assign(f.style, { width: w + 'px', height: h + 'px', transform: `scale(${k})` });
+  Object.assign(box.style, { width: Math.round(w * k + bez * 2) + 'px', height: Math.round(h * k + bez * 2) + 'px', padding: bez + 'px' });
+  st.style.height = Math.round(h * k + bez * 2 + (wide ? 0 : 32)) + 'px';
 }
-const fitObs = new ResizeObserver(fit);
-function spot(sel, click) { try { const w = document.getElementById('live').contentWindow; if (w.edrmsSpot) w.edrmsSpot(sel, click); } catch (e) {} }
+const fitObs = new ResizeObserver(fit); addEventListener('resize', fit);
+const send = m => { try { document.getElementById('live').contentWindow.postMessage({ edrms: 'go', ...m }, '*'); } catch (e) {} };
+addEventListener('message', e => { const d = e.data; if (d && 'edrmsHash' in d) { const a = document.getElementById('addr'); if (a) a.textContent = 'EDRMS  ' + d.edrmsHash; } });
 function liveOpen(as, route, sel, click, cap) {
   const f = document.getElementById('live'); if (!f) return;
   live.last = [as, route, sel, click, cap];
   document.getElementById('lwho').textContent = NAMES[as] || '';
   if (cap) document.getElementById('lcap').innerHTML = cap;
-  const after = () => setTimeout(() => spot(sel, click), 550);
-  if (live.as === as && live.ready) {
-    try { const w = f.contentWindow; if (route && w.location.hash !== route) w.location.hash = route; else if (route) w.dispatchEvent(new HashChangeEvent('hashchange')); } catch (e) {}
-    after(); return;
-  }
-  live.as = as; live.ready = false; live.pending = after;
-  f.onload = () => { live.ready = true; document.querySelector('#stage .load')?.remove(); fit(); try { const w = f.contentWindow; w.addEventListener('hashchange', () => { document.getElementById('addr').textContent = 'EDRMS  ' + (w.location.hash || ''); }); document.getElementById('addr').textContent = 'EDRMS  ' + (w.location.hash || ''); } catch (e) {} live.pending && live.pending(); };
-  f.src = `${APP}?embed=1&as=${as}${route || '#/'}`;
+  const msg = { as, hash: route || null, sel: sel || null, click: !!click };
+  if (live.ready) { send(msg); return; }
+  live.queue = [msg];
+  if (!live.as) { live.as = as; f.onload = () => { live.ready = true; document.querySelector('#devbox .load')?.remove(); fit(); setTimeout(() => { live.queue.forEach(send); live.queue = []; }, 250); }; f.src = `${APP}#portal=${as}`; }
 }
-function liveMount(as, route, cap) { const st = document.getElementById('stage'); if (!st) return; live.as = null; live.ready = false; fitObs.observe(st); fit(); liveOpen(as, route, null, false, cap);
-  document.getElementById('lreset').onclick = () => { try { const w = document.getElementById('live').contentWindow; w.localStorage.clear(); } catch (e) {} const l = live.last; live.as = null; liveOpen(...l); }; }
+function liveMount(as, route, cap) {
+  const st = document.getElementById('stage'); if (!st) return; live.as = null; live.ready = false; fitObs.observe(st); fit(); liveOpen(as, route, null, false, cap);
+  document.getElementById('lreset').onclick = () => { try { document.getElementById('live').contentWindow.postMessage({ edrms: 'reset', as: live.last[0], hash: live.last[1] }, '*'); } catch (e) {} };
+  document.querySelectorAll('[data-dev]').forEach(b => b.onclick = () => { dev = b.dataset.dev; try { localStorage.setItem('edrms-portal-dev', dev); } catch (e) {}
+    document.querySelectorAll('[data-dev]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b); }); document.getElementById('devbox').className = 'dev d-' + dev; fit(); });
+}
 
 /* ---------- Views ---------- */
-const JOURNEY = [['up','Registry','records it','The Registry Officer uploads the letter. It is recorded in the Inward Register and waits under Pending circulation.','john','#/upload','#dropzone, .dropzone'],['mark','Marking Officer','marks it','The Marking Officer reads it and writes a red minute: who should act and what to do.','vera','#/queue','.panel'],['folder','Registry','files it','Back at the Registry, the letter is filed in the right file as the next folio and sent on.','john','#/correspondence?tab=action','.ct-seg'],['act','Action Officer','acts on it','The Action Officer reads the marking, acts, responds or comments, then sends it back.','virah','#/file/f1','.instruction'],['send','Registry','closes the loop','The Registry files it away, or sends the reply outside the Ministry and records it in the Outward Register.','john','#/outward','.panel']];
+const JOURNEY = [['up','Registry','records it','The Registry Officer uploads the letter. It is recorded in the Inward Register and waits under Pending circulation.','john','#/upload','#dropzone, .dropzone','registry-2'],['mark','Marking Officer','marks it','The Marking Officer reads it and writes a red minute: who should act and what to do.','vera','#/queue','.panel','marking-2'],['folder','Registry','files it','Back at the Registry, the letter is filed in the right file as the next folio and sent on.','john','#/correspondence?tab=action','.ct-seg','registry-4'],['act','Action Officer','acts on it','The Action Officer reads the marking, acts, responds or comments, then sends it back.','virah','#/file/f1','.instruction','action-2'],['send','Registry','closes the loop','The Registry files it away, or sends the reply outside the Ministry and records it in the Outward Register.','john','#/outward','.panel','action-5']];
 let jstep = 0;
 function home() {
   const pct = Math.round(allDone() / allN * 100), next = PATHS.find(p => pDone(p) < p.lessons.length);
   return `<section class="hero"><div class="wrap"><div>
       <h1>Learn EDRMS, one role at a time</h1>
-      <p>Short lessons for each part of the Ministry's Electronic Document and Records Management System. Every lesson shows the working screen next to the steps – press a step and the screen goes there.</p>
-      <div class="cta"><a class="btn" style="background:#fff;color:#00625f" href="#${next ? next.id : 'registry'}">${ic('play')} ${allDone() ? 'Continue learning' : 'Start learning'}</a><a class="btn ghost" href="#see-it">See it working ${ic('arrowR')}</a></div>
+      <p>Short lessons for each part of the Ministry's Electronic Document and Records Management System. Every lesson shows the working screen next to the steps – press a step and the screen goes there. Switch the view between desktop, laptop, tablet, fold, flip and phone.</p>
+      <div class="cta"><a class="btn" style="background:#fff;color:#00625f" href="#${next ? next.id : 'registry'}">${ic('play')} ${allDone() ? 'Continue learning' : 'Start learning'}</a><a class="btn ghost" href="${MOCK}">Open the full mockup ${ic('arrowR')}</a></div>
       <div class="prog"><span>${allDone()} of ${allN} lessons done</span><span class="bar"><i style="width:${pct}%"></i></span></div></div>
-    <div class="jr" aria-label="How a letter moves through EDRMS"><h2>How a letter moves – press a step to see its screen</h2>
-      <div class="track">${JOURNEY.map(([i, a, b], n) => `<button type="button" class="stop" data-s="${n}" style="background:none;border:0;color:inherit;padding:0"><div class="dot">${ic(i)}</div>${a}<small>${b}</small></button>`).join('')}</div>
+    <div class="jr" aria-label="How a letter moves through EDRMS"><h2>How a letter moves – press a step to open its lesson</h2>
+      <div class="track">${JOURNEY.map(([i, a, b], n) => `<a class="stop" data-s="${n}" href="#${JOURNEY[n][7]}" style="color:inherit;text-decoration:none"><div class="dot">${ic(i)}</div>${a}<small>${b}</small></a>`).join('')}</div>
       <div class="cap" id="cap" aria-live="polite"></div></div></div></section>
-    <section class="sec live-home" id="see-it"><div class="wrap">${screenHTML()}</div></section>
     <section class="sec"><div class="wrap"><h2>Choose your learning path</h2><p class="lead">Each path follows one demo account, so the screens you see are exactly what that officer sees.</p>
       <div class="paths">${PATHS.map(p => { const d = pDone(p), n = p.lessons.length, mins = p.lessons.reduce((s, l) => s + l.min, 0);
         return `<a class="path" href="#${p.id}"><div class="top"><span class="ic">${ic(p.icon)}</span><div><h3>${p.title}</h3><div class="who">${p.who}</div></div></div><p>${p.blurb}</p>
@@ -462,10 +518,9 @@ function route() {
   if (h !== 'home' && location.hash) scrollTo(0, 0);
   fitObs.disconnect();
   const cap = document.getElementById('cap');
-  if (cap) { const show = (load) => { const J = JOURNEY[jstep]; document.querySelectorAll('.stop').forEach((e, n) => e.classList.toggle('on', n === jstep)); cap.innerHTML = `<b>${jstep + 1}. ${J[1]} ${J[2]}</b>${J[3]}`;
-      if (load) liveOpen(J[4], J[5], J[6], false, `<b>${jstep + 1}. ${J[1]} ${J[2]}</b> – ${J[3]}`); };
-    liveMount(JOURNEY[jstep][4], JOURNEY[jstep][5], ''); show(true);
-    document.querySelectorAll('.stop').forEach(e => e.addEventListener('click', () => { jstep = +e.dataset.s; show(true); document.getElementById('screen').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); })); }
+  if (cap) { const show = n => { jstep = n; const J = JOURNEY[n]; document.querySelectorAll('.stop').forEach((e, k) => e.classList.toggle('on', k === n)); cap.innerHTML = `<b>${n + 1}. ${J[1]} ${J[2]}</b>${J[3]}`; };
+    show(jstep); if (!matchMedia('(prefers-reduced-motion: reduce)').matches) timer = setInterval(() => show((jstep + 1) % JOURNEY.length), 3600);
+    document.querySelectorAll('.stop').forEach(e => { const n = +e.dataset.s; e.addEventListener('mouseenter', () => { clearInterval(timer); show(n); }); e.addEventListener('focus', () => { clearInterval(timer); show(n); }); }); }
   let pm, lm;
   if ((pm = h.match(/^([a-z]+)$/)) && P(pm[1])) { const p = P(pm[1]); liveMount(p.as, '#/', '');
     document.querySelectorAll('[data-prev]').forEach(a => a.addEventListener('mouseenter', () => { const l = p.lessons[a.dataset.prev]; liveOpen(p.as, l.go, null, false, `Preview: <b>${l.t}</b> – ${esc(l.where)}`); })); }

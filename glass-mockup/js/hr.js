@@ -55,6 +55,7 @@ function ensureHr() {
   save();
 }
 ensureHr();
+setTimeout(() => { if (typeof ensureDigit === 'function') { ensureDigit(); } }, 0);
 
 /* ---------- Overview ---------- */
 function hrTiles() {
@@ -158,13 +159,15 @@ function hrIncoming() {
       return `<tr data-href="${letterOpen(l)}"><td class="mono">${l.serial}/2026</td><td data-d="${l.received}">${fmtDay(l.received)}</td><td class="mono">${esc(p)}</td><td>${esc(l.from)}</td><td>${esc(l.title.replace(/\s*–\s*[^–]+$/, ''))}${l.hrCat ? `<small class="sub">${esc(l.hrCat)}</small>` : ''}</td><td>${digitOf(p)}</td><td>${esc(holderOf(p) || '—')}</td><td data-v="${s}"><span class="chip ${t}">${s}</span></td></tr>`; }),
     'No HR mail yet.', { key: 'hrinc', search: 'Search P/NO, name or subject', facets: [[7, 'Status'], [5, 'Digit']] })}</section>`;
 }
+/* What the digit holder did with a requested file */
+const dhChip = r => r.dh === 'handed' ? `<p><span class="chip t-green">${ic('check')} The digit holder handed you the file</span></p>` : r.dh === 'missing' ? `<p><span class="chip t-red">${ic('alert')} Digit holder: file missing</span> <small class="muted">${esc(r.dhNote || '')}</small></p>` : `<p><span class="chip t-blue">With the digit holder (${esc(holderOf(r.pno) || 'no holder')}) to find</span></p>`;
 function hrRequests() {
   const w = S.hr.reqs.filter(r => r.status === 'waiting'), done = S.hr.reqs.filter(r => r.status !== 'waiting');
   return `<section class="panel glass"><div class="panel-h"><div><h2>Waiting for you</h2><p class="muted">HR officers asking to borrow a personnel file. Grant it for a number of days, or decline with a note.</p></div><span class="n">${w.length}</span></div>
-    ${w.length ? `<div class="hr-reqs">${w.map(r => { const f = personnelFile(r.pno); return `<div class="hr-req card"><div><b>${esc(r.name)}</b> <span class="mono muted">P/NO ${esc(r.pno)}</span><small>${esc(person(r.by).title)} · ${fmtDT(r.at)}</small><p>“${esc(r.purpose)}”</p>${f ? '' : '<span class="chip t-amber">No personnel file yet</span>'}</div>
+    ${w.length ? `<div class="hr-reqs">${w.map(r => { const f = personnelFile(r.pno); return `<div class="hr-req card"><div><b>${esc(r.name)}</b> <span class="mono muted">P/NO ${esc(r.pno)}</span><small>${esc(person(r.by).title)} · ${fmtDT(r.at)}</small><p>“${esc(r.purpose)}”</p>${dhChip(r)}${f ? '' : '<span class="chip t-amber">No personnel file yet</span>'}</div>
       <div class="hr-req-act"><label class="sr" for="rq-d-${r.id}">How long</label><select class="select" id="rq-d-${r.id}">${[3, 7, 14, 30].map(d => `<option value="${d}" ${d === 7 ? 'selected' : ''}>${d} days</option>`).join('')}</select>
         <button class="btn btn-primary btn-sm" data-act="hrReq" data-k="granted" data-id="${r.id}" ${f ? '' : 'disabled'}>${ic('check')} Grant</button><button class="btn btn-light btn-sm" data-act="hrReq" data-k="declined" data-id="${r.id}">${ic('x')} Decline</button></div></div>`; }).join('')}</div>` : `<div class="empty">${ic('checkCircle')}<div>No file requests waiting.</div></div>`}</section>
-    <section class="panel glass"><div class="panel-h"><h2>Decided</h2></div>${simpleTable(['File', 'Asked by', 'Purpose', 'Decision'], done.map(r => `<tr><td><b>${esc(r.name)}</b><small class="sub mono">P/NO ${esc(r.pno)}</small></td><td>${esc(person(r.by).title)}</td><td>${esc(r.purpose)}</td><td><span class="chip ${r.status === 'granted' ? 't-green' : 't-red'}">${r.status === 'granted' ? `Granted · ${r.days} days` : 'Declined'}</span><small class="sub">${fmtDay(r.decided)}</small></td></tr>`), 'Nothing decided yet.')}</section>`;
+    <section class="panel glass"><div class="panel-h"><h2>Decided</h2></div>${simpleTable(['File', 'Asked by', 'Purpose', 'Decision'], done.map(r => `<tr><td><b>${esc(r.name)}</b><small class="sub mono">P/NO ${esc(r.pno)}</small></td><td>${esc(person(r.by).title)}</td><td>${esc(r.purpose)}${dhChip(r)}</td><td><span class="chip ${r.status === 'granted' ? 't-green' : 't-red'}">${r.status === 'granted' ? `Granted · ${r.days} days` : 'Declined'}</span><small class="sub">${fmtDay(r.decided)}</small></td></tr>`), 'Nothing decided yet.')}</section>`;
 }
 const TR_CHECKS = ['PSC 2 form', 'Confirmation letter', 'Clearance form (checked by the digit holder)', 'GP 24', 'LPC', 'All volumes intact'];
 function hrTransfers() {

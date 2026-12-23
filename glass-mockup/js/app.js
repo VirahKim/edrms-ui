@@ -346,7 +346,7 @@ const myBringups = () => S.bringups.filter(b => role() === 'registry' ? true : b
 /* Links are written as '#/path?key=value' in the code and turned into plain
    names in the address bar ('#file-f1-doc-d8', '#routing-returnedaction'),
    which is what the claude.ai preview allows. */
-const ROUTE_PARAM = { admin: 'tab', hrrecords: 'tab', routing: 'stage', queue: 'tab', guide: 's', upload: 'file', files: 'r', records: 'tab', correspondence: 'tab', letter: 'id' };
+const ROUTE_PARAM = { digit: 'tab', physical: 'tab', admin: 'tab', hrrecords: 'tab', routing: 'stage', queue: 'tab', guide: 's', upload: 'file', files: 'r', records: 'tab', correspondence: 'tab', letter: 'id' };
 const ROUTE_ALIAS = { settings: 'profile' };
 function encodeRoute(h) {
   const [path, qs] = String(h).replace(/^#\/?/, '').split('?');
@@ -357,7 +357,7 @@ function encodeRoute(h) {
   return '#' + seg.join('-');
 }
 /* Names used by Back links: "Back to Registries & Files" */
-const SCREEN_NAME = { incoming: 'Incoming for me', correspondence: 'Correspondence', letter: 'Letter', files: 'Registries & Files', routing: 'My Queue', queue: 'My Queue', bringup: 'Bring Up Diary', settings: 'Settings', guide: 'User Manual', upload: 'Upload Document', inward: 'Inward Mail Register', outward: 'Outward Mail Register', movements: 'Movement Sheets', physical: 'Physical Files', access: 'Files Requested', senders: 'Mail Senders', records: 'Files & Records', closedfiles: 'Closed File Register', admin: 'Admin', census: 'Physical Files', tutorial: 'Tutorial', grid: 'File grid', ai: 'Q-BITS AI', notifications: 'Notifications' };
+const SCREEN_NAME = { incoming: 'Incoming for me', correspondence: 'Correspondence', letter: 'Letter', files: 'Registries & Files', routing: 'My Queue', queue: 'My Queue', bringup: 'Bring Up Diary', settings: 'Settings', guide: 'User Manual', upload: 'Upload Document', inward: 'Inward Mail Register', outward: 'Outward Mail Register', movements: 'Movement Sheets', physical: 'Physical Files', access: 'Files Requested', senders: 'Mail Senders', records: 'Files & Records', closedfiles: 'Closed File Register', admin: 'Admin', digit: 'My digits', physical: 'Physical File Register', census: 'Physical Files', tutorial: 'Tutorial', grid: 'File grid', ai: 'Q-BITS AI', notifications: 'Notifications' };
 function screenName(h) {
   const { parts } = parseHash(h);
   if (!parts.length) return 'Overview';
@@ -390,6 +390,8 @@ function render() {
   if (parts[0] === 'login') { go('#/'); return; }
   /* The System Administrator works only on the admin pages, settings and Q-BITS AI */
   if (role() === 'admin' && parts[0] && !['admin', 'settings', 'ai', 'notifications', 'guide', 'tutorial'].includes(parts[0])) { go('#/'); return; }
+  /* The HR Digit Holder works on their digits, the Physical File Register and personnel files */
+  if (role() === 'digit' && parts[0] && !['digit', 'physical', 'file', 'settings', 'ai', 'notifications', 'guide', 'tutorial'].includes(parts[0])) { go('#/'); return; }
   if (!location.hash || location.hash.startsWith('#/')) { const e = encodeRoute(location.hash || '#/'); if (e !== location.hash) { history.replaceState(null, '', e); } }
   if (parts[0] !== 'file') ui.curFile = null; // entering a file again starts on the folio table
   let view, nav = 'dashboard', after = null;
@@ -504,6 +506,7 @@ function sideSections(active) {
     : `<a href="${h}" class="${on(k) ? 'on' : ''}" ${on(k) ? 'aria-current="page"' : ''}>${ic(i)} ${l}${n ? `<span class="count">${n}</span>` : ''}</a>`;
   const q = myQueue().length + notesForMe().length, inc = typeof incomingForMe === 'function' ? incomingForMe().filter(x => !x.seen).length : 0;
   if (r === 'admin' && typeof sysSections === 'function') return sysSections(L);
+  if (r === 'digit' && typeof digitSections === 'function') return digitSections(L);
   if (r === 'registry' && typeof isHrHead === 'function' && isHrHead()) { const tab = parseHash().q?.tab || new URLSearchParams(location.hash.split('?')[1] || '').get('tab') || 'files';
     const lit = t => cur === 'hrrecords' && (tab === t || (t === 'files' && ['incoming', 'transfers'].includes(tab)));
     const H = (t, l, i, n) => `<a href="#/hrrecords?tab=${t}" class="${lit(t) ? 'on' : ''}" ${lit(t) ? 'aria-current="page"' : ''}>${ic(i)} ${l}${n ? `<span class="count">${n}</span>` : ''}</a>`;
@@ -516,7 +519,7 @@ function sideSections(active) {
   if (r === 'registry') return [
     ['Overview', [L('dashboard', '#/', 'Overview', 'grid'), L('queue', '#/queue', 'My Queue', 'listChecks', q), L('incoming', '#/incoming', 'Incoming for me', 'inboxIn', inc), L('bringup', '#/bringup', 'Bring Up Diary', 'calendar', bringupsDue().length)]],
     ['Mail management', [U, corrGroup(on, L, true)]],
-    ['File management', [L('files', '#/files', 'Registries & Files', 'folders'), L('routing', '#/routing', 'File Movement Register', 'swap'), L('closedfiles', '#/closedfiles', 'Closed File Register', 'archive'), L('access', '#/access', 'Access Requests', 'lock', S.access.filter(a => a.status === 'open').length), L('census', '#/census', 'File Census', 'listChecks'), L('records', '#/records', 'Files & Records', 'layers', S.recReqs.filter(x => x.status === 'Awaiting approval').length)]],
+    ['File management', [L('files', '#/files', 'Registries & Files', 'folders'), L('routing', '#/routing', 'File Movement Register', 'swap'), L('physical', '#/physical', 'Physical File Register', 'archive'), L('closedfiles', '#/closedfiles', 'Closed File Register', 'archive'), L('access', '#/access', 'Access Requests', 'lock', S.access.filter(a => a.status === 'open').length), L('census', '#/census', 'File Census', 'listChecks'), L('records', '#/records', 'Files & Records', 'layers', S.recReqs.filter(x => x.status === 'Awaiting approval').length)]],
     ['Reports', [L('reports', '#/reports', 'Reports Dashboard', 'zap')]],
   ];
   return [
@@ -796,8 +799,9 @@ function viewDashboard() {
       <div class="dash-hello"><h1>Hello, ${esc(p.name)}</h1><p class="hello-line">${line}</p></div>
     </div>`;
   if (r === 'admin' && typeof viewSysHome === 'function') return viewSysHome(hero);
+  if (r === 'digit' && typeof viewDigitHome === 'function') return viewDigitHome(hero);
   const notes = myNotifs().slice(0, 3);
-  return pageHead({ hero }) + `<div class="dash2 dash-stack">
+  return pageHead({ hero }) + (typeof physAckStrip === 'function' ? physAckStrip() : '') + `<div class="dash2 dash-stack">
     ${typeof isHrHead === 'function' && isHrHead() ? `<div class="tiles-wrap">${hrNextSteps()}<section class="tiles" aria-label="Quick actions">${tiles().join('')}</section></div>` : `<section class="tiles" aria-label="Quick actions">${tiles().join('')}</section>`}
     <div class="dash-left" role="region" aria-label="Notifications and AI suggestions">
       <section class="notif-panel card dash-notif" aria-label="Recent notifications"><div class="np-h"><h2>Recent Notifications</h2><button class="link-btn" data-act="openNotifs">View all</button></div>
@@ -1383,7 +1387,7 @@ function viewRouting(q = {}) {
   const rows = movementRows();
   const out = rows.filter(x => !x.ret).length;
   const who = id => { const p = person(id); return `${esc(p.name)}<small class="sub">${esc(p.title || '')}</small>`; };
-  const regTabs = '', regTabsOld = `<div class="fm-head"><nav class="set-tabs" aria-label="File movement registers">${[['electronic', 'Electronic File Movement Register', 'route'], ['physical', 'Physical File Movement Register', 'archive']].map(([k, l, i]) => `<a class="set-tab ${reg === k ? 'on' : ''}" href="#/routing${k === 'physical' ? '?stage=physical' : ''}" ${reg === k ? 'aria-current="page"' : ''}>${ic(i)} ${l}</a>`).join('')}</nav>${reg === 'physical' && role() === 'registry' ? `<button class="btn btn-primary" data-act="handOver">${ic('send')} Hand over</button>` : ''}</div>`;
+  const regTabs = role() === 'registry' ? fmTabs('electronic') : '', regTabsOld = `<div class="fm-head"><nav class="set-tabs" aria-label="File movement registers">${[['electronic', 'Electronic File Movement Register', 'route'], ['physical', 'Physical File Movement Register', 'archive']].map(([k, l, i]) => `<a class="set-tab ${reg === k ? 'on' : ''}" href="#/routing${k === 'physical' ? '?stage=physical' : ''}" ${reg === k ? 'aria-current="page"' : ''}>${ic(i)} ${l}</a>`).join('')}</nav>${reg === 'physical' && role() === 'registry' ? `<button class="btn btn-primary" data-act="handOver">${ic('send')} Hand over</button>` : ''}</div>`;
   if (reg === 'physical') return queueHead('routing', 'Physical files, and single documents taken out of them, and where they are. Each handover is acknowledged by the person who receives it, and each return is acknowledged by the Registry Officer.') + regTabs + physicalRegister(ui.phTab || 'open', k => `data-act="phTab" data-k="${k}"`);
   return queueHead('routing', role() === 'registry' ? 'The electronic file movement register: every time a whole file leaves the Registry for an Action Officer, who received it, and when it came back.' : 'Every file the Registry sent you, when you received it, and when it went back.') + regTabs + `
     <section class="panel glass">
@@ -1607,24 +1611,28 @@ function viewGrid(q) {
 /* ==========================================================================
    Physical Files (File Movement Register) — live wording
    ========================================================================== */
-const HO_STATUS = { SENT: ['Waiting for receipt', 't-amber'], RECEIVED: ['With holders', 't-blue'], RETURNED: ['Returned, to acknowledge', 't-violet'], CLOSED: ['Closed', 't-neutral'] };
+const HO_STATUS = { SENT: ['On its way – waiting for receipt', 't-amber'], RECEIVED: ['Received – with the holder', 't-blue'], RETURNED: ['Returned, to acknowledge', 't-violet'], CLOSED: ['Back in records', 't-neutral'], DISPUTED: ['Receiver says they don\'t have it', 't-red'] };
 const hoWith = h => h.toKind === 'room' ? esc(h.room) : `${avatar(h.to)} ${esc(person(h.to).name)}`;
 /* Physical Files: one page with File location and File Census tabs */
+/* File Movement Register: the electronic and the physical register side by side */
+const fmTabs = cur => `<div class="fm-head"><nav class="set-tabs" aria-label="File movement registers">${[['electronic', '#/routing', 'Electronic File Movement', 'route'], ['physical', '#/physical', 'Physical File Movement', 'archive']].map(([k, h, l, i]) => `<a class="set-tab ${cur === k ? 'on' : ''}" href="${h}" ${cur === k ? 'aria-current="page"' : ''}>${ic(i)} ${l}</a>`).join('')}</nav></div>`;
 function physHead(which, sub, right = '') {
-  return pageHead({ crumbs: [['Physical Files', which === 'census' ? '#/physical' : ''], ...(which === 'census' ? [['File Census']] : [])], title: 'Physical Files', sub, right }) +
+  return pageHead({ crumbs: [['Physical File Register', which === 'census' ? '#/physical' : ''], ...(which === 'census' ? [['File Census']] : [])], title: which === 'census' ? 'File Census' : 'Physical File Register', sub, right }) + (role() === 'registry' && !(typeof isHrHead === 'function' && isHrHead()) && which !== 'census' ? fmTabs('physical') : '') +
     `<div class="queue-switch seg solid" role="tablist" aria-label="Physical Files">${[['location', '#/physical', 'File location', 'archive'], ['census', '#/census', 'File Census', 'checkCircle']].map(([k, h, l, i]) => `<button role="tab" aria-selected="${which === k}" class="${which === k ? 'on' : ''}" data-href="${h}">${ic(i)} ${l}</button>`).join('')}</div>`;
 }
 function physicalRegister(tab, tabAttr) {
-  const mine = role() === 'registry' ? () => true : h => h.to === meId();
-  const tabs = [['open', 'Open', x => x.status !== 'CLOSED'], ['SENT', 'Waiting for receipt', x => x.status === 'SENT'], ['RECEIVED', 'With holders', x => x.status === 'RECEIVED'], ['RETURNED', 'Returned, to acknowledge', x => x.status === 'RETURNED'], ['CLOSED', 'Closed', x => x.status === 'CLOSED']];
+  const mine = role() === 'registry' && !(typeof isHrHead === 'function' && isHrHead()) ? () => true : h => h.to === meId() || h.by === meId();
+  const tabs = [['open', 'Open', x => x.status !== 'CLOSED'], ['SENT', 'Waiting for receipt', x => x.status === 'SENT' || x.status === 'DISPUTED'], ['RECEIVED', 'With holders', x => x.status === 'RECEIVED'], ['RETURNED', 'Returned, to acknowledge', x => x.status === 'RETURNED'], ['CLOSED', 'Closed', x => x.status === 'CLOSED']];
   const pick = tabs.find(t => t[0] === tab) || tabs[0];
   const all = S.handovers.filter(mine), list = all.filter(pick[2]).sort((a, b) => b.sent.localeCompare(a.sent));
-  const act = h => h.status === 'SENT' ? `<button class="btn btn-primary btn-xs" data-act="hoReceive" data-id="${h.id}">${ic('check')} Acknowledge receipt</button>`
-    : h.status === 'RECEIVED' ? `<button class="btn btn-light btn-xs" data-act="hoReturn" data-id="${h.id}">${ic('undo')} Return to records</button>`
+  const canTake = h => h.to === meId() || (role() === 'registry' && h.toKind === 'room' && !(typeof isHrHead === 'function' && isHrHead()));
+  const act = h => h.status === 'SENT' && canTake(h) ? `<button class="btn btn-primary btn-xs" data-act="hoReceive" data-id="${h.id}">${ic('check')} Acknowledge receipt</button>`
+    : h.status === 'SENT' ? `<span class="muted" style="font-size:13px">Waiting for ${h.toKind === 'room' ? esc(h.room) : esc(person(h.to).fullName || person(h.to).name)} to confirm</span>`
+    : h.status === 'RECEIVED' && canTake(h) ? `<button class="btn btn-light btn-xs" data-act="hoReturn" data-id="${h.id}">${ic('undo')} Return to records</button>`
     : h.status === 'RETURNED' && role() === 'registry' ? `<button class="btn btn-primary btn-xs" data-act="hoAckReturn" data-id="${h.id}">${ic('checkCircle')} Acknowledge return</button>` : '';
   return `<section class="panel glass dense"><div class="tabs">${tabs.map(([k, l, fn]) => `<button class="${pick[0] === k ? 'on' : ''}" ${tabAttr(k)}>${l} <span class="n">${all.filter(fn).length}</span></button>`).join('')}</div>
-    ${simpleTable(['Physical file', 'Moving', 'Document', 'Status', 'With', 'Sent', 'Returned'], list.map(h => { const f = getFile(h.fileId); const d = h.docId && getDoc(f, h.docId);
-      return `<tr><td>${fileLink(f)}<small class="sub">${esc(f.location)}</small></td><td>${h.what === 'file' ? 'Whole file' : 'Single document'}</td><td>${d ? `Folio ${esc(d.folio)} · ${esc(d.title)}` : '<span class="muted">All documents in the file</span>'}</td>
+    ${simpleTable(['Physical file', 'Electronic copy', 'Moving', 'Document', 'Status', 'With', 'Sent', 'Returned'], list.map(h => { const f = getFile(h.fileId); const d = h.docId && getDoc(f, h.docId); const st = STAGES[f.stage] || STAGES.registry;
+      return `<tr><td>${fileLink(f)}<small class="sub">${esc(f.room || f.location || '')}</small></td><td data-v="${esc(st.short)}"><span class="chip t-${st.tone}">${esc(st.short)}</span></td><td>${h.what === 'file' ? 'Whole file' : 'Single document'}</td><td>${d ? `Folio ${esc(d.folio)} · ${esc(d.title)}` : '<span class="muted">All documents in the file</span>'}</td>
         <td><span class="chip ${HO_STATUS[h.status][1]}">${HO_STATUS[h.status][0]}</span>${h.received ? `<small class="sub">Received ${fmtDT(h.received)}</small>` : ''}${h.closed ? `<small class="sub">Acknowledged ${fmtDT(h.closed)}</small>` : ''}${act(h) ? `<div style="margin-top:8px">${act(h)}</div>` : ''}</td>
         <td><div class="fname">${hoWith(h)}</div>${h.purpose ? `<small class="sub">${esc(h.purpose)}</small>` : ''}</td><td data-d="${h.sent}">${fmtDT(h.sent)}</td><td>${h.returned ? fmtDT(h.returned) : '—'}</td></tr>`; }), 'Nothing here.', { key: 'physical', search: 'Search – file, reference, document or holder', date: [5, 'Sent from', 'Sent to'], facets: [[0, 'Physical file'], [1, 'Moving'], [3, 'Status'], [4, 'With']] })}
     </section>`;

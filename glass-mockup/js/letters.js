@@ -272,7 +272,7 @@ function hrTrayPanel() {
       <td><a class="btn ${out ? 'btn-light' : 'btn-primary'} btn-xs" href="${letterOpen(l)}">Open</a></td></tr>`; };
   const head = ['File', 'Stage', 'Category', 'Sent by', 'Since', ''];
   if (out) { const ls = (S.letters || []).filter(l => l.marking && l.marking.by === meId()).sort((a, b) => b.marking.at.localeCompare(a.marking.at));
-    return `<section class="panel glass hr-tray" id="hr-tray"><div class="panel-h"><div><p class="overline">Out-tray</p><h2>Files I have marked <span class="n-pill">${ls.length}</span></h2></div><button class="btn btn-light btn-sm" data-act="trayIn">${ic('inboxIn')} Back to In-tray</button></div>
+    return `<section class="panel glass hr-tray" id="hr-tray"><div class="panel-h"><div><p class="overline">Out-tray</p><h2>Files I have marked <span class="n-pill">${ls.length}</span></h2></div></div>
       ${simpleTable(head, ls.map(row), 'You have not marked anything yet.', { key: 'hrout', search: 'Search marked files – name, P/NO or officer' })}</section>`; }
   const ls = lettersToMark(), sagas = ((S.outside && S.outside.items) || []).filter(x => x.markTo === meId() && x.status !== 'filed');
   return `<section class="panel glass hr-tray" id="hr-tray"><div class="panel-h"><div><p class="overline">In-tray</p><h2>Files to mark</h2></div></div>
