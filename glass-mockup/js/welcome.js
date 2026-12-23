@@ -238,10 +238,13 @@ function wDocView([fid, did]) {
         ${row('File is', esc((STAGES[f.stage] || STAGES.registry).label))}${row('Confidentiality', esc(f.confidentiality || ''))}</dl>
       <div class="w-acts"><a class="btn btn-primary btn-sm" href="#/file/${f.id}/doc/${d.id}">${ic('eye')} Open in the file</a><a class="btn btn-light btn-sm" href="#/file/${f.id}">${ic('folder')} Go to file</a></div></div></div>`;
 }
+/* The same file card as on Registries & Files (cover colour, stage, reference, registry, folios), but tapping it looks inside */
+const wFileCard = (f, m, mi) => fileCard(f)
+  .replace(/<article class="fcard" data-href="[^"]*"[^>]*>/, `<article class="fcard w-fc ${m.sel === f.id ? 'on' : ''}" data-act="wPickFile" data-i="${mi}" data-id="${f.id}" role="option" aria-selected="${m.sel === f.id}" tabindex="0" aria-label="${esc(f.name)}">`)
+  .replace(/<button class="star[^"]*"[\s\S]*?<\/button>/, '').replace(/<button class="menu"[\s\S]*?<\/button>/, '');
 function wFileStrip(m, mi) {
   const fs = m.files.map(getFile).filter(Boolean), sel = m.sel && getFile(m.sel);
-  const strip = `<div class="w-strip" role="listbox" aria-label="Files – drag to see more">${fs.map(f => `<button type="button" role="option" aria-selected="${m.sel === f.id}" class="w-fc ${m.sel === f.id ? 'on' : ''}" data-act="wPickFile" data-i="${mi}" data-id="${f.id}">
-      <span class="cover">${coverHTML(f, 3)}</span><span class="w-fc-b"><b>${esc(f.name)}</b><small>${esc(f.ref)} · ${plural(liveDocs(f).length, 'folio')}</small><small>${esc((STAGES[f.stage] || STAGES.registry).short || '')}</small></span></button>`).join('')}</div>
+  const strip = `<div class="w-strip" role="listbox" aria-label="Files – drag to see more">${fs.map(f => wFileCard(f, m, mi)).join('')}</div>
     ${fs.length > 1 ? `<p class="w-strip-hint">${ic('swap')} Drag or scroll sideways · tap a file to look inside</p>` : ''}`;
   if (!sel) return strip;
   const docs = liveDocs(sel).slice().sort(byFolio), n = docs.length, pg = Math.min(m.pg || 0, Math.max(0, n - 1)), flip = m.view === 'flip';

@@ -11,7 +11,7 @@ It is plain HTML, CSS and JavaScript with no build step. Fonts and the screen-ca
 ### Searching with Q-BITS
 - **One document found:** Q-BITS shows the page beside its details – the file it is in (with reference and volume), folio, from, to, date, type, pages, EDMS number, where the file is and its confidentiality – with **Open in the file** and **Go to file**.
 - **Several documents:** cards; tap one to preview it the same way.
-- **Files:** a strip of file covers you can drag (or scroll) sideways. Tap a file to look inside: **Scroll** shows every folio one under the other, **Flip** turns one folio at a time like a book, and **Go to file** opens it.
+- **Files:** the same file cards as on Registries & Files (cover colour, stage, reference, registry, folios and size) in a strip you can drag (or scroll) sideways. Tap a file to look inside: **Scroll** shows every folio one under the other, **Flip** turns one folio at a time like a book, and **Go to file** opens it.
 
 ### Q-BITS answers from what is in the system
 Ask "Letters to mark", "Files to act on", "Letters pending circulation", "Show my pending approvals", "What is due today?", "Show file requests", "Show missing files", "my correspondence" or "How many things are waiting for me?" and Q-BITS counts them from the mockup's data ("You have 3 letters to mark.") and lists each one as a card, with a link to the screen.
