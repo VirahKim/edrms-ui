@@ -8,6 +8,12 @@ It is plain HTML, CSS and JavaScript with no build step. Fonts and the screen-ca
 
 ## What's in it
 
+### Q-BITS AI opens the Welcome page
+The side-nav **Q-BITS AI** button now opens the same Welcome page you see after signing in (the old #/ai link redirects there). The Overview hero has an **Ask Q-BITS** box: type a question, press send, and the Welcome page opens with Q-BITS answering it.
+
+### Q-BITS AI chat panel
+The panel's first section is now **What do you want to do?** with helper prompts for your role ("I want to upload a document", "I want to search for a file"…). Each answer says how and has a **Take me to…** button. The panel is teal instead of blue.
+
 ### Welcome screen with Q-BITS (`js/welcome.js`)
 After signing in, a Welcome screen fades in: "Hello, <name>" with the role in a glass pill, the department, and "What can Q-BITS help you with today?". The search bar has the sitting Q-BITS mascot on top. Below it: recent notifications on the left and "Start here" prompts for that role on the right (Upload a document, Search for a file, Track a file movement…). **Go to system** opens the Overview.
 

@@ -412,7 +412,7 @@ function render() {
     case 'upload': view = viewUpload(q); nav = 'upload'; break;
     /* Correspondence › From Officers / From SAGAS open the Upload page on that tab */
     case 'fromofficers': case 'fromsagas': { const k = parts[0] === 'fromofficers' ? 'officers' : 'outside'; if (ui.upload.tab !== k) { ui.upload.tab = k; ui.upload.files = []; ui.upload.step = 1; ui.upload.err = ''; } view = viewUpload(q); nav = parts[0]; break; }
-    case 'ai': view = viewAI(); nav = 'ai'; after = () => $('#aip-q')?.focus(); break;
+    case 'ai': setTimeout(() => go('#/home'), 0); view = ''; nav = 'ai'; break; /* Q-BITS AI now opens the Welcome page */
     case 'inward': view = viewInward(); nav = 'inward'; break;
     case 'outward': view = viewOutward(); nav = 'outward'; break;
     case 'movements': view = viewMovements(); nav = 'more'; break;
@@ -539,7 +539,7 @@ function sidebar(active) {
       <button class="btn btn-glass btn-icon btn-sm" data-act="closeNav" aria-label="Collapse menu" title="Collapse menu">${ic('sidebar')}</button></div>
       <button class="side-search" data-act="palette">${ic('search')} Search</button>
     </div>
-    <a class="qb-side-ai ${active === 'ai' ? 'is-active' : ''}" href="#/ai" ${active === 'ai' ? 'aria-current="page"' : ''} title="Q-BITS AI"><span class="qb-side-ai__rim" aria-hidden="true"></span>${QB_MARK('qb-side-ai__mark')}<span class="qb-side-ai__label">Q-BITS AI</span></a>
+    <a class="qb-side-ai ${active === 'ai' ? 'is-active' : ''}" href="#/home" ${active === 'ai' ? 'aria-current="page"' : ''} title="Q-BITS AI"><span class="qb-side-ai__rim" aria-hidden="true"></span>${QB_MARK('qb-side-ai__mark')}<span class="qb-side-ai__label">Q-BITS AI</span></a>
     <div class="side-scroll" data-sectioned="1">
       ${sideSections(active).map(([h, links]) => `<div class="side-sec"><div class="side-h">${h}</div><nav class="nav" aria-label="${h}">${links.join('')}</nav></div>`).join('')}
       <div class="side-sec side-sec-notes">
@@ -796,7 +796,8 @@ function viewDashboard() {
   const line = [dept, 'Ministry of Health'].filter(Boolean).map(t => `<span class="hello-part">${esc(t)}</span>`).join('');
   const hero = `<div class="dash-hero">
       <div class="disc-big">${MOH_LOCKUP}</div>
-      <div class="dash-hello"><h1>Hello, ${esc(p.name)} <span class="role-pill">${esc(p.title)}</span></h1><p class="hello-line">${line}</p></div>
+      <div class="dash-hello"><h1>Hello, ${esc(p.name)} <span class="role-pill">${esc(p.title)}</span></h1><p class="hello-line">${line}</p>
+        <form class="dash-ask" onsubmit="ACT.dashAsk();return false" role="search"><span class="dash-ask__mark" aria-hidden="true">${QB_MARK('dash-ask__svg')}</span><input id="dash-q" placeholder="Ask Q-BITS anything…" aria-label="Ask Q-BITS" autocomplete="off"><button class="dash-ask__send" aria-label="Send to Q-BITS">${ic('arrowUp')}</button></form></div>
     </div>`;
   if (r === 'admin' && typeof viewSysHome === 'function') return viewSysHome(hero);
   if (r === 'digit' && typeof viewDigitHome === 'function') return viewDigitHome(hero);
@@ -2504,7 +2505,7 @@ function aiStart(act) {
   const roleGuide = { registry: 'registry', marking: 'marking', action: 'action' }[role()] || 'start';
   const guideItems = [['start', 'Getting started'], ['journey', 'How a file moves'], [roleGuide, `For your role: ${ROLE_LABEL[role()] || 'Officer'}`]].filter((x, i, a) => GUIDE.some(g => g.id === x[0]) && a.findIndex(y => y[0] === x[0]) === i);
   return `<div class="ai-start">
-    <section><h3>${ic('chat')} Frequently asked questions</h3><div class="ai-start-faq">${FAQS.slice(0, 4).map(f => `<button type="button" data-act="${act}" data-q="${esc(f.q)}">${esc(f.q)}</button>`).join('')}</div></section>
+    <section><h3>${ic('sparkles')} What do you want to do?</h3><div class="ai-start-faq">${aiHelpers().slice(0, 5).map(q => `<button type="button" data-act="${act}" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div></section>
     <section><h3>${ic('book')} User guide</h3><div class="ai-start-links">${guideItems.map(([id, t]) => `<a href="#/guide?s=${id}" data-act="closeChatSoft">${esc(t)} ${ic('chevR')}</a>`).join('')}<a href="#/guide" data-act="closeChatSoft"><b>Open the full user guide</b> ${ic('chevR')}</a></div></section>
     <section><h3>${ic('scan')} Support</h3><div class="ai-start-links"><button type="button" data-act="fabCapture">Report a problem with a screenshot ${ic('chevR')}</button><a href="#/settings?tab=issues" data-act="closeChatSoft">My reported problems ${ic('chevR')}</a></div></section>
   </div>`;
@@ -2513,7 +2514,7 @@ function openChat() {
   setFab(false);
   if ($('#ai-panel')) { $('#ai-panel').remove(); return; }
   ui.aiSeen = true; renderFab();
-  if (!ui.chat.length) ui.chat.push({ bot: true, html: `Hi ${esc(me().name.split(' ')[0])}. I'm the Q-BITS assistant. Pick a question, open the user guide, or get support – or type your own question.` });
+  if (!ui.chat.length) ui.chat.push({ bot: true, html: `Hi ${esc(me().name.split(' ')[0])}. I'm the Q-BITS assistant. Tell me what you want to do, open the user guide, or get support – or type your own question.` });
   const p = document.createElement('section'); p.className = 'ai-panel glass'; p.id = 'ai-panel'; p.setAttribute('aria-label', 'AI chat');
   p.innerHTML = `${mHead('sparkles', 'Q-BITS AI', 'Answers from the EDRMS user guide')}<div class="ai-msgs" id="ai-msgs" aria-live="polite"></div><div class="faq-chips" id="ai-chips"></div>
     <form class="ai-input" onsubmit="ACT.aiSend();return false"><input class="input" id="ai-q" placeholder="Ask a question…" aria-label="Ask a question" autocomplete="off"><button class="btn btn-primary btn-icon" aria-label="Send">${ic('send')}</button></form>`;
@@ -2527,7 +2528,7 @@ function drawChat() {
   m.scrollTop = m.scrollHeight;
   const asked = ui.chat.filter(c => !c.bot).map(c => c.q);
   if (!asked.length) { m.insertAdjacentHTML('beforeend', aiStart('aiFaq')); $('#ai-chips').innerHTML = ''; return; }
-  $('#ai-chips').innerHTML = FAQS.filter(f => !asked.includes(f.q)).slice(0, 4).map(f => `<button data-act="aiFaq" data-q="${esc(f.q)}">${esc(f.q)}</button>`).join('');
+  $('#ai-chips').innerHTML = aiHelpers().filter(q => !asked.includes(q)).slice(0, 4).map(q => `<button data-act="aiFaq" data-q="${esc(q)}">${esc(q)}</button>`).join('');
 }
 function aiAnswer(q) {
   const t = q.toLowerCase();
@@ -2556,7 +2557,23 @@ function aiAttention() {
   const list = insights();
   return `Here is what needs your attention:<ul class="ai-list">${list.map(x => `<li>${esc(x.text)} ${x.target.startsWith('#') ? `<a href="${x.target}">${x.cta}</a>` : ''}</li>`).join('')}</ul>`;
 }
+/* Helper prompts: "I want to…" requests for working through the system, by role */
+function aiHelpers() {
+  const list = typeof wPrompts === 'function' ? wPrompts() : [['', 'Upload a document'], ['', 'Search for a file']];
+  return list.map(x => { const l = x[1].replace(/\?$/, '');
+    if (/^(upload|search|open|track|show|start|request|trace|create|change|file)\b/i.test(l)) return 'I want to ' + l[0].toLowerCase() + l.slice(1);
+    if (/^what/i.test(l)) return x[1];
+    return 'Show me ' + l[0].toLowerCase() + l.slice(1); });
+}
+function aiHelperReply(q) {
+  const t = q.toLowerCase();
+  let it = /search|trace|find/.test(t) && !/user/.test(t) ? { go: role() === 'digit' ? '#/digit?tab=files' : '#/files', label: 'Search for a file', desc: 'Type the subject, reference or P/NO in the search box at the top of the list. You can also ask me here, for example "where is the measles file".' } : null;
+  if (!it && typeof wIntent === 'function') it = wIntent(q);
+  if (!it) return null;
+  return `${esc(it.desc)}<div class="ai-go"><a class="btn btn-primary btn-sm" href="${it.go}" data-act="closeChatSoft">Take me to ${esc(it.label)} ${ic('arrowR')}</a></div>`;
+}
 function aiReply(q) {
+  if (/^(i want to|show me)\b/i.test(q)) { const h = aiHelperReply(q); if (h) return h; }
   return /attention|need(s)? me|waiting|today|to do|my files/i.test(q) ? aiAttention() : aiAnswer(q);
 }
 function aipMsgs() {
@@ -3138,6 +3155,8 @@ const ACT = {
   aipNew: () => { ui.chat = []; render(); },
   fabCapture: () => captureScreen(),
   corrToggle: () => { const g = document.querySelector('.nav-grp'); ui.corrOpen = !(g && g.classList.contains('open')); render(); },
+  dashAsk: () => { const q = ($('#dash-q')?.value || '').trim(); if (!q) { $('#dash-q')?.focus(); return; }
+    ui.welcome = ui.welcome || { q: '', chatId: null }; ui.welcome.chatId = null; go('#/home'); setTimeout(() => typeof wRun === 'function' && wRun(q), 60); },
   closeChatSoft: () => { $('#ai-panel')?.remove(); },
   closeChat: () => { $('#ai-panel')?.remove(); $('.qb-side-ai')?.classList.remove('is-active'); },
   aiFaq: el => aiAsk(el.dataset.q),
