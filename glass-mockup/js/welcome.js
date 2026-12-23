@@ -47,9 +47,9 @@ function wSearch(q) {
   const files = S.files.filter(f => !f.draft && f.state !== 'Disposed' && (role() !== 'digit' || (typeof myPfs === 'function' && myPfs().includes(f))))
     .filter(f => !t || (f.name + ' ' + f.ref + ' ' + (f.pno || '') + ' ' + (f.description || '')).toLowerCase().includes(t))
     .map(f => ({ kind: f.personnel ? 'Personnel file' : 'File', icon: 'folder', title: f.name, sub: `${f.ref} · Vol. ${f.vol} · ${liveDocs(f).length} folios`, go: `#/file/${f.id}`, file: f }));
-  const docs = role() === 'digit' || !t ? [] : S.files.flatMap(f => liveDocs(f).filter(d => (d.title + ' ' + (d.from || '') + ' ' + (d.senderRef || '')).toLowerCase().includes(t)).map(d => ({ kind: 'Document', icon: 'file', title: d.title, sub: `Folio ${d.folio} in ${f.name}${d.from ? ' · from ' + d.from : ''}`, go: `#/file/${f.id}` })));
+  const docs = role() === 'digit' || !t ? [] : S.files.flatMap(f => liveDocs(f).filter(d => (d.title + ' ' + (d.from || '') + ' ' + (d.senderRef || '')).toLowerCase().includes(t)).map(d => ({ kind: 'Document', icon: 'file', title: d.title, sub: `Folio ${d.folio} in ${f.name}${d.from ? ' · from ' + d.from : ''}`, go: `#/file/${f.id}/doc/${d.id}`, pick: [f.id, d.id] })));
   const letters = role() === 'digit' || !t ? [] : (S.letters || []).filter(l => (l.title + ' ' + l.from + ' ' + l.senderRef).toLowerCase().includes(t)).map(l => ({ kind: 'Letter', icon: 'mail', title: l.title, sub: `${l.from} · Ref ${l.senderRef}`, go: typeof letterOpen === 'function' ? letterOpen(l) : '#/correspondence' }));
-  return [...files.slice(0, 4), ...letters.slice(0, 3), ...docs.slice(0, 3)].slice(0, 8);
+  return [...files.slice(0, 10), ...letters.slice(0, 3), ...docs.slice(0, 6)];
 }
 
 /* ---------- Activity log: screens opened and main buttons pressed (shown in History) ---------- */
@@ -194,16 +194,24 @@ function wAnswer(q, c) {
     }
   }
   if (intent) return { text: 'I can take you straight there.', items: [], intent, follow };
-  const items = wSearch(q);
+  const items = wSearch(q), files = items.filter(x => x.file), docs = items.filter(x => x.pick), letters = items.filter(x => x.kind === 'Letter'), others = items.filter(x => !x.file && !x.pick && x.kind !== 'Letter');
+  const bare = /^(search|find|show)( for)?( a| my| the)? (files?|documents?)$/i.test(q.trim()), wantDoc = /\b(doc|document|letter|memo|folio|minute|report)s?\b/i.test(q);
+  if (docs.length === 1 && (!files.length || wantDoc)) { const [fid, did] = docs[0].pick, f = getFile(fid), d = f.docs.find(x => x.id === did);
+    return { text: `I found one document: “${d.title}”. It is folio ${d.folio} in the file ${f.name}.`, doc: [fid, did], items: letters, follow }; }
+  if (docs.length > 1 && (!files.length || wantDoc)) return { text: `I found ${docs.length} documents for “${q}”. Pick one to see it and the file it is in.`, items: [...docs, ...letters], follow };
+  if (files.length) return { text: bare ? `Here are your files. Drag through them and pick one to look inside.` : files.length === 1 ? `I found the file ${files[0].file.name}.` : `I found ${files.length} files for “${q}”. Drag through them and pick one to look inside.`,
+    files: files.map(x => x.file.id), sel: files.length === 1 ? files[0].file.id : null, view: 'scroll', pg: 0, items: [...docs, ...letters, ...others], follow };
   return { text: items.length ? `I found ${items.length} ${items.length === 1 ? 'match' : 'matches'} for “${q}”.` : `I couldn't find anything for “${q}”. Try a subject, a reference number or a P/NO.`, items, follow };
 }
-const wCard = (x, i) => `<a class="w-card w-hit" href="${x.go}" style="--d:${i * 0.08}s"><span class="w-ic">${ic(x.icon)}</span><span class="w-k">${esc(x.kind || 'Go to')}</span><b>${esc(x.title || x.label)}</b><small>${esc(x.sub || x.desc)}</small><span class="w-go">Open ${ic('arrowR')}</span></a>`;
+const wCard = (x, i) => x.pick ? `<button type="button" class="w-card w-hit" data-act="wPickDoc" data-f="${x.pick[0]}" data-d="${x.pick[1]}" style="--d:${i * 0.08}s"><span class="w-ic">${ic(x.icon)}</span><span class="w-k">${esc(x.kind)}</span><b>${esc(x.title)}</b><small>${esc(x.sub)}</small><span class="w-go">Preview ${ic('eye')}</span></button>` : `<a class="w-card w-hit" href="${x.go}" style="--d:${i * 0.08}s"><span class="w-ic">${ic(x.icon)}</span><span class="w-k">${esc(x.kind || 'Go to')}</span><b>${esc(x.title || x.label)}</b><small>${esc(x.sub || x.desc)}</small><span class="w-go">Open ${ic('arrowR')}</span></a>`;
 function wMsg(m) {
   if (m.who === 'me') return `<div class="w-msg me"><div class="w-bub">${esc(m.text)}</div></div>`;
   if (m.thinking) return `<div class="w-msg ai"><qbits-mascot state="searching" size="small" class="w-av"></qbits-mascot><div class="w-ai"><p class="w-thinking">Looking through your records…</p>
     <div class="w-cards">${[0, 1, 2].map(i => `<div class="w-card w-ph" style="--d:${i * 0.12}s"><span class="w-ph-i"></span><span class="w-ph-l w1"></span><span class="w-ph-l w2"></span><span class="w-ph-l w3"></span></div>`).join('')}</div></div></div>`;
   const cards = [...(m.intent ? [{ ...m.intent, kind: 'Go to', title: m.intent.label, sub: m.intent.desc }] : []), ...(m.items || [])];
+  const mi = (curChat()?.msgs || []).indexOf(m);
   return `<div class="w-msg ai"><qbits-mascot state="waiting" size="small" once class="w-av"></qbits-mascot><div class="w-ai"><p>${esc(m.text)}</p>
+    ${m.doc ? wDocView(m.doc) : ''}${m.files ? wFileStrip(m, mi) : ''}
     ${m.html || ''}${m.actions && curChat()?.draft ? `<div class="w-acts">${m.actions.map(([a, i, l], k) => `<button class="btn ${k ? 'btn-light' : 'btn-primary'} btn-sm" data-act="${a}" data-chat="${esc(ui.welcome.chatId || '')}">${ic(i)} ${esc(l)}</button>`).join('')}</div>` : ''}
     ${cards.length ? `<div class="w-cards">${cards.map(wCard).join('')}</div>` : ''}${m.more ? `<p class="w-more">and ${m.more} more – open the screen to see them all.</p>` : ''}
     ${m.follow && m.follow.length ? `<div class="w-follow">${m.follow.map(f => `<button class="w-fchip" data-act="wPrompt" data-q="${esc(f)}">${esc(f)}</button>`).join('')}</div>` : ''}</div></div>`;
@@ -219,6 +227,42 @@ function wUploads() {
 function wPlusMenu(open) { const m = $('.w-upmenu'), b = $('.w-plus'); if (!m || !b) return; m.hidden = !open; b.setAttribute('aria-expanded', open); b.classList.toggle('on', open); if (open) m.querySelector('button')?.focus(); }
 document.addEventListener('click', e => { if ($('.w-upmenu:not([hidden])') && !e.target.closest('.w-upmenu, .w-plus')) wPlusMenu(false); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('.w-upmenu:not([hidden])')) { wPlusMenu(false); $('.w-plus')?.focus(); } });
+/* ---------- Search results: one document shown with its file; files to drag through and look inside ---------- */
+function wDocView([fid, did]) {
+  const f = getFile(fid), d = f && f.docs.find(x => x.id === did); if (!d) return '';
+  const row = (k, v) => v ? `<dt>${k}</dt><dd>${v}</dd>` : '';
+  return `<div class="w-doc"><div class="w-doc-pg">${pageHTML(f, d)}</div>
+    <div class="w-doc-info"><span class="w-k">Document</span><h4>${esc(d.title)}</h4>
+      <dl>${row('In file', `<a href="#/file/${f.id}">${esc(f.name)}</a><small>${esc(f.ref)} · Vol. ${esc(f.vol)}</small>`)}${row('Folio', esc(d.folio))}${row('From', esc(d.from || ''))}${row('To', esc(d.to || ''))}
+        ${row('Date', fmtDay(d.date))}${row('Type', esc((d.kind || '').replace(/^./, c => c.toUpperCase())))}${row('Pages', esc(String(d.pages || 1)))}${row('EDMS no.', `<span class="mono">${esc(d.edms || '')}</span>`)}
+        ${row('File is', esc((STAGES[f.stage] || STAGES.registry).label))}${row('Confidentiality', esc(f.confidentiality || ''))}</dl>
+      <div class="w-acts"><a class="btn btn-primary btn-sm" href="#/file/${f.id}/doc/${d.id}">${ic('eye')} Open in the file</a><a class="btn btn-light btn-sm" href="#/file/${f.id}">${ic('folder')} Go to file</a></div></div></div>`;
+}
+function wFileStrip(m, mi) {
+  const fs = m.files.map(getFile).filter(Boolean), sel = m.sel && getFile(m.sel);
+  const strip = `<div class="w-strip" role="listbox" aria-label="Files – drag to see more">${fs.map(f => `<button type="button" role="option" aria-selected="${m.sel === f.id}" class="w-fc ${m.sel === f.id ? 'on' : ''}" data-act="wPickFile" data-i="${mi}" data-id="${f.id}">
+      <span class="cover">${coverHTML(f, 3)}</span><span class="w-fc-b"><b>${esc(f.name)}</b><small>${esc(f.ref)} · ${plural(liveDocs(f).length, 'folio')}</small><small>${esc((STAGES[f.stage] || STAGES.registry).short || '')}</small></span></button>`).join('')}</div>
+    ${fs.length > 1 ? `<p class="w-strip-hint">${ic('swap')} Drag or scroll sideways · tap a file to look inside</p>` : ''}`;
+  if (!sel) return strip;
+  const docs = liveDocs(sel).slice().sort(byFolio), n = docs.length, pg = Math.min(m.pg || 0, Math.max(0, n - 1)), flip = m.view === 'flip';
+  const body = !n ? '<p class="muted">This file has no folios yet.</p>' : flip
+    ? `<div class="w-flip"><button type="button" class="w-flip-nav" data-act="wPg" data-i="${mi}" data-d="-1" ${pg ? '' : 'disabled'} aria-label="Previous folio">${ic('chevL')}</button>
+        <div class="w-flip-pg" style="--dir:${m.dir || 1}" key="${pg}">${pageHTML(sel, docs[pg])}</div>
+        <button type="button" class="w-flip-nav" data-act="wPg" data-i="${mi}" data-d="1" ${pg < n - 1 ? '' : 'disabled'} aria-label="Next folio">${ic('chevR')}</button></div>
+       <p class="w-flip-c">Folio ${esc(docs[pg].folio)} · ${esc(docs[pg].title)} <span>${pg + 1} of ${n}</span></p>`
+    : `<div class="w-scrollv">${docs.map(d => `<div class="w-sp"><p>Folio ${esc(d.folio)} · ${esc(d.title)}</p>${pageHTML(sel, d)}</div>`).join('')}</div>`;
+  return strip + `<div class="w-viewer"><div class="w-vh"><span><b>${esc(sel.name)}</b><small>${esc(sel.ref)} · Vol. ${esc(sel.vol)} · ${plural(n, 'folio')} · ${esc((STAGES[sel.stage] || STAGES.registry).label)}</small></span>
+      <span class="seg w-vseg" role="group" aria-label="View as"><button type="button" class="${flip ? '' : 'on'}" data-act="wView" data-i="${mi}" data-v="scroll">${ic('scrollDown')} Scroll</button><button type="button" class="${flip ? 'on' : ''}" data-act="wView" data-i="${mi}" data-v="flip">${ic('book')} Flip</button></span>
+      <a class="btn btn-primary btn-sm" href="#/file/${sel.id}">${ic('folder')} Go to file</a></div>${body}</div>`;
+}
+/* drag the file strip with a mouse; a drag is not a click */
+let wDrag = null;
+document.addEventListener('pointerdown', e => { const st = e.target.closest('.w-strip'); if (!st || e.pointerType !== 'mouse') return; wDrag = { st, x: e.clientX, left: st.scrollLeft, moved: false }; });
+document.addEventListener('pointermove', e => { if (!wDrag) return; const dx = e.clientX - wDrag.x; if (Math.abs(dx) > 5) { wDrag.moved = true; wDrag.st.classList.add('dragging'); } if (wDrag.moved) wDrag.st.scrollLeft = wDrag.left - dx; });
+document.addEventListener('pointerup', () => { if (!wDrag) return; const d = wDrag; setTimeout(() => d.st.classList.remove('dragging'), 0); if (d.moved) { const stop = ev => { ev.stopPropagation(); ev.preventDefault(); }; document.addEventListener('click', stop, { capture: true, once: true }); setTimeout(() => document.removeEventListener('click', stop, { capture: true }), 50); } wDrag = null; });
+function wMsgSet(i, fn) { const c = curChat(), m = c && c.msgs[+i]; if (!m) return; const st = $$('.w-strip')[0] ? [...$$('.w-strip')].map(x => x.scrollLeft) : []; fn(m); save(); render();
+  $$('.w-strip').forEach((x, k) => { if (st[k] != null) x.scrollLeft = st[k]; }); }
+
 function viewWelcome() {
   const p = me(), W = ui.welcome = ui.welcome || { q: '', chatId: null }, first = (p.fullName || p.name).split(' ')[0];
   if (W.hist === undefined) { const wide = innerWidth > 980; let v = null; try { v = localStorage.getItem('edrms-hist'); } catch (e) {} W.hist = wide ? v !== '0' : false; }
@@ -248,7 +292,7 @@ function viewWelcome() {
       <button class="w-hist-t" data-act="wHist" aria-expanded="${W.hist}" title="${W.hist ? 'Collapse history' : 'Show history'}">${ic(W.hist ? 'chevR' : 'clock')}<span>${W.hist ? 'Hide' : 'History'}</span></button>
       <div class="w-hist-b"><div class="w-hist-h"><h3>History</h3><button class="w-clear" data-act="wNew">${ic('plus')} New chat</button></div>
         <h4>Chats with Q-BITS</h4>${chats.length ? `<ul class="w-hl">${chats.map(c => `<li><button class="${c.id === W.chatId ? 'on' : ''}" data-act="wOpen" data-id="${c.id}">${ic('chat')}<span><b>${esc(c.title)}</b><small>${ago(c.at)} · ${plural(c.msgs.filter(m => m.who === 'me').length, 'question')}</small></span></button></li>`).join('')}</ul>` : '<p class="muted">Your chats will show here.</p>'}
-        <h4>What you did</h4>${log.length ? `<ul class="w-hl">${log.map(l => `<li><a href="${l.href && l.href.startsWith('#') ? (l.href.startsWith('#/') ? l.href : '#/' + l.href.slice(1).replace(/-/, '/')) : '#/'}" data-act="wGoLog" data-h="${esc(l.href)}">${ic(l.icon)}<span><b>${esc(l.t)}</b><small>${ago(l.at)}</small></span></a></li>`).join('')}</ul>` : '<p class="muted">Screens you open and things you do will show here.</p>'}</div></aside>`;
+        </div></aside>`;
   return `<div class="welcome${anim ? ' w-anim' : ''}${chat ? ' has-chat' : ''}${W.hist ? ' hist-open' : ''}">
     <header class="w-top"><div class="w-brand"><img src="assets/coat-of-arms.png" alt="Republic of Kenya" width="44" height="40"><span><b>Ministry of Health</b><small>Q-BITS EDRMS</small></span></div>
       <div class="w-top-r"><button class="btn w-sys" data-act="wGo">${ic('grid')} Go to system</button><button class="avatar-btn" data-act="acctMenu" aria-label="Account">${avatar(meId())}</button></div></header>
@@ -268,6 +312,11 @@ const wScroll = () => setTimeout(() => { const t = $('#w-thread'); if (t) { t.la
 Object.assign(ACT, {
   wGo: () => { go('#/'); },
   wPrompt: el => wRun(el.dataset.q),
+  wPickDoc: el => { const c = curChat(); if (!c) return; const f = getFile(el.dataset.f), d = f && f.docs.find(x => x.id === el.dataset.d); if (!d) return;
+    c.msgs.push({ who: 'ai', text: `“${d.title}” is folio ${d.folio} in the file ${f.name}.`, doc: [f.id, d.id] }); save(); render(); wScroll(); },
+  wPickFile: el => wMsgSet(el.dataset.i, m => { m.sel = m.sel === el.dataset.id ? null : el.dataset.id; m.pg = 0; }),
+  wView: el => wMsgSet(el.dataset.i, m => { m.view = el.dataset.v; }),
+  wPg: el => wMsgSet(el.dataset.i, m => { m.dir = +el.dataset.d; m.pg = Math.max(0, (m.pg || 0) + m.dir); }),
   wPlus: () => wPlusMenu($('.w-upmenu')?.hidden !== false),
   wUpload: el => { const k = el.dataset.k, L = { single: 'Single document', bulk: 'Bulk upload', email: 'From email', officers: 'From officers', outside: 'From SAGAs' };
     logAct(`Upload · ${L[k]}`, '#/upload', 'upload');
