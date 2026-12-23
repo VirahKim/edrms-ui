@@ -4,5 +4,5 @@ set -e
 OUT=${1:-/home/claude/portal-dist}
 rm -rf "$OUT"; mkdir -p "$OUT/app"
 cp portal/index.html "$OUT/index.html"
-git ls-files -z | grep -zv '^portal/' | xargs -0 -I{} cp --parents {} "$OUT/app/"
+git ls-files -z index.html css js assets | xargs -0 -I{} cp --parents {} "$OUT/app/"
 echo "built $OUT"
