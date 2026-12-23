@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>EDRMS Learning Portal</title>
-<meta name="claude:search" content="A learning portal for the Q-BITS EDRMS records system, organised as role-by-role learning paths with short step-by-step lessons, quick quizzes, a glossary and FAQs. Learners pick their role, follow numbered steps, tick lessons off and track progress. Teal glass interface in the style of the Q-BITS design system, like an online course or help centre.">
+<meta name="claude:search" content="A learning portal for the Q-BITS EDRMS records system, organised as role-by-role learning paths with short step-by-step lessons that sit beside the live, clickable system screen. Pressing a step moves the screen to that page and rings the button to press. Includes quick quizzes, a glossary, FAQs and progress ticks. Teal glass interface in the style of the Q-BITS design system, like an online course or help centre.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -137,6 +137,27 @@ footer .wrap{display:flex;gap:20px;justify-content:space-between;flex-wrap:wrap;
 .note{font-size:13px;color:var(--ink3)}
 </style>
 
+<style>
+.screen{background:var(--surface);border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 18px 40px rgba(0,50,48,.14)}
+.chrome{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--s2);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.chrome .dots{display:flex;gap:6px}.chrome .dots i{width:11px;height:11px;border-radius:50%;background:#e0625a}.chrome .dots i+i{background:#e6b54a}.chrome .dots i+i+i{background:#5cb85c}
+.chrome .addr{flex:1;min-width:140px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chrome .who{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--teal-d);background:var(--mint);border-radius:999px;padding:5px 12px}
+.chrome button{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:600;font-size:14px}
+.stage{position:relative;overflow:hidden;background:#dfeeed}
+.stage iframe{position:absolute;top:0;left:0;border:0;transform-origin:0 0;background:#dfeeed}
+.stage .load{position:absolute;inset:0;display:grid;place-items:center;color:var(--ink3);font-weight:600}
+.live-cap{padding:10px 16px;font-size:14px;color:var(--ink2);border-top:1px solid var(--line);min-height:44px}
+.live-cap b{color:var(--ink)}
+.lsplit{display:grid;grid-template-columns:minmax(300px,400px) minmax(0,1fr);gap:24px;align-items:start}
+.lsplit .live{position:sticky;top:82px}
+.steps li.go{cursor:pointer;transition:border-color .12s,box-shadow .12s}.steps li.go:hover{border-color:var(--teal)}
+.steps li.cur{border-color:var(--teal);box-shadow:0 0 0 3px color-mix(in srgb,var(--teal) 22%,transparent)}
+.show{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:14px;font-weight:700;color:var(--teal);background:none;border:0;padding:0;min-height:30px}
+.live-home{padding:0 0 10px}.live-home .screen{margin-top:-6px}
+@media(max-width:1000px){.lsplit{grid-template-columns:1fr}.lsplit .live{position:static;order:-1}}
+</style>
+
 <footer><div class="wrap"><div><b>Q-BITS EDRMS Learning Portal</b><div style="opacity:.85;font-size:14px">Ministry of Health – State Department for Medical Services · a product of CodexAI Company Limited</div></div>
 <a class="btn" style="background:#fff;color:#00625f;border:0" href="https://claude.ai/artifact/N2BCQGMbvhYtTvUsaV51mh">Open the EDRMS mockup</a></div></footer>
 
@@ -147,73 +168,158 @@ const I = { home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0
 const ic = k => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-/* ---------- Content: one learning path per demo role ---------- */
+/* ---------- Content: one learning path per demo role ----------
+   Each step: [text, screen to open (a mockup route) or null to stay, element to highlight, press it?] */
 const PATHS = [
- { id:'registry', icon:'reg', title:'Registry Officer', who:'John Kimani · Central Registry', email:'john.kimani@health.go.ke',
+ { id:'registry', icon:'reg', as:'john', title:'Registry Officer', who:'John Kimani · Central Registry', email:'john.kimani@health.go.ke',
    blurb:'Receive and register mail, send it for marking, file it, open and close files and keep track of paper files.',
    lessons:[
-   { t:'Find your way around', min:3, where:'Overview', steps:['Sign in. The <b>Overview</b> opens with your tiles: Upload Document, Correspondence, Registries and Files, My Tasks, File Movement and the registers. A red number on a tile is work waiting for you.','On every other page the <b>side navigation</b> is on the left: Overview, then <b>Mail management</b> (the Upload button and the Correspondence drop-down) and <b>File management</b> (Registries &amp; Files, File Movement Register, Closed File Register, Files &amp; Records).','Press <b>Ctrl K</b> or the search button at the top to find any letter, file or folio by subject, reference or sender.','Messages show as a banner under the top bar. It stays until you close it.','The teal <b>Q-BITS AI</b> button (bottom right) opens the User Manual, Capture Screen and Chat.'], tip:'Lost? Press the Back button in the top bar, or Overview in the side navigation.' },
-   { t:'Upload a letter', min:5, where:'Mail management › Upload', steps:['Press <b>Upload</b> in the side navigation. Choose <b>Single Document</b>, <b>Bulk Upload</b>, <b>Import from Email</b>, <b>From Officers</b> or <b>From SAGAS</b>.','Drop the scanned letter (PDF, Word, Excel or an image). OCR and AI read it while you fill in the details.','Check the sender, the sender\'s reference, the date and the confidentiality level: <b>Top Secret, Secret, Confidential or Restricted</b>.','Press <b>Upload</b>. The letter is recorded in the <b>Inward Mail Register</b> and waits under Correspondence › <b>Pending circulation</b>.'], tip:'Each upload becomes the next folio straight away. Every letter is a new folio; there are no sub-folios such as 1a or 1b.' },
-   { t:'Send a letter to the Marking Officer', min:3, where:'Correspondence › Pending circulation', steps:['Open <b>Correspondence</b>. The first tab, <b>Pending circulation</b>, lists letters you have recorded.','Press <b>Send to Marking Officer</b> on the letter and choose the officer (for example the Principal Secretary).','Follow it under the <b>Marking Officer</b> tab: <b>Sent</b> while it is with them, <b>Marked</b> once it comes back with an instruction.'], tip:'The red number on each tab is how many letters are waiting there.' },
-   { t:'File a marked letter and send it to the Action Officer', min:5, where:'Correspondence › Marking Officer › Marked', steps:['Open a letter under <b>Marked</b> and read the red minute: who should act and what to do.','Press <b>File</b>. Choose the file with the cascade: <b>class</b>, then <b>sub-class</b> (if it has one), then <b>subject</b>. The letter takes the next folio number.','Open the <b>Action Officer</b> tab. The letter is under <b>To send</b>. Press <b>Send to Action Officer</b>.','When the officer has acted it moves to <b>Actioned</b>.'], tip:'If a file is full, EDRMS opens the next volume for you and files the letter there.' },
-   { t:'Open a new file', min:5, where:'Registries & Files › New File', steps:['Press <b>New File</b>. Choose the <b>reason for opening a file</b> – there are only two: <b>The subject does not have a file yet</b>, or <b>The file exceeds 200 folios</b>.','For a new subject, pick the <b>class</b>, the <b>sub-class</b> if there is one, and type the <b>subject of the file</b>. The reference number is filled in from the file plan.','Set the <b>maximum folios per volume</b>, then press <b>Send for approval</b>. The Director of Records approves it, then you create the file.','For a file past 200 folios, choose the file and press <b>Open new volume</b>. No approval is needed.'], tip:'You can also ask from Files &amp; Records › Requests, using the File opening &amp; closure request button.' },
-   { t:'Close a file', min:4, where:'Registries & Files › File opening & closure request', steps:['Press <b>File opening &amp; closure request</b> and choose <b>Close a file</b>.','Choose the file and the <b>reason for closing</b>: Matter concluded, The file exceeds 200 folios, or <b>Superseded by another file</b> (then choose the file that replaces it).','Press <b>Send for approval</b>. Once the Director of Records approves, the file is closed and becomes <b>Semi-Current</b>.','See every closed file, its reason and who approved it in the <b>Closed File Register</b>.'], tip:'Closed is not the same as dormant. The stage – Current, Semi-Current or Non-Current – shows how much a file is still used.' },
-   { t:'Move a folio filed in the wrong file', min:4, where:'Open the file › folio menu › Move', steps:['Open the file and the folio, then choose <b>Move to another file</b>.','Pick the right file with the class › sub-class › subject cascade and choose who approves.','The letter joins the right file as its newest folio.','In the old file a <b>folio transfer slip</b> stays at the old folio number: from and to file subject and reference, the correspondence, the date, and the initiator\'s and approver\'s names and signatures.'], tip:'Nothing is deleted – the slip keeps the numbering in the old file complete.' },
-   { t:'Keep track of paper files', min:4, where:'File management', steps:['<b>File Movement Register</b> – every time a whole file leaves the Registry, who received it and when it came back.','<b>Physical files</b> – press <b>Hand over</b> when a paper file changes hands; the receiver acknowledges it.','<b>Bring Up Diary</b> – set a date for a file to come back to an officer; it shows as <b>Due</b> on that day.','<b>File census</b> – check every file against its recorded location; missing files are reported.'], tip:'Files should not stay with an officer for more than 30 days without a bring-up date.' },
-   { t:'Dispose of a file', min:4, where:'Files & Records › Requests › Dispose', steps:['Only closed files can be disposed of. A file on <b>legal hold</b> cannot be disposed of until the hold is lifted.','Ask for disposal and choose the reason. For a transfer to the National Archives, enter the <b>archival carton box number</b>.','After approval, upload the <b>certificate from the National Archives</b>. Disposal is complete only then.'], tip:'Non-Current files are the ones due for appraisal: disposal or transfer to the National Archives.' }
+   { t:'Find your way around', min:3, where:'Overview', go:'#/', steps:[
+     ['Sign in. The <b>Overview</b> opens with your tiles: Upload Document, Correspondence, Registries and Files, My Tasks, File Movement and the registers. A red number on a tile is work waiting for you.','#/','.tiles'],
+     ['On every other page the <b>side navigation</b> is on the left: Overview, then <b>Mail management</b> (the Upload button and the Correspondence drop-down) and <b>File management</b>.','#/files','.sidebar'],
+     ['Press <b>Ctrl K</b> or the search button at the top to find any letter, file or folio by subject, reference or sender.',null,'[data-act=palette]'],
+     ['The teal <b>Q-BITS AI</b> button (bottom right) opens the User Manual, Capture Screen and Chat.',null,'.qb-fab']], tip:'Lost? Press the Back button in the top bar, or Overview in the side navigation.' },
+   { t:'Upload a letter', min:5, where:'Mail management › Upload', go:'#/upload', steps:[
+     ['Press <b>Upload</b> in the side navigation.','#/files','.nav-upload'],
+     ['Choose <b>Single Document</b>, <b>Bulk Upload</b>, <b>Import from Email</b>, <b>From Officers</b> or <b>From SAGAS</b>.','#/upload','.up-tabs, .set-tabs'],
+     ['Drop the scanned letter (PDF, Word, Excel or an image). OCR and AI read it while you fill in the details.',null,'#dropzone, .dropzone'],
+     ['Check the sender, reference, date and the confidentiality level (<b>Top Secret, Secret, Confidential or Restricted</b>), then press <b>Upload</b>. It is recorded in the <b>Inward Register</b>.','#/inward','.panel']], tip:'Each upload becomes the next folio straight away. Every letter is a new folio; there are no sub-folios such as 1a or 1b.' },
+   { t:'Send a letter to the Marking Officer', min:3, where:'Correspondence › Pending circulation', go:'#/correspondence', steps:[
+     ['Open <b>Correspondence</b>. The first tab, <b>Pending circulation</b>, lists letters you have recorded.','#/correspondence','.ct-head .set-tabs'],
+     ['Press <b>Send to Marking Officer</b> on the letter and choose the officer (for example the Principal Secretary).',null,'.ct-panel tbody tr .btn-primary, .ct-panel .btn-primary'],
+     ['Follow it under the <b>Marking Officer</b> tab: <b>Sent</b> while it is with them, <b>Marked</b> once it comes back.','#/correspondence?tab=marking','.ct-seg']], tip:'The red number on each tab is how many letters are waiting there.' },
+   { t:'File a marked letter and send it on', min:5, where:'Correspondence › Marking Officer › Marked', go:'#/correspondence?tab=marking', steps:[
+     ['Open a letter under <b>Marked</b> and read the red minute: who should act and what to do.','#/correspondence?tab=marking','.ct-panel table'],
+     ['Press <b>File</b>. Choose the file with the cascade: <b>class</b>, then <b>sub-class</b> (if any), then <b>subject</b>. The letter takes the next folio.',null,'.ct-panel .btn-primary'],
+     ['Open the <b>Action Officer</b> tab. The letter is under <b>To send</b>. Press <b>Send to Action Officer</b>.','#/correspondence?tab=action','.ct-seg'],
+     ['When the officer has acted it moves to <b>Actioned</b>.',null,'.ct-panel table']], tip:'If a file is full, EDRMS opens the next volume for you and files the letter there.' },
+   { t:'Open a new file', min:5, where:'Registries & Files › New File', go:'#/files', steps:[
+     ['Press <b>New File</b>.','#/files','[data-act=newFile]'],
+     ['Choose the <b>reason for opening a file</b> – only two: <b>The subject does not have a file yet</b>, or <b>The file exceeds 200 folios</b>.','#/files','[data-act=newFile] >> .nf-why'],
+     ['For a new subject pick the <b>class</b>, the <b>sub-class</b> if there is one, and type the <b>subject</b>. The reference number is filled in from the file plan.','#/files','[data-act=newFile] >> #pp-nf-cls'],
+     ['Set the maximum folios per volume and press <b>Send for approval</b>. A new volume needs no approval.','#/files','[data-act=newFile] >> .modal-f .btn-primary']], tip:'You can also ask from Files &amp; Records › Requests with the File opening &amp; closure request button.' },
+   { t:'Close a file', min:4, where:'Files & Records › Requests', go:'#/records?tab=requests', steps:[
+     ['Press <b>File opening &amp; closure request</b> and choose <b>Close a file</b>.','#/records?tab=requests','#rq-type'],
+     ['Choose the file and the <b>reason for closing</b>: Matter concluded, The file exceeds 200 folios, or <b>Superseded by another file</b>.',null,'#rq-reason'],
+     ['Press <b>Send for approval</b>. Once the Director of Records approves, the file is closed and becomes <b>Semi-Current</b>.',null,'[data-act=recSend]'],
+     ['See every closed file, its reason and who approved it in the <b>Closed File Register</b>.','#/closedfiles','.panel table']], tip:'Closed is not dormant. The stage – Current, Semi-Current or Non-Current – shows how much a file is still used.' },
+   { t:'Move a folio filed in the wrong file', min:4, where:'Open the file › folio › Move', go:'#/file/f1', steps:[
+     ['Open the file and find the folio in the list.','#/file/f1','.folio-list, .doc-table, table'],
+     ['Choose <b>Move to another file</b>, pick the right file with the class › sub-class › subject cascade and choose who approves.',null,null],
+     ['The letter joins the right file as its newest folio. In the old file a <b>folio transfer slip</b> stays at the old folio number.',null,null]], tip:'Nothing is deleted – the slip keeps the numbering in the old file complete.' },
+   { t:'Keep track of paper files', min:4, where:'File management', go:'#/routing', steps:[
+     ['<b>File Movement Register</b> – every time a whole file leaves the Registry, who received it and when it came back.','#/routing','.panel'],
+     ['<b>Physical files</b> – hand over a paper file and the receiver acknowledges it.','#/physical','.panel'],
+     ['<b>Bring Up Diary</b> – set a date for a file to come back; it shows as <b>Due</b> on that day.','#/bringup','.panel'],
+     ['<b>File census</b> – check every file against its recorded location.','#/census','.panel']], tip:'Files should not stay with an officer for more than 30 days without a bring-up date.' },
+   { t:'Dispose of a file', min:4, where:'Files & Records › Requests › Dispose', go:'#/records?tab=requests', steps:[
+     ['Only closed files can be disposed of. A file on <b>legal hold</b> cannot be disposed of until the hold is lifted.','#/closedfiles','[data-act=recAsk]'],
+     ['Ask for disposal and choose the reason. For the National Archives, enter the <b>archival carton box number</b>.','#/records?tab=requests','#rq-type'],
+     ['After approval, upload the <b>certificate from the National Archives</b>. Disposal is complete only then.','#/records?tab=requests','.lc-card ~ .lc-card']], tip:'Non-Current files are the ones due for appraisal: disposal or transfer to the National Archives.' }
    ], quiz:[
    { q:'How many reasons are there for opening a new file?', o:['One','Two','Four'], a:1, why:'The subject does not have a file yet, or the file exceeds 200 folios.' },
    { q:'A letter was filed in the wrong file. What stays in the old file?', o:['Nothing','A folio transfer slip','A copy of the letter'], a:1, why:'The slip keeps the old folio number with the details of the move.' },
    { q:'Which register lists every closed file?', o:['Inward Mail Register','Closed File Register','Outward Register'], a:1, why:'It is under File management.' } ] },
- { id:'marking', icon:'mark', title:'Marking Officer', who:'Vera Wambui · Principal Secretary', email:'vera.wambui@health.go.ke',
+ { id:'marking', icon:'mark', as:'vera', title:'Marking Officer', who:'Vera Wambui · Principal Secretary', email:'vera.wambui@health.go.ke',
    blurb:'Read letters the Registry sends, mark each one to the right officer with an instruction, and approve file requests.',
    lessons:[
-   { t:'Letters to mark', min:2, where:'Overview › Letters to mark', steps:['The <b>Letters to mark</b> tile shows how many letters the Registry has sent you.','Open <b>My Queue</b>. Each letter shows the sender, its reference and when it arrived.','Press <b>Mark</b> on a letter to read it.'], tip:'Notes for Me holds sticky notes other officers left for you.' },
-   { t:'Mark a letter', min:4, where:'My Queue › Mark', steps:['Read the letter. Turn the pages in <b>flip</b> view or scroll them as a list.','Choose the <b>Action Officer</b> – the list is in order of seniority.','Write your instruction. It is saved as a <b>red minute</b> on the letter with your initials.','Press <b>Mark</b>. The letter goes back to the Registry to be filed and sent on.'], tip:'Add a sticky note for anything that should not be part of the minute.' },
-   { t:'Follow what you marked', min:2, where:'Overview › Letters I have marked', steps:['<b>Letters I have marked</b> lists everything you have marked and where it is now.','Open one to see the movement sheet: Registry, filed, with the Action Officer, actioned.'], tip:'Use Bring Up Diary to have a letter come back to you on a date.' },
-   { t:'Approve requests', min:3, where:'My Pending Approvals', steps:['Open <b>My Pending Approvals</b>. Requests to open, close or dispose of files and document approvals wait here.','Open a request, read the reason and press <b>Approve</b> or <b>Reject</b> with a comment.','Decided requests move to the <b>Decided</b> tab.'], tip:'An Overdue tag means the request is past its due date.' }
+   { t:'Letters to mark', min:2, where:'Overview › Letters to mark', go:'#/', steps:[
+     ['The <b>Letters to mark</b> tile shows how many letters the Registry has sent you.','#/','.tile'],
+     ['Open <b>My Queue</b>. Each letter shows the sender, its reference and when it arrived.','#/queue','.panel']], tip:'Notes for Me holds sticky notes other officers left for you.' },
+   { t:'Mark a letter', min:4, where:'My Queue › Mark', go:'#/queue', steps:[
+     ['Press <b>Mark</b> on a letter to read it. Turn the pages in flip view or scroll them as a list.','#/queue','.panel .btn-primary'],
+     ['Choose the <b>Action Officer</b> – the list is in order of seniority – and write your instruction. It is saved as a <b>red minute</b> with your initials.',null,null],
+     ['Press <b>Mark</b>. The letter goes back to the Registry to be filed and sent on.',null,null]], tip:'Add a sticky note for anything that should not be part of the minute.' },
+   { t:'Follow what you marked', min:2, where:'Overview › Letters I have marked', go:'#/queue?tab=marked', steps:[
+     ['<b>Letters I have marked</b> lists everything you have marked and where it is now.','#/queue?tab=marked','.panel'],
+     ['Open one to see its movement: Registry, filed, with the Action Officer, actioned.','#/queue?tab=marked','.panel.glass']], tip:'Use Bring Up Diary to have a letter come back to you on a date.' },
+   { t:'Approve requests', min:3, where:'My Pending Approvals', go:'#/approvals', steps:[
+     ['Open <b>My Pending Approvals</b>. Requests to open, close or dispose of files wait here.','#/approvals','.panel'],
+     ['Open a request, read the reason and press <b>Approve</b> or <b>Reject</b> with a comment.',null,'.panel .btn-primary']], tip:'An Overdue tag means the request is past its due date.' }
    ], quiz:[
    { q:'Where is your instruction saved when you mark a letter?', o:['As a red minute on the letter','In an email','On the file cover'], a:0, why:'The minute carries your initials automatically.' },
    { q:'Where does a marked letter go next?', o:['Straight to the Action Officer','Back to the Registry','To the archives'], a:1, why:'The Registry files it, then sends it to the Action Officer.' } ] },
- { id:'action', icon:'act', title:'Action Officer', who:'Virah Kimani · Head, National Vaccination Services', email:'virah.creates@health.go.ke',
+ { id:'action', icon:'act', as:'virah', title:'Action Officer', who:'Virah Kimani · Head, National Vaccination Services', email:'virah.creates@health.go.ke',
    blurb:'Act on letters and files marked to you, write responses and comments, ask for other files and send work back.',
    lessons:[
-   { t:'Files to act on', min:2, where:'Overview › Files to act on', steps:['The <b>Files to act on</b> tile shows how many files are waiting for you.','Open <b>My Queue</b> and press <b>Open</b> on a file.'], tip:'A red flag on a file means it is a priority.' },
-   { t:'Read the marking', min:3, where:'Open the file', steps:['The yellow <b>Marking instruction</b> at the top of the file tells you what to do and who asked.','Read the folios in flip view or as a list. Press the star to mark one you need again.'], tip:'Press See minute on the instruction to jump to the folio it is written on.' },
-   { t:'Respond and comment', min:4, where:'Open the file › folio', steps:['Write a response to the letter. It is saved as the next folio.','Add a <b>comment</b> (a minute) or a <b>sticky note</b> on any page.','Write in hand with a stylus or mouse, or add your saved signature.'], tip:'Comments are signed with your initials and the date automatically.' },
-   { t:'Need another file?', min:2, where:'Request Files', steps:['Open <b>Request Files</b> and search by subject or reference.','Press <b>Request</b> and say why you need it. The Registry sends it to you.'], tip:'You see only what a file is about until access is granted.' },
-   { t:'Send it back', min:2, where:'Open the file › Send back', steps:['When you have acted, press <b>Return to Registry</b> (or <b>Acted on</b> for a letter).','The Registry files it away or sends a reply outside the Ministry.'], tip:'Files I have acted on keeps a list of everything you returned.' },
-   { t:'Start new correspondence', min:3, where:'Overview › New correspondence', steps:['Press <b>Start new correspondence</b>. Choose a letter, memo, circular or notice.','Write it, then send it. The Registry records it in the Inward Register, files it, and sends, prints or posts it.'], tip:'Track it under My correspondence.' }
+   { t:'Files to act on', min:2, where:'Overview › Files to act on', go:'#/', steps:[
+     ['The <b>Files to act on</b> tile shows how many files are waiting for you.','#/','.tile'],
+     ['Open your queue and press <b>Open</b> on a file.','#/routing?stage=action','.panel']], tip:'A red flag on a file means it is a priority.' },
+   { t:'Read the marking', min:3, where:'Open the file', go:'#/file/f1', steps:[
+     ['The yellow <b>Marking instruction</b> at the top of the file tells you what to do and who asked.','#/file/f1','.instruction'],
+     ['Read the folios in flip view or as a list. Press the star to mark one you need again.',null,'table, .folio-list']], tip:'Press See minute on the instruction to jump to the folio it is written on.' },
+   { t:'Respond and comment', min:4, where:'Open the file › folio', go:'#/file/f1', steps:[
+     ['Write a response to the letter. It is saved as the next folio.','#/file/f1','[data-act=respond], [data-act=upload]'],
+     ['Add a <b>comment</b> (a minute) or a <b>sticky note</b> on any page. Write in hand or add your saved signature.',null,null]], tip:'Comments are signed with your initials and the date automatically.' },
+   { t:'Need another file?', min:2, where:'Request Files', go:'#/requestfiles', steps:[
+     ['Open <b>Request Files</b> and search by subject or reference.','#/requestfiles','input[type=search], .input'],
+     ['Press <b>Request</b> and say why you need it. The Registry sends it to you.',null,null]], tip:'You see only what a file is about until access is granted.' },
+   { t:'Send it back', min:2, where:'Open the file › Send back', go:'#/file/f1', steps:[
+     ['When you have acted, press <b>Return to Registry</b> (or <b>Acted on</b> for a letter).','#/file/f1','[data-act=done]'],
+     ['The Registry files it away or sends a reply outside the Ministry.','#/routing','.panel']], tip:'Files I have acted on keeps a list of everything you returned.' },
+   { t:'Start new correspondence', min:3, where:'Overview › New correspondence', go:'#/mycorrespondence', steps:[
+     ['Press <b>New correspondence</b>. Choose a letter, memo, circular or notice.','#/mycorrespondence','[data-act=corrStart]'],
+     ['Write it, then send it. The Registry records it, files it, and sends, prints or posts it.',null,'.panel']], tip:'Track it under My correspondence.' }
    ], quiz:[
    { q:'Where do you see what you were asked to do?', o:['In the yellow marking instruction','In Settings','In the Outward Register'], a:0, why:'It sits at the top of the file.' },
    { q:'You need a file you do not have. What do you do?', o:['Email the Registry','Use Request Files','Open a new file'], a:1, why:'The Registry receives the request and sends the file.' } ] },
- { id:'dirhr', icon:'hr', title:'Director, HR', who:'Peter Njoroge · Director, HRM&D', email:'peter.njoroge@health.go.ke',
+ { id:'dirhr', icon:'hr', as:'dhr', title:'Director, HR', who:'Peter Njoroge · Director, HRM&D', email:'peter.njoroge@health.go.ke',
    blurb:'Mark HR letters, write instructions by hand or keyboard, and send them to the HR Records unit.',
    lessons:[
-   { t:'Your In-tray', min:2, where:'Overview › In-tray', steps:['The <b>In-tray</b> holds HR letters waiting for your instruction.','Open a letter to read it.'], tip:'The Out-tray keeps the letters you have already marked.' },
-   { t:'Write your instruction', min:3, where:'In-tray › letter', steps:['Press <b>Write your instruction</b>.','Type it, or choose <b>Write in hand</b> and set the pen size.','Add your <b>signature</b> and, if needed, a sticky note.'], tip:'Your initials (D/HR) are added to every comment automatically.' },
-   { t:'Send to HR', min:2, where:'In-tray › Send to HR', steps:['Press <b>Send to HR</b>. The letter goes to the Head of HR Records.','They file it in the officer\'s personnel file by P/NO.'], tip:'Each personnel file is looked after by the digit holder for the last digit of the P/NO.' }
+   { t:'Your In-tray', min:2, where:'Overview › In-tray', go:'#/', steps:[
+     ['The <b>In-tray</b> holds HR letters waiting for your instruction.','#/','[data-act=trayIn]'],
+     ['Open it to see the letters, then press <b>Open</b> on one.','#/','[data-act=trayIn] >> .tbl.rc a.btn-primary']], tip:'The Out-tray keeps the letters you have already marked.' },
+   { t:'Write your instruction', min:3, where:'In-tray › letter', go:'#/', steps:[
+     ['Open a letter from the In-tray and press <b>Add comment</b> to write your instruction.','#/letter?id=H1','[data-act=addComment]'],
+     ['Type it, or choose <b>Write in hand</b> and set the pen size. Add your <b>signature</b> and, if needed, a sticky note.','#/letter?id=H1','[data-act=sign]']], tip:'Your initials (D/HR) are added to every comment automatically.' },
+   { t:'Send to HR', min:2, where:'In-tray › Send to HR', go:'#/', steps:[
+     ['Press <b>Send to HR</b>. The letter goes to the Head of HR Records.','#/letter?id=H1','[data-act=letterMarkHR]'],
+     ['They file it in the officer\'s personnel file by P/NO. Your Out-tray keeps a copy.','#/','[data-act=trayOut]']], tip:'Each personnel file is looked after by the digit holder for the last digit of the P/NO.' }
    ], quiz:[
    { q:'Who receives a letter when you press Send to HR?', o:['The Principal Secretary','The Head of HR Records','The officer'], a:1, why:'They file it in the personnel file.' } ] },
- { id:'hrhead', icon:'hrh', title:'Head of HR Records', who:'Rachael Nyagah · HR Registry', email:'rachael.nyagah@health.go.ke',
+ { id:'hrhead', icon:'hrh', as:'rachael', title:'Head of HR Records', who:'Rachael Nyagah · HR Registry', email:'rachael.nyagah@health.go.ke',
    blurb:'Open personnel files, file HR letters by P/NO, look after digit holders, file requests and transfers.',
    lessons:[
-   { t:'Your Overview', min:2, where:'Overview', steps:['The amber box lists <b>personnel files that need to be opened</b> – letters arrived for staff who have no file yet.','Press <b>Open the letter</b> to see one, or <b>Request a personnel file</b>.','The side menu <b>HR Records</b> has Overview, Personnel files, Digit holders, In-tray, Out-tray, Bring Up Diary and File requests.'], tip:'The tiles show counts for each part of your work.' },
-   { t:'Open a personnel file', min:4, where:'HR Records › Personnel files › New Personnel File', steps:['Press <b>New Personnel File</b>.','Enter the officer\'s name and <b>P/NO</b>, and choose the <b>Job cadre</b> – it is required.','Send it for approval. Once approved, press <b>Open file now</b>.'], tip:'The digit is the last digit of the P/NO, for example P/NO 21324543111 is digit 1.' },
-   { t:'File an HR letter', min:3, where:'HR Records › In-tray', steps:['Letters marked by the Director, HR arrive in your <b>In-tray</b>.','Press <b>File it</b>. EDRMS finds the personnel file from the P/NO on the letter.','Choose the <b>category</b> of the letter (appointment, leave, promotion…). It takes the next folio.'], tip:'If there is no personnel file yet, the letter waits in the amber box until one is opened.' },
-   { t:'Digit holders', min:2, where:'HR Records › Digit holders', steps:['Give each digit 0–9 a <b>holder</b>. They look after the personnel files whose P/NO ends in that digit.','A digit with no holder shows <b>No holder yet</b>.'], tip:'Filter personnel files by digit to see one holder\'s files.' },
-   { t:'File requests and transfers', min:4, where:'HR Records › File requests · Transfers', steps:['HR officers ask to borrow a personnel file. Choose the number of days and press <b>Grant</b>, or <b>Decline</b>.','<b>Transfer out</b>: choose the file, the receiving ministry, the transfer letter reference and tick the documents going with it.','<b>Transfer in</b>: record a file received from another institution and its condition.'], tip:'Granted files show in the File Movement Register until they come back.' }
+   { t:'Your Overview', min:2, where:'Overview', go:'#/', steps:[
+     ['The amber box lists <b>personnel files that need to be opened</b> – letters arrived for staff who have no file yet.','#/','.pf-alert'],
+     ['Press <b>Open the letter</b> to see one, or <b>Request a personnel file</b>.',null,'.pf-alert .btn, .pf-alert .link-btn'],
+     ['The side menu <b>HR Records</b> has Overview, Personnel files, Digit holders, In-tray, Out-tray, Bring Up Diary and File requests.','#/hrrecords?tab=files','.sidebar']], tip:'The tiles show counts for each part of your work.' },
+   { t:'Open a personnel file', min:4, where:'HR Records › Personnel files', go:'#/hrrecords?tab=files', steps:[
+     ['Press <b>New Personnel File</b>.','#/hrrecords?tab=files','[data-act=hrNewPf]'],
+     ['Enter the officer\'s name and <b>P/NO</b>, and choose the <b>Job cadre</b> – it is required.','#/hrrecords?tab=files','[data-act=hrNewPf] >> #pf-cadre'],
+     ['Send it for approval. Once approved, press <b>Open file now</b>.','#/hrrecords?tab=files','[data-act=hrNewPf] >> .modal-f .btn-primary']], tip:'The digit is the last digit of the P/NO, for example P/NO 21324543111 is digit 1.' },
+   { t:'File an HR letter', min:3, where:'HR Records › In-tray', go:'#/hrrecords?tab=intray', steps:[
+     ['Letters marked by the Director, HR arrive in your <b>In-tray</b>.','#/hrrecords?tab=intray','.panel'],
+     ['Press <b>File it</b>. EDRMS finds the personnel file from the P/NO and gives it the next folio.',null,'.panel .btn-primary']], tip:'If there is no personnel file yet, the letter waits in the amber box until one is opened.' },
+   { t:'Digit holders', min:2, where:'HR Records › Digit holders', go:'#/hrrecords?tab=digits', steps:[
+     ['Give each digit 0–9 a <b>holder</b>. They look after the personnel files whose P/NO ends in that digit.','#/hrrecords?tab=digits','.panel'],
+     ['Filter personnel files by digit to see one holder\'s files.','#/hrrecords?tab=files','[data-change=hrfSet], select']], tip:'A digit with no holder shows No holder yet.' },
+   { t:'File requests and transfers', min:4, where:'HR Records › File requests · Transfers', go:'#/hrrecords?tab=requests', steps:[
+     ['HR officers ask to borrow a personnel file. Choose the days and press <b>Grant</b>, or <b>Decline</b>.','#/hrrecords?tab=requests','.panel'],
+     ['<b>Transfer out</b> a file to another ministry, or record a file <b>transferred in</b>.','#/hrrecords?tab=transfers','.panel']], tip:'Granted files show in the File Movement Register until they come back.' }
    ], quiz:[
    { q:'Which digit holder looks after P/NO 2007021146?', o:['Digit 2','Digit 6','Digit 0'], a:1, why:'The digit is the last digit of the P/NO.' },
    { q:'Which field is required when opening a personnel file?', o:['Phone number','Job cadre','Home county'], a:1, why:'Job cadre is mandatory.' } ] },
- { id:'admin', icon:'adm', title:'System Administrator', who:'Joy Achieng · ICT', email:'joy.achieng@health.go.ke',
+ { id:'admin', icon:'adm', as:'sysadmin', title:'System Administrator', who:'Joy Achieng · ICT', email:'joy.achieng@health.go.ke',
    blurb:'Manage users, roles and routing, watch sign-ins, and set organisation stamps and signing security.',
    lessons:[
-   { t:'Your Overview', min:2, where:'Overview', steps:['The amber box flags <b>repeated failed sign-ins</b> from one address and users with <b>two-step sign-in off</b>.','Press <b>Block this address</b> or <b>Turn it on for them</b> straight from the box.','Tiles lead to Users, Roles &amp; routing, Security audit, Org stamps and Signing security.'], tip:'Latest sign-ins at the bottom show who signed in and from where.' },
-   { t:'Create and edit users', min:3, where:'Access controls › Users', steps:['Press <b>Create user</b>. Enter the first name, email and role. A <b>phone number is optional</b>.','Tick <b>Require two-step sign-in</b> to send a code by email at sign-in.','Use <b>Edit</b> to change details, or <b>Deactivate</b> to stop someone signing in.'], tip:'Search and filter by role, two-step sign-in or status.' },
-   { t:'Roles and routing', min:3, where:'Access controls › Roles & routing', steps:['Each role has a <b>routing job</b>: Registry Officer, Marking Officer, Action Officer, Head of HR Records, HR Action Officer or none.','Change it in the row – it applies straight away and sets the page the role opens on.','Press <b>New role</b> to add one: name, initials, routing job, secretary to (optional) and description.'], tip:'Initials are written on every comment that role makes.' },
-   { t:'Security audit', min:2, where:'Access controls › Security audit', steps:['See every sign-in attempt: Signed in, Code sent, Wrong password or Blocked.','A warning shows when one address fails three times or more. Press <b>Block this address</b>.'], tip:'Unblock an address from the same page.' },
-   { t:'Stamps and signing security', min:3, where:'Organisation', steps:['<b>Org stamps</b>: create a stamp (for example Records Office) and add the people who may apply it.','<b>Signing security</b>: switch on a one-time code for signatures and for stamps.'], tip:'Signing security applies to the whole organisation straight away.' }
+   { t:'Your Overview', min:2, where:'Overview', go:'#/', steps:[
+     ['The amber box flags <b>repeated failed sign-ins</b> from one address and users with <b>two-step sign-in off</b>.','#/','.pf-alert'],
+     ['Press <b>Block this address</b> or <b>Turn it on for them</b> straight from the box.',null,'[data-act=sysBlockIp]'],
+     ['Tiles lead to Users, Roles &amp; routing, Security audit, Org stamps and Signing security.',null,'.tiles']], tip:'Latest sign-ins at the bottom show who signed in and from where.' },
+   { t:'Create and edit users', min:3, where:'Access controls › Users', go:'#/admin?tab=users', steps:[
+     ['Press <b>Create user</b>. Enter the first name, email and role. A <b>phone number is optional</b>.','#/admin?tab=users','[data-act=sysUserNew] >> #su-phone'],
+     ['Tick <b>Require two-step sign-in</b> to send a code by email at sign-in.','#/admin?tab=users','[data-act=sysUserNew] >> #su-2fa'],
+     ['Use <b>Edit</b> to change details, or <b>Deactivate</b> to stop someone signing in.','#/admin?tab=users','[data-act=sysUserToggle]']], tip:'Search and filter by role, two-step sign-in or status.' },
+   { t:'Roles and routing', min:3, where:'Access controls › Roles & routing', go:'#/admin?tab=roles', steps:[
+     ['Each role has a <b>routing job</b>. Change it in the row – it applies straight away and sets the page the role opens on.','#/admin?tab=roles','[data-change=sysRouting]'],
+     ['Press <b>New role</b> to add one: name, initials, routing job, secretary to and description.','#/admin?tab=roles','[data-act=sysRoleEdit] >> #sr-routing']], tip:'Initials are written on every comment that role makes.' },
+   { t:'Security audit', min:2, where:'Access controls › Security audit', go:'#/admin?tab=security', steps:[
+     ['See every sign-in attempt: Signed in, Code sent, Wrong password or Blocked.','#/admin?tab=security','.lc-stats'],
+     ['A warning shows when one address fails three times or more. Press <b>Block this address</b>.',null,'[data-act=sysBlockIp]']], tip:'Unblock an address from the same page.' },
+   { t:'Stamps and signing security', min:3, where:'Organisation', go:'#/admin?tab=stamps', steps:[
+     ['<b>Org stamps</b>: create a stamp and add the people who may apply it.','#/admin?tab=stamps','.sys-stamps'],
+     ['<b>Signing security</b>: switch on a one-time code for signatures and for stamps.','#/admin?tab=signing','.sys-switches']], tip:'Signing security applies to the whole organisation straight away.' }
    ], quiz:[
    { q:'Is a phone number needed to create a user?', o:['Yes','No'], a:1, why:'It is optional.' },
    { q:'What does a role\'s routing job decide?', o:['Its colour','The work it receives and the page it opens on','Its password'], a:1, why:'For example a Marking Officer receives letters to mark.' } ] }
@@ -251,45 +357,76 @@ const pDone = p => p.lessons.filter((_, i) => done[lid(p, i)]).length;
 const allN = PATHS.reduce((n, p) => n + p.lessons.length, 0), allDone = () => PATHS.reduce((n, p) => n + pDone(p), 0);
 const view = document.getElementById('view');
 
+/* ---------- Live screen: the working mockup, signed in as the lesson's demo user ---------- */
+const APP = 'app/index.html';
+const NAMES = { john:'John Kimani · Registry Officer', vera:'Vera Wambui · Principal Secretary', virah:'Virah Kimani · Action Officer', dhr:'Peter Njoroge · Director, HR', rachael:'Rachael Nyagah · Head of HR Records', sysadmin:'Joy Achieng · System Administrator' };
+const screenHTML = cap => `<div class="screen" id="screen"><div class="chrome"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="addr" id="addr">EDRMS</span><span class="who" id="lwho"></span><button type="button" id="lreset" title="Start this screen again">Reset</button></div>
+  <div class="stage" id="stage"><div class="load">Loading the screen…</div><iframe id="live" title="Working EDRMS screen" loading="lazy"></iframe></div><div class="live-cap" id="lcap">${cap || 'This is the working mockup – you can click around in it.'}</div></div>`;
+const live = { as: null, ready: false, pending: null, last: null };
+function fit() {
+  const st = document.getElementById('stage'), f = document.getElementById('live'); if (!st || !f) return;
+  const w = st.clientWidth;
+  if (w >= 620) { const k = w / 1280; Object.assign(f.style, { width: '1280px', height: '800px', transform: `scale(${k})` }); st.style.height = Math.round(800 * k) + 'px'; }
+  else { Object.assign(f.style, { width: w + 'px', height: '620px', transform: 'none' }); st.style.height = '620px'; }
+}
+const fitObs = new ResizeObserver(fit);
+function spot(sel, click) { try { const w = document.getElementById('live').contentWindow; if (w.edrmsSpot) w.edrmsSpot(sel, click); } catch (e) {} }
+function liveOpen(as, route, sel, click, cap) {
+  const f = document.getElementById('live'); if (!f) return;
+  live.last = [as, route, sel, click, cap];
+  document.getElementById('lwho').textContent = NAMES[as] || '';
+  if (cap) document.getElementById('lcap').innerHTML = cap;
+  const after = () => setTimeout(() => spot(sel, click), 550);
+  if (live.as === as && live.ready) {
+    try { const w = f.contentWindow; if (route && w.location.hash !== route) w.location.hash = route; else if (route) w.dispatchEvent(new HashChangeEvent('hashchange')); } catch (e) {}
+    after(); return;
+  }
+  live.as = as; live.ready = false; live.pending = after;
+  f.onload = () => { live.ready = true; document.querySelector('#stage .load')?.remove(); fit(); try { const w = f.contentWindow; w.addEventListener('hashchange', () => { document.getElementById('addr').textContent = 'EDRMS  ' + (w.location.hash || ''); }); document.getElementById('addr').textContent = 'EDRMS  ' + (w.location.hash || ''); } catch (e) {} live.pending && live.pending(); };
+  f.src = `${APP}?embed=1&as=${as}${route || '#/'}`;
+}
+function liveMount(as, route, cap) { const st = document.getElementById('stage'); if (!st) return; live.as = null; live.ready = false; fitObs.observe(st); fit(); liveOpen(as, route, null, false, cap);
+  document.getElementById('lreset').onclick = () => { try { const w = document.getElementById('live').contentWindow; w.localStorage.clear(); } catch (e) {} const l = live.last; live.as = null; liveOpen(...l); }; }
+
 /* ---------- Views ---------- */
-const JOURNEY = [['up','Registry','records it','The Registry Officer uploads the letter. It is recorded in the Inward Register and waits under Pending circulation.'],['mark','Marking Officer','marks it','The Marking Officer reads it and writes a red minute: who should act and what to do.'],['folder','Registry','files it','Back at the Registry, the letter is filed in the right file as the next folio.'],['act','Action Officer','acts on it','The Action Officer acts, responds or comments, then sends it back.'],['send','Registry','closes the loop','The Registry files it away, or sends the reply outside the Ministry.']];
+const JOURNEY = [['up','Registry','records it','The Registry Officer uploads the letter. It is recorded in the Inward Register and waits under Pending circulation.','john','#/upload','#dropzone, .dropzone'],['mark','Marking Officer','marks it','The Marking Officer reads it and writes a red minute: who should act and what to do.','vera','#/queue','.panel'],['folder','Registry','files it','Back at the Registry, the letter is filed in the right file as the next folio and sent on.','john','#/correspondence?tab=action','.ct-seg'],['act','Action Officer','acts on it','The Action Officer reads the marking, acts, responds or comments, then sends it back.','virah','#/file/f1','.instruction'],['send','Registry','closes the loop','The Registry files it away, or sends the reply outside the Ministry and records it in the Outward Register.','john','#/outward','.panel']];
+let jstep = 0;
 function home() {
   const pct = Math.round(allDone() / allN * 100), next = PATHS.find(p => pDone(p) < p.lessons.length);
   return `<section class="hero"><div class="wrap"><div>
       <h1>Learn EDRMS, one role at a time</h1>
-      <p>Short lessons for each part of the Ministry's Electronic Document and Records Management System. Pick the role you work in, follow the steps, then try them in the mockup.</p>
-      <div class="cta"><a class="btn" style="background:#fff;color:#00625f" href="#${next ? next.id : 'registry'}">${ic('play')} ${allDone() ? 'Continue learning' : 'Start learning'}</a><a class="btn ghost" href="${MOCK}">Open the mockup ${ic('arrowR')}</a></div>
+      <p>Short lessons for each part of the Ministry's Electronic Document and Records Management System. Every lesson shows the working screen next to the steps – press a step and the screen goes there.</p>
+      <div class="cta"><a class="btn" style="background:#fff;color:#00625f" href="#${next ? next.id : 'registry'}">${ic('play')} ${allDone() ? 'Continue learning' : 'Start learning'}</a><a class="btn ghost" href="#see-it">See it working ${ic('arrowR')}</a></div>
       <div class="prog"><span>${allDone()} of ${allN} lessons done</span><span class="bar"><i style="width:${pct}%"></i></span></div></div>
-    <div class="jr" aria-label="How a letter moves through EDRMS"><h2>How a letter moves</h2>
-      <div class="track">${JOURNEY.map(([i, a, b], n) => `<div class="stop" data-s="${n}"><div class="dot">${ic(i)}</div>${a}<small>${b}</small></div>`).join('')}</div>
+    <div class="jr" aria-label="How a letter moves through EDRMS"><h2>How a letter moves – press a step to see its screen</h2>
+      <div class="track">${JOURNEY.map(([i, a, b], n) => `<button type="button" class="stop" data-s="${n}" style="background:none;border:0;color:inherit;padding:0"><div class="dot">${ic(i)}</div>${a}<small>${b}</small></button>`).join('')}</div>
       <div class="cap" id="cap" aria-live="polite"></div></div></div></section>
-    <section class="sec"><div class="wrap"><h2>Choose your learning path</h2><p class="lead">Each path follows one demo account in the mockup, so you can practise exactly what you read.</p>
+    <section class="sec live-home" id="see-it"><div class="wrap">${screenHTML()}</div></section>
+    <section class="sec"><div class="wrap"><h2>Choose your learning path</h2><p class="lead">Each path follows one demo account, so the screens you see are exactly what that officer sees.</p>
       <div class="paths">${PATHS.map(p => { const d = pDone(p), n = p.lessons.length, mins = p.lessons.reduce((s, l) => s + l.min, 0);
         return `<a class="path" href="#${p.id}"><div class="top"><span class="ic">${ic(p.icon)}</span><div><h3>${p.title}</h3><div class="who">${p.who}</div></div></div><p>${p.blurb}</p>
           <div class="meta"><span>${n} lessons</span><span>${ic('clock')} ${mins} min</span>${d === n ? `<span class="done-tag">${ic('check')} Completed</span>` : d ? `<span>${d} done</span>` : ''}</div><div class="pbar"><i style="width:${d / n * 100}%"></i></div></a>`; }).join('')}</div></div></section>`;
 }
-const loginBox = p => `<div class="login">${ic('tip')}<span>Practise as <b>${p.who.split(' · ')[0]}</b>: open the mockup and sign in with <code>${p.email}</code> and password <code>${PASS}</code>, or press the demo account on the sign-in page.</span><a class="btn pri" href="${MOCK}">Open the mockup</a></div>`;
+const loginBox = p => `<div class="login">${ic('tip')}<span>The screens here are signed in as <b>${p.who.split(' · ')[0]}</b>. To practise in the full mockup, sign in with <code>${p.email}</code> and password <code>${PASS}</code>.</span><a class="btn" href="${MOCK}">Open the full mockup</a></div>`;
 function pathView(p) {
   const d = pDone(p);
   return `<section class="phead"><div class="wrap"><div class="crumbs"><a href="#home">Paths</a> › <span>${p.title}</span></div>
       <div class="row"><span class="ic">${ic(p.icon)}</span><div><h1>${p.title}</h1><div class="who" style="color:var(--ink3)">${p.who}</div></div></div>
       <p style="color:var(--ink2);max-width:70ch">${p.blurb}</p>${loginBox(p)}</div></section>
-    <section class="sec"><div class="wrap two"><div><h2 style="font-size:24px;margin-bottom:14px">Lessons</h2>
-      <ol class="lessons">${p.lessons.map((l, i) => `<li class="${done[lid(p, i)] ? 'ok' : ''}"><a href="#${lid(p, i)}"><span class="num">${done[lid(p, i)] ? ic('check') : i + 1}</span><span><b>${l.t}</b><small>${esc(l.where)} · ${l.min} min</small></span>${ic('arrowR')}</a></li>`).join('')}
+    <section class="sec"><div class="wrap lsplit"><div><h2 style="font-size:24px;margin-bottom:8px">Lessons</h2><div style="color:var(--ink2);margin-bottom:12px">${d} of ${p.lessons.length} done</div><div class="pbar" style="margin-bottom:16px"><i style="width:${d / p.lessons.length * 100}%"></i></div>
+      <ol class="lessons">${p.lessons.map((l, i) => `<li class="${done[lid(p, i)] ? 'ok' : ''}"><a href="#${lid(p, i)}" data-prev="${i}"><span class="num">${done[lid(p, i)] ? ic('check') : i + 1}</span><span><b>${l.t}</b><small>${esc(l.where)} · ${l.min} min</small></span>${ic('arrowR')}</a></li>`).join('')}
         <li><a href="#${p.id}-quiz"><span class="num">?</span><span><b>Quick check</b><small>${p.quiz.length} questions</small></span>${ic('arrowR')}</a></li></ol></div>
-      <aside class="side"><div class="card"><h3>Your progress</h3><div class="pbar" style="margin:10px 0"><i style="width:${d / p.lessons.length * 100}%"></i></div><div style="color:var(--ink2)">${d} of ${p.lessons.length} lessons done</div></div>
-        <div class="card"><h3>Other paths</h3>${PATHS.filter(x => x !== p).map(x => `<div><a href="#${x.id}">${x.title}</a></div>`).join('')}</div></aside></div></section>`;
+      <div class="live">${screenHTML(`${p.title}'s Overview – the first screen after signing in. Hover a lesson to preview its screen.`)}</div></div></section>`;
 }
 function lessonView(p, i) {
   const l = p.lessons[i], id = lid(p, i), prev = i > 0 ? `#${lid(p, i - 1)}` : `#${p.id}`, next = i < p.lessons.length - 1 ? `#${lid(p, i + 1)}` : `#${p.id}-quiz`;
-  return `<section class="sec lesson"><div class="wrap two"><div><div class="crumbs"><a href="#home">Paths</a> › <a href="#${p.id}">${p.title}</a> › <span>Lesson ${i + 1}</span></div>
+  return `<section class="sec lesson"><div class="wrap lsplit"><div><div class="crumbs"><a href="#home">Paths</a> › <a href="#${p.id}">${p.title}</a> › <span>Lesson ${i + 1} of ${p.lessons.length}</span></div>
       <h1>${l.t}</h1><div class="where">${ic('folder')} Where: ${esc(l.where)}</div>
-      <ol class="steps">${l.steps.map(s => `<li><div>${s}</div></li>`).join('')}</ol>
+      <ol class="steps">${l.steps.map(([txt, go, sel], k) => `<li class="${go || sel ? 'go' : ''}" data-k="${k}" ${go || sel ? 'tabindex="0" role="button"' : ''}><div>${txt}${go || sel ? `<br><span class="show">${ic('play')} Show me on the screen</span>` : ''}</div></li>`).join('')}</ol>
       <div class="tip">${ic('tip')}<span>${l.tip}</span></div>
       <label class="check" style="margin-top:18px"><input type="checkbox" id="done-${id}" data-done="${id}" ${done[id] ? 'checked' : ''}> I've done this lesson</label>
-      <div class="nav2"><a class="btn" href="${prev}">${ic('arrowL')} ${i > 0 ? 'Previous lesson' : 'All lessons'}</a><a class="btn pri" href="${next}">${i < p.lessons.length - 1 ? 'Next lesson' : 'Quick check'} ${ic('arrowR')}</a></div></div>
-    <aside class="side"><div class="card"><h3>Try it now</h3><p style="margin:0 0 12px;color:var(--ink2)">Sign in as <b>${p.who.split(' · ')[0]}</b> with <code style="font-family:inherit;font-weight:700">${p.email}</code> and password <b>${PASS}</b>.</p><a class="btn pri" href="${MOCK}">Open the mockup ${ic('arrowR')}</a></div>
-      <div class="card"><h3>${p.title}</h3>${p.lessons.map((x, k) => `<div style="padding:4px 0">${done[lid(p, k)] ? '✓ ' : ''}${k === i ? `<b>${x.t}</b>` : `<a href="#${lid(p, k)}">${x.t}</a>`}</div>`).join('')}</div></aside></div></section>`;
+      <div class="nav2"><a class="btn" href="${prev}">${ic('arrowL')} ${i > 0 ? 'Previous' : 'All lessons'}</a><a class="btn pri" href="${next}">${i < p.lessons.length - 1 ? 'Next lesson' : 'Quick check'} ${ic('arrowR')}</a></div></div>
+    <div class="live">${screenHTML(`Signed in as <b>${p.who.split(' · ')[0]}</b>. Press a step to go to its screen; the teal ring shows what to press.`)}</div></div></section>`;
 }
 function quizView(p) {
   return `<section class="sec quiz"><div class="wrap" style="max-width:820px"><div class="crumbs"><a href="#home">Paths</a> › <a href="#${p.id}">${p.title}</a> › <span>Quick check</span></div>
@@ -323,10 +460,20 @@ function route() {
   view.innerHTML = html;
   document.querySelectorAll('header nav a').forEach(a => a.classList.toggle('on', a.dataset.n === nav));
   if (h !== 'home' && location.hash) scrollTo(0, 0);
+  fitObs.disconnect();
   const cap = document.getElementById('cap');
-  if (cap) { let s = 0; const show = () => { document.querySelectorAll('.stop').forEach((e, n) => e.classList.toggle('on', n === s)); cap.innerHTML = `<b>${s + 1}. ${JOURNEY[s][1]} ${JOURNEY[s][2]}</b>${JOURNEY[s][3]}`; };
-    show(); if (!matchMedia('(prefers-reduced-motion: reduce)').matches) timer = setInterval(() => { s = (s + 1) % JOURNEY.length; show(); }, 3200);
-    document.querySelectorAll('.stop').forEach(e => e.addEventListener('click', () => { s = +e.dataset.s; show(); })); }
+  if (cap) { const show = (load) => { const J = JOURNEY[jstep]; document.querySelectorAll('.stop').forEach((e, n) => e.classList.toggle('on', n === jstep)); cap.innerHTML = `<b>${jstep + 1}. ${J[1]} ${J[2]}</b>${J[3]}`;
+      if (load) liveOpen(J[4], J[5], J[6], false, `<b>${jstep + 1}. ${J[1]} ${J[2]}</b> – ${J[3]}`); };
+    liveMount(JOURNEY[jstep][4], JOURNEY[jstep][5], ''); show(true);
+    document.querySelectorAll('.stop').forEach(e => e.addEventListener('click', () => { jstep = +e.dataset.s; show(true); document.getElementById('screen').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); })); }
+  let pm, lm;
+  if ((pm = h.match(/^([a-z]+)$/)) && P(pm[1])) { const p = P(pm[1]); liveMount(p.as, '#/', '');
+    document.querySelectorAll('[data-prev]').forEach(a => a.addEventListener('mouseenter', () => { const l = p.lessons[a.dataset.prev]; liveOpen(p.as, l.go, null, false, `Preview: <b>${l.t}</b> – ${esc(l.where)}`); })); }
+  if ((lm = h.match(/^([a-z]+)-(\d+)$/)) && P(lm[1]) && P(lm[1]).lessons[lm[2] - 1]) { const p = P(lm[1]), l = p.lessons[lm[2] - 1];
+    liveMount(p.as, l.go, `Signed in as <b>${p.who.split(' · ')[0]}</b>. Press a step to go to its screen; the teal ring shows what to press.`);
+    const run = li => { const [txt, go, sel, click] = l.steps[li.dataset.k]; if (!go && !sel) return; document.querySelectorAll('.steps li').forEach(x => x.classList.toggle('cur', x === li));
+      liveOpen(p.as, go, sel, click, `<b>Step ${+li.dataset.k + 1}.</b> ${txt.replace(/<[^>]+>/g, '')}`); if (matchMedia('(max-width:1000px)').matches) document.getElementById('screen').scrollIntoView({ behavior: 'smooth' }); };
+    document.querySelectorAll('.steps li.go').forEach(li => { li.addEventListener('click', () => run(li)); li.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); run(li); } }); }); }
 }
 addEventListener('hashchange', route);
 
@@ -337,12 +484,12 @@ document.addEventListener('click', e => { const b = e.target.closest('.opt'); if
   if (+b.dataset.k !== q.a) b.classList.add('wrong'); document.getElementById('why-' + b.dataset.q).hidden = false; });
 document.addEventListener('input', e => { if (e.target.id === 'gq') { const t = e.target.value.trim().toLowerCase(); document.querySelectorAll('#gl > div').forEach(d => d.hidden = t && !d.dataset.t.includes(t)); } });
 const q = document.getElementById('q'), hits = document.getElementById('hits');
-const IDX = [...PATHS.flatMap(p => p.lessons.map((l, i) => ({ h: '#' + lid(p, i), t: l.t, s: p.title + ' · ' + l.where, x: (l.t + ' ' + l.where + ' ' + l.steps.join(' ') + ' ' + l.tip).replace(/<[^>]+>/g, '').toLowerCase() }))), ...GLOSSARY.map(([t, d]) => ({ h: '#glossary', t, s: 'Glossary', x: (t + ' ' + d).toLowerCase() }))];
+const IDX = [...PATHS.flatMap(p => p.lessons.map((l, i) => ({ h: '#' + lid(p, i), t: l.t, s: p.title + ' · ' + l.where, x: (l.t + ' ' + l.where + ' ' + l.steps.map(x => x[0]).join(' ') + ' ' + l.tip).replace(/<[^>]+>/g, '').toLowerCase() }))), ...GLOSSARY.map(([t, d]) => ({ h: '#glossary', t, s: 'Glossary', x: (t + ' ' + d).toLowerCase() }))];
 q.addEventListener('input', () => { const t = q.value.trim().toLowerCase(); if (t.length < 2) { hits.style.display = 'none'; return; }
   const r = IDX.filter(x => x.x.includes(t)).slice(0, 8); hits.innerHTML = r.length ? r.map(x => `<a href="${x.h}">${esc(x.t)}<small>${esc(x.s)}</small></a>`).join('') : '<a>No matches</a>'; hits.style.display = 'block'; });
 hits.addEventListener('click', () => { hits.style.display = 'none'; q.value = ''; });
 document.addEventListener('click', e => { if (!e.target.closest('.srch')) hits.style.display = 'none'; });
-addEventListener('claude:export', e => e.detail.setRows('#view', PATHS.flatMap(p => p.lessons.map((l, i) => ({ Path: p.title, Lesson: l.t, Where: l.where, Steps: l.steps.join(' ').replace(/<[^>]+>/g, ''), Done: done[lid(p, i)] ? 'Yes' : 'No' })))));
+addEventListener('claude:export', e => e.detail.setRows('#view', PATHS.flatMap(p => p.lessons.map((l, i) => ({ Path: p.title, Lesson: l.t, Where: l.where, Steps: l.steps.map(x => x[0]).join(' ').replace(/<[^>]+>/g, ''), Done: done[lid(p, i)] ? 'Yes' : 'No' })))));
 route();
 }
 </script>

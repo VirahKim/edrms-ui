@@ -3309,3 +3309,7 @@ td.nowrap, .nowrap { white-space: nowrap; }
 .ct-head .set-tabs::-webkit-scrollbar { display: none; }
 .ct-head .set-tabs .set-tab { flex-shrink: 0; }
 @media (max-width: 1200px) { .ct-head .set-tabs .set-tab { font-size: 15px; padding: 0 14px; } }
+/* Learning Portal highlight: a pulsing teal ring around the thing to press */
+.portal-spot { outline: 3px solid #00a39d !important; outline-offset: 3px; border-radius: 14px; animation: portalSpot 1.4s ease-in-out infinite; position: relative; z-index: 5; }
+@keyframes portalSpot { 0%, 100% { box-shadow: 0 0 0 0 rgba(0,163,157,.55); } 50% { box-shadow: 0 0 0 12px rgba(0,163,157,0); } }
+@media (prefers-reduced-motion: reduce) { .portal-spot { animation: none; } }

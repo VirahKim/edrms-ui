@@ -725,4 +725,21 @@ document.addEventListener('submit', e => {
   save(); render(); setTimeout(() => $('#chat-in')?.focus(), 0);
 });
 
+/* Learning Portal: ?as=<person id> opens the mockup signed in as that demo user; ?embed=1 hides reminders.
+   window.edrmsSpot(selector, click) highlights an element on the current screen (and can press it). */
+(() => {
+  const q = new URLSearchParams(location.search), as = q.get('as');
+  if (q.has('embed')) { window.__noRem = true; document.documentElement.classList.add('embedded'); }
+  if (as && PEOPLE[as]) { S.session = PEOPLE[as].role; S.as = as; save(); }
+  /* "opener >> target": press the opener first (e.g. New File) when the target (inside its dialog) is not on screen yet */
+  const vis = s => [...document.querySelectorAll(s)].find(e => e.offsetParent !== null || getComputedStyle(e).position === 'fixed');
+  window.edrmsSpot = (sel, click) => {
+    document.querySelectorAll('.portal-spot').forEach(e => e.classList.remove('portal-spot'));
+    if (!sel) return false;
+    const [opener, target] = sel.includes(' >> ') ? sel.split(' >> ') : [null, sel];
+    const mark = () => { const el = vis(target); if (!el) return false; el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.classList.add('portal-spot'); if (click) setTimeout(() => el.click(), 450); return true; };
+    if (opener && !vis(target)) { const o = vis(opener); if (!o) return false; o.click(); setTimeout(mark, 500); return true; }
+    return mark();
+  };
+})();
 render();
