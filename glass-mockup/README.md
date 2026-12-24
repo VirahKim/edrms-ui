@@ -11,6 +11,9 @@ It is plain HTML, CSS and JavaScript with no build step. Fonts and the screen-ca
 ### Smarter upload answers
 Ask Q-BITS to "upload a document" and it explains the options – a single document, several at once (bulk), or attachments from your email, and for the Registry letters from officers or SAGAs – and asks where it is from, with a card for each. Say "upload several letters" or "upload from my email" and it goes straight to that one.
 
+### The mascot
+While Q-BITS searches, the mascot stands on the search bar holding a magnifying glass (and beside the "Looking through your records…" message). When nothing happens on the page for 2 minutes he comes and sits on the search bar; move the mouse, scroll or type and he gets up.
+
 ### Sign-in and Welcome polish
 The blue sign-in panel's content is centred with no big gap in the middle. The avatar on the Welcome page has no grey box; it has a teal ring.
 

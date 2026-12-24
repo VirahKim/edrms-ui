@@ -214,7 +214,7 @@ function wAnswer(q, c) {
 const wCard = (x, i) => x.pick ? `<button type="button" class="w-card w-hit" data-act="wPickDoc" data-f="${x.pick[0]}" data-d="${x.pick[1]}" style="--d:${i * 0.08}s"><span class="w-ic">${ic(x.icon)}</span><span class="w-k">${esc(x.kind)}</span><b>${esc(x.title)}</b><small>${esc(x.sub)}</small><span class="w-go">Preview ${ic('eye')}</span></button>` : `<a class="w-card w-hit" href="${x.go}" style="--d:${i * 0.08}s"><span class="w-ic">${ic(x.icon)}</span><span class="w-k">${esc(x.kind || 'Go to')}</span><b>${esc(x.title || x.label)}</b><small>${esc(x.sub || x.desc)}</small><span class="w-go">Open ${ic('arrowR')}</span></a>`;
 function wMsg(m) {
   if (m.who === 'me') return `<div class="w-msg me"><div class="w-bub">${esc(m.text)}</div></div>`;
-  if (m.thinking) return `<div class="w-msg ai"><qbits-mascot state="searching" size="small" class="w-av"></qbits-mascot><div class="w-ai"><p class="w-thinking">Looking through your records…</p>
+  if (m.thinking) return `<div class="w-msg ai"><qbits-mascot state="searching" class="w-av w-av-search" label="Q-BITS is searching"></qbits-mascot><div class="w-ai"><p class="w-thinking">Looking through your records…</p>
     <div class="w-cards">${[0, 1, 2].map(i => `<div class="w-card w-ph" style="--d:${i * 0.12}s"><span class="w-ph-i"></span><span class="w-ph-l w1"></span><span class="w-ph-l w2"></span><span class="w-ph-l w3"></span></div>`).join('')}</div></div></div>`;
   const cards = [...(m.intent ? [{ ...m.intent, kind: 'Go to', title: m.intent.label, sub: m.intent.desc }] : []), ...(m.items || [])];
   const mi = (curChat()?.msgs || []).indexOf(m);
@@ -286,7 +286,7 @@ function viewWelcome() {
   const menu = ups.length ? `<div class="w-upmenu" role="menu" hidden><p>Upload</p>${ups.map(([k, i, l, d]) => `<button type="button" role="menuitem" data-act="wUpload" data-k="${k}"><span class="w-ic">${ic(i)}</span><span><b>${l}</b><small>${d}</small></span></button>`).join('')}</div>` : '';
   const seat = `<form class="w-seat" role="search">${menu}<label class="w-search">${plus}<span class="sr">Ask Q-BITS</span>
       <input id="w-q" type="search" autocomplete="off" enterkeyhint="send" placeholder="${chat ? 'Ask a follow-up…' : 'Ask Q-BITS or search a file, letter or reference'}"><button class="w-send" type="submit" aria-label="Send">${ic('arrowUp')}</button></label>
-      <qbits-mascot state="resting" look="glass" class="w-mascot"></qbits-mascot>${chat ? `<button type="button" class="w-down" data-act="wDown" aria-label="Back to the latest message" title="Back to the latest message">${ic('scrollDown')}</button>` : ''}</form>`;
+      <qbits-mascot state="resting" look="glass" class="w-mascot w-m-rest"></qbits-mascot><qbits-mascot state="searching" class="w-m-search"></qbits-mascot>${chat ? `<button type="button" class="w-down" data-act="wDown" aria-label="Back to the latest message" title="Back to the latest message">${ic('scrollDown')}</button>` : ''}</form>`;
   const hero = `<section class="w-hero">
       <h1 class="w-hello"><span>Hello,</span> <span class="w-name">${esc(first)}</span> ${roleTag}</h1>
       <p class="w-role">${esc(where)}</p>
@@ -304,7 +304,8 @@ function viewWelcome() {
       <div class="w-hist-b"><div class="w-hist-h"><h3>History</h3><button class="w-clear" data-act="wNew">${ic('plus')} New chat</button></div>
         <h4>Chats with Q-BITS</h4>${chats.length ? `<ul class="w-hl">${chats.map(c => `<li><button class="${c.id === W.chatId ? 'on' : ''}" data-act="wOpen" data-id="${c.id}">${ic('chat')}<span><b>${esc(c.title)}</b><small>${ago(c.at)} · ${plural(c.msgs.filter(m => m.who === 'me').length, 'question')}</small></span></button></li>`).join('')}</ul>` : '<p class="muted">Your chats will show here.</p>'}
         </div></aside>`;
-  return `<div class="welcome${anim ? ' w-anim' : ''}${chat ? ' has-chat' : ''}${W.hist ? ' hist-open' : ''}">
+  const busy = !!(chat && chat.msgs.some(m => m.thinking));
+  return `<div class="welcome${anim ? ' w-anim' : ''}${chat ? ' has-chat' : ''}${W.hist ? ' hist-open' : ''}${busy ? ' w-busy' : ''}${W.idle && !busy ? ' w-idle' : ''}">
     <header class="w-top"><div class="w-brand"><img src="assets/coat-of-arms.png" alt="Republic of Kenya" width="44" height="40"><span><b>Ministry of Health</b><small>Q-BITS EDRMS</small></span></div>
       <div class="w-top-r"><button class="btn w-sys" data-act="wGo">${ic('grid')} Go to system</button><button class="avatar-btn" data-act="acctMenu" aria-label="Account">${avatar(meId())}</button></div></header>
     <div class="w-body"><div class="w-mainc">${chat ? thread : hero}</div>${hist}</div>
@@ -349,6 +350,12 @@ Object.assign(ACT, {
   wHist: () => { const W = ui.welcome; W.hist = !W.hist; try { localStorage.setItem('edrms-hist', W.hist ? '1' : '0'); } catch (e) {} render(); },
   wGoLog: el => { const h = el.dataset.h; if (h === '#home') return; location.hash = h || '#overview'; },
 });
+/* Q-BITS sits on the search bar after 2 minutes with nothing happening; any activity and he gets up */
+const W_IDLE_MS = 120000; let wIdleT = 0;
+function wActive() { const W = ui.welcome; if (!W) return; if (W.idle) { W.idle = false; $('.welcome')?.classList.remove('w-idle'); }
+  clearTimeout(wIdleT); wIdleT = setTimeout(() => { if (!S.session || !$('.welcome')) return; W.idle = true; if (!$('.welcome.w-busy')) $('.welcome').classList.add('w-idle'); }, W_IDLE_MS); }
+['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(ev => addEventListener(ev, wActive, { passive: true }));
+addEventListener('hashchange', wActive); setTimeout(wActive, 0);
 /* Scrolled up in a chat: the input shrinks to an arrow that brings you back down */
 const wScroller = () => { let el = $('#w-thread'); while (el && el !== document.body) { const o = getComputedStyle(el).overflowY; if ((o === 'auto' || o === 'scroll') && el.scrollHeight > el.clientHeight) return el; el = el.parentElement; } return document.scrollingElement; };
 function wAwayCheck() { const w = $('.welcome.has-chat'); if (!w) return; const sc = wScroller(), gap = sc.scrollHeight - sc.scrollTop - sc.clientHeight;

@@ -3605,3 +3605,14 @@ button.w-card { font: inherit; text-align: left; cursor: pointer; }
 .w-choice > span:nth-child(2) { flex: 1; min-width: 0; } .w-choice b { display: block; font-size: 14.5px; font-weight: 600; } .w-choice small { display: block; font-size: 12.5px; color: var(--ink-2); }
 .w-choice > svg { width: 16px; height: 16px; color: #007F7B; flex: none; }
 @media (prefers-reduced-motion: reduce) { .w-choice { animation: none; } }
+/* Mascot: away while you work, standing with the magnifying glass while Q-BITS searches, sitting on the bar after 2 idle minutes */
+.welcome .w-seat { --seat-pt: 56px; }
+@media (max-width: 640px) { .welcome .w-seat { --seat-pt: 46px; } }
+.w-m-rest { opacity: 0; transform: translateY(18px) scale(.85); transition: opacity .45s, transform .6s cubic-bezier(.3,1.4,.5,1); }
+.w-idle .w-m-rest { opacity: 1; transform: none; }
+.w-m-search { position: absolute; right: 70px; top: auto; bottom: calc(100% - var(--seat-pt) - 4px); width: 78px; z-index: 2; pointer-events: none; opacity: 0; transform: translateY(16px) scale(.8); transform-origin: 50% 100%; transition: opacity .3s, transform .45s cubic-bezier(.3,1.4,.5,1); }
+.w-busy .w-m-search { opacity: 1; transform: none; }
+.w-away .w-m-search { opacity: 0; }
+.w-av-search { width: 46px; margin-top: -6px; }
+@media (max-width: 640px) { .w-m-search { right: 44px; width: 64px; } }
+@media (prefers-reduced-motion: reduce) { .w-m-rest, .w-m-search { transition: opacity .2s; transform: none !important; } }
