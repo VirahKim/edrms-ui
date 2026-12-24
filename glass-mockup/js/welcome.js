@@ -19,7 +19,7 @@ const wPrompts = () => { const r = role(); if (r === 'registry' && typeof isHrHe
 function wIntent(q) {
   const t = q.toLowerCase(), r = role();
   const go = (h, l, d, i = 'arrowR') => ({ go: h, label: l, desc: d, icon: i });
-  if (/upload|add a (letter|document)|record a letter/.test(t)) return go('#/upload', 'Upload a document', 'Opens Upload: drop the letter, check the details, and it is recorded in the Inward Register.', 'upload');
+  if (/upload|add a (letter|document)|record a letter/.test(t)) return go('#/upload', 'Upload a document', 'You can upload a single document, several at once (bulk upload), or bring in attachments from your email. The Registry can also record letters from officers and from SAGAs.', 'upload');
   if (/new personnel|personnel file/.test(t) && /open/.test(t)) return go('#/hrrecords?tab=files', 'Open a personnel file', 'Personnel files › New Personnel File.', 'folderPlus');
   if (/open a new file|new file/.test(t)) return go('#/files', 'Open a new file', 'Registries & Files › New File. Choose the reason, then the class, sub-class and subject.', 'folderPlus');
   if (/pending circulation/.test(t)) return go('#/correspondence', 'Letters pending circulation', 'Correspondence › Pending circulation.', 'inboxIn');
@@ -183,6 +183,14 @@ function wAnswer(q, c) {
   const t = q.toLowerCase(), intent = wIntent(q), follow = wPrompts().map(x => x[1]).filter(x => x.toLowerCase() !== t).slice(0, 3);
   if (/^(hi|hello|hey|habari|good (morning|afternoon|evening))\b/.test(t) || /what can you do|help me|how do i use/.test(t))
     return { text: `Hello ${(me().fullName || me().name).split(' ')[0]}. I can find files, letters and documents, tell you what is waiting for you, and take you to the right screen. Try one of these:`, items: [], follow };
+  if (/\bupload|add a (letter|document)|record a letter|scan (a|the) (letter|document)/.test(t)) {
+    const ups = wUploads(); if (!ups.length) return { text: 'Uploading is not part of your role in EDRMS. The Registry uploads and records documents.', follow };
+    const pickK = /bulk|several|many|multiple|batch|folder/.test(t) ? 'bulk' : /e-?mail|inbox|outlook|mailbox/.test(t) ? 'email' : /officer/.test(t) ? 'officers' : /saga|agenc|parastatal|kemsa|kmpdc/.test(t) ? 'outside' : /\b(one|single|a letter|a document)\b/.test(t) && !/^upload a document$/.test(t) ? 'single' : '';
+    const only = pickK && ups.find(u => u[0] === pickK);
+    if (only) return { text: { single: 'Upload one letter or document: drop it in, check the details I read from it, and it is recorded in the Inward Register.', bulk: 'Upload several files at once. Each file becomes its own folio, and you check the details for each.', email: 'Connect your email and pick the attachments to bring in. Each one is recorded like an upload.', officers: 'Here you record correspondence that officers wrote and sent to the Registry.', outside: 'Here you record letters that came from SAGAs (state agencies).' }[pickK], choices: [only], follow };
+    const hasO = ups.some(u => u[0] === 'officers'), hasS = ups.some(u => u[0] === 'outside');
+    return { text: `You can upload a single document, upload several at once, or connect your email and bring in attachments.${hasO || hasS ? ` If it came from ${[hasO && 'an officer', hasS && 'a SAGA'].filter(Boolean).join(' or ')}, record it there.` : ''} Where is it from?`, choices: ups, follow: [] };
+  }
   if (/how many|what('s| is) waiting|my queue|to do today|what do i have/.test(t)) {
     let n = 0; try { n = myQueue().length; } catch (e) {}
     return { text: n ? `You have ${plural(n, 'item')} waiting in My Queue.` : 'Nothing is waiting for you right now.', items: [{ kind: 'Queue', icon: 'inboxIn', title: 'My Queue', sub: 'Everything assigned to you', go: '#/queue' }], follow };
@@ -211,7 +219,7 @@ function wMsg(m) {
   const cards = [...(m.intent ? [{ ...m.intent, kind: 'Go to', title: m.intent.label, sub: m.intent.desc }] : []), ...(m.items || [])];
   const mi = (curChat()?.msgs || []).indexOf(m);
   return `<div class="w-msg ai"><qbits-mascot state="waiting" size="small" once class="w-av"></qbits-mascot><div class="w-ai"><p>${esc(m.text)}</p>
-    ${m.doc ? wDocView(m.doc) : ''}${m.files ? wFileStrip(m, mi) : ''}
+    ${m.choices ? `<div class="w-choices">${m.choices.map(([k, i, l, d], n) => `<button type="button" class="w-choice" data-act="wUpload" data-k="${k}" style="--d:${n * 0.06}s"><span class="w-ic">${ic(i)}</span><span><b>${esc(l)}</b><small>${esc(d)}</small></span>${ic('arrowR')}</button>`).join('')}</div>` : ''}${m.doc ? wDocView(m.doc) : ''}${m.files ? wFileStrip(m, mi) : ''}
     ${m.html || ''}${m.actions && curChat()?.draft ? `<div class="w-acts">${m.actions.map(([a, i, l], k) => `<button class="btn ${k ? 'btn-light' : 'btn-primary'} btn-sm" data-act="${a}" data-chat="${esc(ui.welcome.chatId || '')}">${ic(i)} ${esc(l)}</button>`).join('')}</div>` : ''}
     ${cards.length ? `<div class="w-cards">${cards.map(wCard).join('')}</div>` : ''}${m.more ? `<p class="w-more">and ${m.more} more – open the screen to see them all.</p>` : ''}
     ${m.follow && m.follow.length ? `<div class="w-follow">${m.follow.map(f => `<button class="w-fchip" data-act="wPrompt" data-q="${esc(f)}">${esc(f)}</button>`).join('')}</div>` : ''}</div></div>`;

@@ -8,6 +8,12 @@ It is plain HTML, CSS and JavaScript with no build step. Fonts and the screen-ca
 
 ## What's in it
 
+### Smarter upload answers
+Ask Q-BITS to "upload a document" and it explains the options – a single document, several at once (bulk), or attachments from your email, and for the Registry letters from officers or SAGAs – and asks where it is from, with a card for each. Say "upload several letters" or "upload from my email" and it goes straight to that one.
+
+### Sign-in and Welcome polish
+The blue sign-in panel's content is centred with no big gap in the middle. The avatar on the Welcome page has no grey box; it has a teal ring.
+
 ### Searching with Q-BITS
 - **One document found:** Q-BITS shows the page beside its details – the file it is in (with reference and volume), folio, from, to, date, type, pages, EDMS number, where the file is and its confidentiality – with **Open in the file** and **Go to file**.
 - **Several documents:** cards; tap one to preview it the same way.
