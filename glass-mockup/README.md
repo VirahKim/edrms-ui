@@ -8,6 +8,14 @@ It is plain HTML, CSS and JavaScript with no build step. Fonts and the screen-ca
 
 ## What's in it
 
+### Work inside the Q-BITS chat
+Q-BITS lets you do the work in the chat; opening the system is the last option ("Open … in the system" at the bottom of an answer).
+- **Letters to mark** (Principal Secretary): **Read** shows the letter in the chat; **Mark…** picks the Action Officer and instruction, signs and sends it back to the Registry.
+- **Approvals:** **Approve**, or **Reject…** with a reason.
+- **File requests** (Registry): **Grant** or **Decline**. HR Digit Holder: **Hand to Head of HR** or **Mark missing…**.
+- **Files** (to act on, to send on, to mark): pick the file, look inside (scroll or flip) and act on it there – Registry **Send to an officer…**, Principal Secretary **Mark…**, Action Officer **Add a minute…** and **Return to the Registry…**.
+Each finished item turns green with what was done; the officers involved are notified as usual.
+
 ### Smarter upload answers
 Ask Q-BITS to "upload a document" and it explains the options – a single document, several at once (bulk), or attachments from your email, and for the Registry letters from officers or SAGAs – and asks where it is from, with a card for each. Say "upload several letters" or "upload from my email" and it goes straight to that one.
 

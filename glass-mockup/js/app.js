@@ -378,7 +378,7 @@ function parseHash(h) {
   return { parts: [name], q };
 }
 let lastPath = null, curNav = 'dashboard';
-const go = h => { const e = encodeRoute(h); if (location.hash === e) render(); else location.hash = e; };
+const go = h => { if (window.__wStay) { render(); return; } const e = encodeRoute(h); if (location.hash === e) render(); else location.hash = e; };  /* __wStay: Q-BITS chat runs an action without leaving the chat */
 
 function render() {
   closeAcct();

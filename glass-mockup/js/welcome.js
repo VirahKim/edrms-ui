@@ -65,13 +65,14 @@ addEventListener('hashchange', () => { if (!S.session) return; const h = locatio
 const wChats = () => { S.wchats = S.wchats || {}; return (S.wchats[meId()] = S.wchats[meId()] || []); };
 const curChat = () => wChats().find(c => c.id === ui.welcome.chatId);
 /* ---------- Answers taken from what is in the system ---------- */
-const wLetterItem = l => ({ kind: 'Letter', icon: 'mail', title: l.title, sub: `${l.from} · Ref ${l.senderRef} · received ${ago(l.received)}`, go: typeof letterOpen === 'function' ? letterOpen(l) : '#/correspondence' });
-const wFileItem = f => ({ kind: f.personnel ? 'Personnel file' : 'File', icon: 'folder', title: f.name, sub: `${f.ref} · ${(STAGES[f.stage] || STAGES.registry).label}`, go: `#/file/${f.id}` });
+const wLetterItem = l => ({ task: { t: 'letter', id: l.id }, kind: 'Letter', icon: 'mail', title: l.title, sub: `${l.from} · Ref ${l.senderRef} · received ${ago(l.received)}`, go: typeof letterOpen === 'function' ? letterOpen(l) : '#/correspondence' });
+const wFileItem = f => ({ fileId: f.id, kind: f.personnel ? 'Personnel file' : 'File', icon: 'folder', title: f.name, sub: `${f.ref} · ${(STAGES[f.stage] || STAGES.registry).label}`, go: `#/file/${f.id}` });
 const wGoCard = (go, label, desc, icon) => ({ go, label, desc, icon });
 function wCount(n, one, many, none) { return n ? (n === 1 ? one : many.replace('#', n)) : none; }
 function wFacts(q) {
   const t = q.toLowerCase(), r = role(), hrHead = r === 'registry' && typeof isHrHead === 'function' && isHrHead();
-  const ret = (text, items, intent) => ({ text, items: (items || []).slice(0, 5), intent, more: (items || []).length > 5 ? items.length - 5 : 0 });
+  const ret = (text, items, intent) => { items = items || []; const fl = items.filter(x => x.fileId), rest = items.filter(x => !x.fileId);
+    return { text: text + (fl.length ? (fl.length > 1 ? ' Pick a file to look inside and work on it here.' : ' Here it is – you can work on it here.') : ''), items: rest.slice(0, 6), more: rest.length > 6 ? rest.length - 6 : 0, files: fl.length ? fl.map(x => x.fileId) : null, sel: fl.length === 1 ? fl[0].fileId : null, view: 'scroll', pg: 0, intent }; };
   const L = S.letters || [];
   if (/to mark|letters? (for|waiting for) marking/.test(t)) {
     if (r === 'marking') { const a = lettersToMark();
@@ -85,16 +86,16 @@ function wFacts(q) {
   if (r === 'registry' && /route|routing|send on|files? (to send|waiting)|came back/.test(t)) { const a = filesNeedRouting();
     return ret(wCount(a.length, '1 file needs to be sent on.', '# files need to be sent on.', 'No files are waiting for you to send on.'), a.map(wFileItem), wGoCard('#/routing', 'File Movement Register', 'Send each file to the next officer.', 'swap')); }
   if (/approval/.test(t)) { const a = typeof myApprovals === 'function' ? myApprovals() : [];
-    return ret(wCount(a.length, 'You have 1 request waiting for your approval.', 'You have # requests waiting for your approval.', 'Nothing is waiting for your approval.'), a.map(x => ({ kind: typeof apLabel === 'function' ? apLabel(x) : 'Approval', icon: 'checkCircle', title: x.title, sub: `No. ${x.no} · from ${person(x.by).fullName || person(x.by).name} · ${ago(x.at)}`, go: '#/approvals' })), wGoCard('#/approvals', 'My pending approvals', 'Approve or decline each request.', 'checkCircle')); }
+    return ret(wCount(a.length, 'You have 1 request waiting for your approval.', 'You have # requests waiting for your approval.', 'Nothing is waiting for your approval.'), a.map(x => ({ task: { t: 'approval', id: x.id }, kind: typeof apLabel === 'function' ? apLabel(x) : 'Approval', icon: 'checkCircle', title: x.title, sub: `No. ${x.no} · from ${person(x.by).fullName || person(x.by).name} · ${ago(x.at)}`, go: '#/approvals' })), wGoCard('#/approvals', 'My pending approvals', 'Approve or decline each request.', 'checkCircle')); }
   if (/due today|bring ?up|due back/.test(t)) { const a = bringupsDue();
     return ret(wCount(a.length, '1 file is due back today.', '# files are due back today.', 'Nothing is due back today.'), a.map(b => { const f = getFile(b.fileId) || {}; return { kind: 'Bring up', icon: 'clock', title: f.name || 'File', sub: b.note, go: f.id ? `#/file/${f.id}` : '#/bringup' }; }), wGoCard('#/bringup', 'Bring Up Diary', 'Every bring-up, by date.', 'clock')); }
   if (/missing/.test(t) && r === 'digit') { const a = digitReqs().filter(x => x.dh === 'missing');
     return ret(wCount(a.length, '1 file is marked missing.', '# files are marked missing.', 'No files are marked missing.'), a.map(x => ({ kind: 'Personnel file', icon: 'info', title: x.name, sub: `P/NO ${x.pno} · ${x.dhNote || 'Missing'}`, go: '#/digit?tab=missing' })), wGoCard('#/digit?tab=missing', 'Missing files', 'Mark one found when it turns up.', 'info')); }
   if (/requests?/.test(t) && !/request a file/.test(t)) {
     if (r === 'digit' || hrHead) { const a = (r === 'digit' ? digitReqs() : S.hr.reqs).filter(x => x.status === 'waiting' && !x.dh);
-      return ret(wCount(a.length, '1 personnel file request is waiting.', '# personnel file requests are waiting.', 'No personnel file requests are waiting.'), a.map(x => ({ kind: 'Request', icon: 'send', title: `${x.name} · P/NO ${x.pno}`, sub: x.purpose, go: r === 'digit' ? '#/digit?tab=requests' : '#/hrrecords?tab=requests' })), wGoCard(r === 'digit' ? '#/digit?tab=requests' : '#/hrrecords?tab=requests', 'File requests', 'Hand each file over, or mark it missing.', 'send')); }
+      return ret(wCount(a.length, '1 personnel file request is waiting.', '# personnel file requests are waiting.', 'No personnel file requests are waiting.'), a.map(x => ({ task: { t: r === 'digit' ? 'dreq' : 'hreq', id: x.id }, kind: 'Request', icon: 'send', title: `${x.name} · P/NO ${x.pno}`, sub: x.purpose, go: r === 'digit' ? '#/digit?tab=requests' : '#/hrrecords?tab=requests' })), wGoCard(r === 'digit' ? '#/digit?tab=requests' : '#/hrrecords?tab=requests', 'File requests', 'Hand each file over, or mark it missing.', 'send')); }
     const a = S.access.filter(x => x.status === 'open' && (r === 'registry' || x.by === meId()));
-    return ret(wCount(a.length, r === 'registry' ? '1 file request is waiting for you.' : 'You have 1 open file request.', r === 'registry' ? '# file requests are waiting for you.' : 'You have # open file requests.', 'No file requests are open.'), a.map(x => { const f = getFile(x.fileId) || {}; return { kind: 'Request', icon: 'lock', title: f.name || 'File', sub: `${person(x.by).fullName || person(x.by).name} · ${x.reason}`, go: '#/access' }; }), wGoCard('#/access', 'Access Requests', 'Grant or decline each request.', 'lock')); }
+    return ret(wCount(a.length, r === 'registry' ? '1 file request is waiting for you.' : 'You have 1 open file request.', r === 'registry' ? '# file requests are waiting for you.' : 'You have # open file requests.', 'No file requests are open.'), a.map(x => { const f = getFile(x.fileId) || {}; return { task: r === 'registry' ? { t: 'access', id: x.id } : null, kind: 'Request', icon: 'lock', title: f.name || 'File', sub: `${person(x.by).fullName || person(x.by).name} · ${x.reason}`, go: '#/access' }; }), wGoCard('#/access', 'Access Requests', 'Grant or decline each request.', 'lock')); }
   if (/notification|unread|what('s| is) new/.test(t)) { const a = myNotifs().filter(n => !n.read);
     return ret(wCount(a.length, 'You have 1 unread notification.', 'You have # unread notifications.', "You're all caught up."), a.map(n => ({ kind: 'Notification', icon: 'bell', title: n.text, sub: `${n.from ? (person(n.from).fullName || person(n.from).name) + ' · ' : ''}${ago(n.at)}`, go: n.fileId ? `#/file/${n.fileId}` : '#/notifications' }))); }
   if (/my (correspondence|drafts?|letters)/.test(t) && S.corr) { const a = S.corr.filter(c => c.from === meId()), st = { draft: 'Draft', waiting: 'With the Registry', recorded: 'Recorded', sent: 'Sent', returned: 'Returned to you' };
@@ -216,13 +217,62 @@ function wMsg(m) {
   if (m.who === 'me') return `<div class="w-msg me"><div class="w-bub">${esc(m.text)}</div></div>`;
   if (m.thinking) return `<div class="w-msg ai"><qbits-mascot state="searching" class="w-av w-av-search" label="Q-BITS is searching"></qbits-mascot><div class="w-ai"><p class="w-thinking">Looking through your records…</p>
     <div class="w-cards">${[0, 1, 2].map(i => `<div class="w-card w-ph" style="--d:${i * 0.12}s"><span class="w-ph-i"></span><span class="w-ph-l w1"></span><span class="w-ph-l w2"></span><span class="w-ph-l w3"></span></div>`).join('')}</div></div></div>`;
-  const cards = [...(m.intent ? [{ ...m.intent, kind: 'Go to', title: m.intent.label, sub: m.intent.desc }] : []), ...(m.items || [])];
-  const mi = (curChat()?.msgs || []).indexOf(m);
+  const mi = (curChat()?.msgs || []).indexOf(m), its = m.items || [];
+  const tasks = its.filter(x => x.task), cards = [...its.filter(x => !x.task), ...(m.intent && !m.files && !tasks.length ? [{ ...m.intent, kind: 'Go to', title: m.intent.label, sub: m.intent.desc }] : [])];
+  const later = m.intent && (m.files || tasks.length) ? `<a class="w-later" href="${m.intent.go}">${ic('grid')} Open ${esc(m.intent.label)} in the system</a>` : '';
   return `<div class="w-msg ai"><qbits-mascot state="waiting" size="small" once class="w-av"></qbits-mascot><div class="w-ai"><p>${esc(m.text)}</p>
     ${m.choices ? `<div class="w-choices">${m.choices.map(([k, i, l, d], n) => `<button type="button" class="w-choice" data-act="wUpload" data-k="${k}" style="--d:${n * 0.06}s"><span class="w-ic">${ic(i)}</span><span><b>${esc(l)}</b><small>${esc(d)}</small></span>${ic('arrowR')}</button>`).join('')}</div>` : ''}${m.doc ? wDocView(m.doc) : ''}${m.files ? wFileStrip(m, mi) : ''}
     ${m.html || ''}${m.actions && curChat()?.draft ? `<div class="w-acts">${m.actions.map(([a, i, l], k) => `<button class="btn ${k ? 'btn-light' : 'btn-primary'} btn-sm" data-act="${a}" data-chat="${esc(ui.welcome.chatId || '')}">${ic(i)} ${esc(l)}</button>`).join('')}</div>` : ''}
-    ${cards.length ? `<div class="w-cards">${cards.map(wCard).join('')}</div>` : ''}${m.more ? `<p class="w-more">and ${m.more} more – open the screen to see them all.</p>` : ''}
+    ${tasks.length ? `<div class="w-tasks">${tasks.map(x => wTask(x, mi, its.indexOf(x))).join('')}</div>` : ''}
+    ${cards.length ? `<div class="w-cards">${cards.map(wCard).join('')}</div>` : ''}${later}${m.more ? `<p class="w-more">and ${m.more} more – open the screen to see them all.</p>` : ''}
     ${m.follow && m.follow.length ? `<div class="w-follow">${m.follow.map(f => `<button class="w-fchip" data-act="wPrompt" data-q="${esc(f)}">${esc(f)}</button>`).join('')}</div>` : ''}</div></div>`;
+}
+
+/* ---------- Doing the work inside the chat ---------- */
+/* Run a system action without leaving the chat: its own screen change is skipped, the chat re-draws */
+function wDo(act, data) { window.__wStay = true; try { ACT[act]({ dataset: data }); } finally { window.__wStay = false; } }
+const wFormKey = (mi, ii, k) => `${mi}:${ii}:${k}`;
+const wOpenForm = (mi, ii, k) => ui.welcome.form === wFormKey(mi, ii, k);
+function wFormHTML(k, id, mi, ii, f) {
+  const sub = (label, icon = 'check') => `<div class="w-acts"><button type="button" class="btn btn-primary btn-sm" data-act="wSubmit" data-k="${k}" data-id="${id}" data-i="${mi}" data-ii="${ii}">${ic(icon)} ${label}</button><button type="button" class="btn btn-light btn-sm" data-act="wForm" data-i="${mi}" data-ii="${ii}" data-k="">Cancel</button></div>`;
+  const ta = (fid, label, ph) => `<div class="field"><label for="${fid}">${label} <span class="req">*</span></label><textarea class="textarea" id="${fid}" rows="2" placeholder="${ph}"></textarea></div>`;
+  const sel = (fid, label, opts) => `<div class="field"><label for="${fid}">${label}</label><select class="select" id="${fid}">${opts}</select></div>`;
+  const body = {
+    markLetter: () => sel('lm-to', 'Action Officer', peopleOpts(p => p.role === 'action', 'virah')) + ta('lm-ins', 'Instruction', 'e.g. Please handle and advise') + sub('Mark and sign', 'stamp'),
+    markFile: () => sel('mk-to', 'Action Officer', peopleOpts(p => p.role === 'action', 'virah')) + ta('mk-ins', 'Instruction', 'e.g. Please handle') + sub('Mark and return to the Registry', 'stamp'),
+    reject: () => ta('ap-note', 'Why are you rejecting it?', 'Say what needs to change') + '<p class="err" id="ap-err" hidden></p>' + sub('Reject', 'x'),
+    sendFile: () => sel('sd-to', 'Officer to see', peopleOpts(p => p.role === 'action', f?.markedTo || 'virah')) + `<div class="field"><label for="sd-note">Minute (optional)</label><textarea class="textarea" id="sd-note" rows="2" placeholder="e.g. For your action, please"></textarea></div>` + sub('Send the file', 'send'),
+    minute: () => ta('wm-text', 'Minute', 'Write your minute on the latest folio') + sub('Add minute', 'penLine'),
+    done: () => ta('dn-note', 'Closing minute', 'e.g. Response sent. File may be put away.') + sub('Return to the Registry', 'undo'),
+    missing: () => ta('dm-note', 'Where did you look?', 'e.g. Room 4, cabinet B, shelf 2 – not there') + '<p class="err" id="dm-err" hidden></p>' + sub('Mark missing', 'info'),
+  }[k];
+  return body ? `<div class="w-form">${body()}</div>` : '';
+}
+function wTask(x, mi, ii) {
+  const t = x.task, r = role(), b = (label, icon, act, extra = '', primary) => `<button type="button" class="btn ${primary ? 'btn-primary' : 'btn-light'} btn-sm" data-act="${act}" data-i="${mi}" data-ii="${ii}" data-id="${t.id}" ${extra}>${ic(icon)} ${label}</button>`;
+  const form = k => b(k === 'reject' ? 'Reject…' : k === 'markLetter' ? 'Mark…' : k === 'missing' ? 'Mark missing…' : k, k === 'reject' ? 'x' : k === 'missing' ? 'info' : 'stamp', 'wForm', `data-k="${k}"`, k === 'markLetter');
+  let acts = '', extra = '';
+  if (!x.done) {
+    if (t.t === 'letter') { const l = getLetter(t.id); acts = b(x.reading ? 'Hide' : 'Read', 'eye', 'wRead') + (l && l.stage === 'marking' && r === 'marking' ? form('markLetter') : '');
+      if (x.reading && l) { const ld = letterDoc(l); extra = `<div class="w-read">${pageHTML(letterFile(l), ld)}</div>`; } }
+    if (t.t === 'approval') acts = b('Approve', 'check', 'wQuick', 'data-k="approve"', true) + form('reject');
+    if (t.t === 'access') acts = b('Grant', 'check', 'wQuick', 'data-k="grant"', true) + b('Decline', 'x', 'wQuick', 'data-k="decline"');
+    if (t.t === 'dreq') acts = b('Hand to Head of HR', 'send', 'wQuick', 'data-k="hand"', true) + form('missing');
+  }
+  const open = ['markLetter', 'reject', 'missing'].find(k => wOpenForm(mi, ii, k));
+  return `<div class="w-task ${x.done ? 'done' : ''}"><span class="w-ic">${ic(x.done ? 'checkCircle' : x.icon)}</span><div class="w-task-b"><span class="w-k">${esc(x.kind)}</span><b>${esc(x.title)}</b><small>${esc(x.sub || '')}</small>
+    ${x.done ? `<p class="w-done">${ic('check')} ${esc(x.done)}</p>` : `<div class="w-acts">${acts}</div>`}${extra}${open ? wFormHTML(open, t.id, mi, ii) : ''}</div></div>`;
+}
+/* actions on the file being looked at in the chat */
+function wFileActs(f, m, mi) {
+  const r = role(), mine = f.withUser === meId(), ks = [];
+  if (r === 'registry' && ['registry', 'returned_marking', 'returned_action'].includes(f.stage)) ks.push(['sendFile', 'send', 'Send to an officer…']);
+  if (r === 'marking' && f.stage === 'marking' && mine) ks.push(['markFile', 'stamp', 'Mark…']);
+  if (r === 'action' && ['action', 'delegated'].includes(f.stage) && mine) ks.push(['minute', 'penLine', 'Add a minute…'], ['done', 'undo', 'Return to the Registry…']);
+  if (m.fdone && m.fdone[f.id]) return `<p class="w-done">${ic('check')} ${esc(m.fdone[f.id])}</p>`;
+  if (!ks.length) return '';
+  const open = ks.find(([k]) => wOpenForm(mi, 'v', k));
+  return `<div class="w-acts w-facts">${ks.map(([k, i, l], n) => `<button type="button" class="btn ${n ? 'btn-light' : 'btn-primary'} btn-sm" data-act="wForm" data-i="${mi}" data-ii="v" data-k="${k}">${ic(i)} ${l}</button>`).join('')}</div>${open ? wFormHTML(open[0], f.id, mi, 'v', f) : ''}`;
 }
 
 /* The + in the Q-BITS box: the same ways to upload as the Upload page, for this role */
@@ -264,7 +314,7 @@ function wFileStrip(m, mi) {
     : `<div class="w-scrollv">${docs.map(d => `<div class="w-sp"><p>Folio ${esc(d.folio)} · ${esc(d.title)}</p>${pageHTML(sel, d)}</div>`).join('')}</div>`;
   return strip + `<div class="w-viewer"><div class="w-vh"><span><b>${esc(sel.name)}</b><small>${esc(sel.ref)} · Vol. ${esc(sel.vol)} · ${plural(n, 'folio')} · ${esc((STAGES[sel.stage] || STAGES.registry).label)}</small></span>
       <span class="seg w-vseg" role="group" aria-label="View as"><button type="button" class="${flip ? '' : 'on'}" data-act="wView" data-i="${mi}" data-v="scroll">${ic('scrollDown')} Scroll</button><button type="button" class="${flip ? 'on' : ''}" data-act="wView" data-i="${mi}" data-v="flip">${ic('book')} Flip</button></span>
-      <a class="btn btn-primary btn-sm" href="#/file/${sel.id}">${ic('folder')} Go to file</a></div>${body}</div>`;
+      </div>${wFileActs(sel, m, mi)}${body}<a class="w-later" href="#/file/${sel.id}">${ic('folder')} Open this file in the system</a></div>`;
 }
 /* drag the file strip with a mouse; a drag is not a click */
 let wDrag = null;
@@ -324,6 +374,24 @@ const wScroll = () => setTimeout(() => { const t = $('#w-thread'); if (t) { t.la
 Object.assign(ACT, {
   wGo: () => { go('#/'); },
   wPrompt: el => wRun(el.dataset.q),
+  wForm: el => { const k = el.dataset.k; ui.welcome.form = k ? wFormKey(el.dataset.i, el.dataset.ii, k) : null; wMsgSet(el.dataset.i, () => {}); setTimeout(() => $('.w-form textarea, .w-form select')?.focus(), 30); },
+  wRead: el => wMsgSet(el.dataset.i, m => { const x = m.items[+el.dataset.ii]; x.reading = !x.reading; }),
+  wQuick: el => { const k = el.dataset.k, id = el.dataset.id; let done = '';
+    if (k === 'approve') { wDo('apDecide', { id, k: 'approved' }); done = 'Approved. The officer has been told.'; }
+    if (k === 'grant') { wDo('accessDecide', { id, v: 'approved' }); done = 'Access granted.'; }
+    if (k === 'decline') { wDo('accessDecide', { id, v: 'declined' }); done = 'Declined. The officer has been told.'; }
+    if (k === 'hand') { wDo('dhHand', { id }); done = 'Handed to the Head of HR Records.'; }
+    wMsgSet(el.dataset.i, m => { m.items[+el.dataset.ii].done = done; }); logAct(done, '#/home', 'check'); },
+  wSubmit: el => { const k = el.dataset.k, id = el.dataset.id, mi = el.dataset.i, ii = el.dataset.ii; let done = '';
+    if (k === 'markLetter') { if (!val('lm-ins')) return need('lm-ins', 'Instruction'); const to = val('lm-to'); wDo('letterMark', { id }); done = `Marked to ${person(to).fullName || person(to).name}, signed and sent back to the Registry.`; }
+    if (k === 'reject') { if (!val('ap-note')) { const e = $('#ap-err'); e.textContent = 'Write why you are rejecting it, so the officer knows what to change.'; e.hidden = false; return; } wDo('apDecide', { id, k: 'rejected' }); done = 'Sent back with your comment.'; }
+    if (k === 'missing') { if (!val('dm-note')) { const e = $('#dm-err'); e.textContent = 'Say where you looked.'; e.hidden = false; return; } wDo('dhMissingOk', { id }); done = 'Marked missing. The Head of HR Records can see it.'; }
+    if (k === 'markFile') { if (!val('mk-ins')) return need('mk-ins', 'Instruction'); const to = val('mk-to'); wDo('confirmMark', { id }); done = `Marked to ${person(to).fullName || person(to).name} and returned to the Registry.`; }
+    if (k === 'sendFile') { const to = val('sd-to'); wDo('confirmSend', { id }); done = `Sent to ${person(to).fullName || person(to).name}.`; }
+    if (k === 'minute') { const t = need('wm-text', 'Minute'); if (!t) return; const f = getFile(id); addMinute(f, [...liveDocs(f)].sort(byFolio).pop(), t, meId()); f.updated = now(); save(); toast('Minute added.'); ui.welcome.form = null; wMsgSet(mi, () => {}); logAct('Added a minute', '#/home', 'penLine'); return; }
+    if (k === 'done') { if (!val('dn-note')) return need('dn-note', 'Closing minute'); wDo('confirmDone', { id }); done = 'Returned to the Registry.'; }
+    ui.welcome.form = null;
+    wMsgSet(mi, m => { if (ii === 'v') (m.fdone = m.fdone || {})[id] = done; else m.items[+ii].done = done; }); logAct(done, '#/home', 'check'); },
   wPickDoc: el => { const c = curChat(); if (!c) return; const f = getFile(el.dataset.f), d = f && f.docs.find(x => x.id === el.dataset.d); if (!d) return;
     c.msgs.push({ who: 'ai', text: `“${d.title}” is folio ${d.folio} in the file ${f.name}.`, doc: [f.id, d.id] }); save(); render(); wScroll(); },
   wPickFile: el => wMsgSet(el.dataset.i, m => { m.sel = m.sel === el.dataset.id ? null : el.dataset.id; m.pg = 0; }),

@@ -3616,3 +3616,18 @@ button.w-card { font: inherit; text-align: left; cursor: pointer; }
 .w-av-search { width: 46px; margin-top: -6px; }
 @media (max-width: 640px) { .w-m-search { right: 44px; width: 64px; } }
 @media (prefers-reduced-motion: reduce) { .w-m-rest, .w-m-search { transition: opacity .2s; transform: none !important; } }
+/* Work inside the chat: task rows, inline forms, "open in the system" last */
+.w-tasks { display: grid; gap: 10px; margin-top: 12px; }
+.w-task { display: flex; gap: 12px; padding: 14px; border-radius: 18px; background: rgba(255,255,255,.88); border: 1px solid rgba(0,127,123,.14); box-shadow: 0 6px 16px rgba(4,48,46,.07); animation: wUp .35s cubic-bezier(.2,.8,.2,1) both; }
+.w-task > .w-ic { display: grid; place-items: center; width: 38px; height: 38px; flex: none; border-radius: 12px; background: rgba(0,127,123,.1); color: #007F7B; }
+.w-task > .w-ic svg { width: 18px; height: 18px; }
+.w-task-b { flex: 1; min-width: 0; display: grid; gap: 2px; } .w-task-b b { font-size: 14.5px; } .w-task-b small { font-size: 12.5px; color: var(--ink-2); }
+.w-task .w-acts { margin-top: 8px; }
+.w-task.done { background: rgba(232,247,239,.9); border-color: rgba(30,140,90,.25); } .w-task.done > .w-ic { background: rgba(30,140,90,.12); color: #1b7a4f; }
+.w-done { display: flex; align-items: center; gap: 6px; margin: 6px 0 0; font-size: 13.5px; font-weight: 600; color: #1b7a4f; } .w-done svg { width: 16px; height: 16px; }
+.w-form { margin-top: 10px; padding: 12px; border-radius: 16px; background: rgba(0,127,123,.05); border: 1px solid rgba(0,127,123,.14); display: grid; gap: 10px; animation: wUp .25s cubic-bezier(.2,.8,.2,1); }
+.w-form .field { margin: 0; } .w-form .err { margin: 0; color: #c0392b; font-size: 13px; }
+.w-read { margin-top: 10px; max-width: 420px; } .w-read .anno { display: none; }
+.w-later { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; font-size: 13px; font-weight: 600; color: var(--ink-2); text-decoration: none; }
+.w-later:hover { color: #007F7B; } .w-later svg { width: 15px; height: 15px; }
+.w-facts { margin: 0 0 12px; }
