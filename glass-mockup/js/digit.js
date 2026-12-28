@@ -137,3 +137,4 @@ Object.assign(ACT, {
   hoNotHere: el => { const h = S.handovers.find(x => x.id === el.dataset.id); h.status = 'DISPUTED'; h.disputed = now(); save(); render(); toast(`${person(h.by).fullName || person(h.by).name} is told you don't have the file.`); },
 });
 if (typeof LIVE_ROUTES === 'object') LIVE_ROUTES.digit = viewDigit;
+ensureDigit();   /* run once digit.js has loaded (the timer in hr.js can fire before this file arrives) */

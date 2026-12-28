@@ -49,7 +49,8 @@ function wSearch(q) {
     .map(f => ({ kind: f.personnel ? 'Personnel file' : 'File', icon: 'folder', title: f.name, sub: `${f.ref} · Vol. ${f.vol} · ${liveDocs(f).length} folios`, go: `#/file/${f.id}`, file: f }));
   const docs = role() === 'digit' || !t ? [] : S.files.flatMap(f => liveDocs(f).filter(d => (d.title + ' ' + (d.from || '') + ' ' + (d.senderRef || '')).toLowerCase().includes(t)).map(d => ({ kind: 'Document', icon: 'file', title: d.title, sub: `Folio ${d.folio} in ${f.name}${d.from ? ' · from ' + d.from : ''}`, go: `#/file/${f.id}/doc/${d.id}`, pick: [f.id, d.id] })));
   const letters = role() === 'digit' || !t ? [] : (S.letters || []).filter(l => (l.title + ' ' + l.from + ' ' + l.senderRef).toLowerCase().includes(t)).map(l => ({ kind: 'Letter', icon: 'mail', title: l.title, sub: `${l.from} · Ref ${l.senderRef}`, go: typeof letterOpen === 'function' ? letterOpen(l) : '#/correspondence' }));
-  return [...files.slice(0, 10), ...letters.slice(0, 3), ...docs.slice(0, 6)];
+  wSearch.total = files.length;
+  return [...files.slice(0, 40), ...letters.slice(0, 3), ...docs.slice(0, 6)];
 }
 
 /* ---------- Activity log: screens opened and main buttons pressed (shown in History) ---------- */
@@ -218,7 +219,8 @@ function wAnswer(q, c) {
   if (docs.length === 1 && (!files.length || wantDoc)) { const [fid, did] = docs[0].pick, f = getFile(fid), d = f.docs.find(x => x.id === did);
     return { text: `I found one document: “${d.title}”. It is folio ${d.folio} in the file ${f.name}.`, doc: [fid, did], items: letters, follow }; }
   if (docs.length > 1 && (!files.length || wantDoc)) return { text: `I found ${docs.length} documents for “${q}”. Pick one to see it and the file it is in.`, items: [...docs, ...letters], follow };
-  if (files.length) return { text: bare ? `Here are your files. Drag through them and pick one to look inside.` : files.length === 1 ? `I found the file ${files[0].file.name}.` : `I found ${files.length} files for “${q}”. Drag through them and pick one to look inside.`,
+  const tot = wSearch.total || files.length, more = tot > files.length ? ` Showing the first ${files.length} – add more of the subject or reference to narrow it down.` : '';
+  if (files.length) return { text: (bare ? `You have ${tot.toLocaleString()} files. Drag through them and pick one to look inside.` : files.length === 1 ? `I found the file ${files[0].file.name}.` : `I found ${tot.toLocaleString()} files for “${q}”. Drag through them and pick one to look inside.`) + more,
     files: files.map(x => x.file.id), sel: files.length === 1 ? files[0].file.id : null, view: 'scroll', pg: 0, items: [...docs, ...letters, ...others], follow };
   return { text: items.length ? `I found ${items.length} ${items.length === 1 ? 'match' : 'matches'} for “${q}”.` : `I couldn't find anything for “${q}”. Try a subject, a reference number or a P/NO.`, items, follow };
 }
@@ -240,7 +242,7 @@ function wMsg(m) {
 
 /* ---------- Uploading inside the chat: pick, Q-BITS reads it, you check the details, save ---------- */
 function wEnsureChat(title) { let c = curChat(); if (!c) { c = { id: nid('wc'), title, at: new Date().toISOString(), msgs: [] }; wChats().unshift(c); ui.welcome.chatId = c.id; } return c; }
-function wUplSync(u) { $$('.w-upl [data-m]').forEach(el => { const [n, k] = el.dataset.m.split(':'); if (u.metas[+n]) u.metas[+n][k] = el.value; }); const fs = $('#wu-file'); if (fs) u.fileId = fs.value; const st = $('#wu-stamp'); if (st) u.stamp = st.checked; }
+function wUplSync(u) { $$('.w-upl [data-m]').forEach(el => { const [n, k] = el.dataset.m.split(':'); if (u.metas[+n]) u.metas[+n][k] = el.value; }); const fs = $('#wu-file'); if (fs) u.fileId = fs.value; }
 function wUplPanel() {
   const u = ui.welcome?.upl; if (!u) return '';
   const tabs = wUploads().filter(([k]) => ['single', 'bulk', 'email'].includes(k));
@@ -257,22 +259,32 @@ function wUplPanel() {
   } else {
     const conf = m => CONF_LEVELS.map(c => `<option ${m.confidentiality_level === c ? 'selected' : ''}>${c}</option>`).join('');
     const files = S.files.filter(ff => !ff.draft && ff.state !== 'Disposed' && !isFull(ff));
-    body = u.metas.map((m, n) => `<div class="w-meta"><p class="w-meta-s">${ic('sparkles')} ${esc(m._summary)} <span>OCR ${m._ocr}%</span></p>
+    body = u.metas.map((m, n) => `<div class="w-meta w-meta2"><div class="w-prevcol">${wUplPreview(u, n, m)}</div><div class="w-meta-r"><p class="w-meta-s">${ic('sparkles')} ${esc(m._summary)} <span>OCR ${m._ocr}%</span></p>
         <div class="w-meta-g">
           <div class="field wide"><label>Subject <span class="req">*</span></label><input class="input" data-m="${n}:subject" value="${esc(m.subject)}"></div>
-          <div class="field"><label>From</label><input class="input" data-m="${n}:source_name" value="${esc(m.source_name)}"></div>
+          <div class="field"><label>From</label><input class="input" data-m="${n}:source_name" value="${esc(m.source_name)}" placeholder="Who sent it"></div>
           <div class="field"><label>Their reference</label><input class="input" data-m="${n}:sender_ref_no" value="${esc(m.sender_ref_no)}"></div>
           <div class="field"><label>Dated</label><input class="input" type="date" data-m="${n}:sender_ref_date" value="${esc(m.sender_ref_date)}"></div>
           <div class="field"><label>Received <span class="req">*</span></label><input class="input" type="date" data-m="${n}:date_received" value="${esc(m.date_received)}"></div>
           <div class="field"><label>Confidentiality</label><select class="select" data-m="${n}:confidentiality_level">${conf(m)}</select></div>
-        </div></div>`).join('')
+        </div></div></div>`).join('')
       + `<div class="w-meta-g w-meta-dest"><div class="field wide"><label for="wu-file">Where does it go?</label><select class="select" id="wu-file"><option value="">A new letter in the Inward Register (send for marking later)</option>${files.map(ff => `<option value="${ff.id}" ${u.fileId === ff.id ? 'selected' : ''}>Into ${esc(ff.name)} – ${esc(ff.ref)}</option>`).join('')}</select></div>
-        <label class="w-chk"><input type="checkbox" id="wu-stamp" ${u.stamp ? 'checked' : ''}> Put the Registry stamp on it (needed before it goes for marking)</label></div>`
+        <p class="w-hint">${u.fileId ? 'Filed straight into the file as the next folio.' : u.stamp ? 'Stamped – it can go to the Marking Officer once saved.' : 'It needs the Registry stamp before it can go for marking. Press Stamp on the preview.'}</p></div>`
       + `<div class="w-acts"><button type="button" class="btn btn-primary btn-sm" data-act="wUplSave">${ic('check')} Save ${u.files.length > 1 ? plural(u.files.length, 'document') : ''}</button><button type="button" class="btn btn-light btn-sm" data-act="wUplClose">Cancel</button></div>`;
   }
   return `<section class="w-upl" aria-label="Upload">${head}${body}${u.err ? `<p class="w-upl-err" role="alert">${esc(u.err)}</p>` : ''}</section>`;
 }
-function wAddFiles(list) { const u = ui.welcome?.upl; if (!u || !list?.length) return; const arr = [...list].map(x => ({ id: nid('up'), name: x.name, kb: Math.max(1, Math.round(x.size / 1024)) }));
+function wUplPreview(u, n, m) {
+  const x = u.files[n], o = wObj[x.id], stamp = u.stamp && !u.fileId ? `<div class="w-stampmark" aria-label="Registry stamp"><b>REGISTRY</b><span>RECEIVED</span><span>${esc(fmtDay(m.date_received || new Date().toISOString()))}</span><small>STATE DEPT. FOR MEDICAL SERVICES</small></div>` : '';
+  let pg;
+  if (o && /pdf/.test(o.type)) pg = `<iframe class="w-prev-f" src="${o.url}#toolbar=0&navpanes=0&view=FitH" title="Preview of ${esc(x.name)}"></iframe>`;
+  else if (o && /^image\//.test(o.type)) pg = `<img class="w-prev-f" src="${o.url}" alt="Preview of ${esc(x.name)}">`;
+  else if (/\.(xlsx|xls|csv)$/i.test(x.name)) pg = `<div class="w-prev-x">${ic('file')}<b>${esc(x.name)}</b><small>Spreadsheet · opens in the file viewer once saved</small></div>`;
+  else pg = `<div class="page"><div class="content">${tplHTML('letter', { ref: m.sender_ref_no, date: (m.sender_ref_date || '') + 'T09:00:00', to: 'The Principal Secretary, State Department for Medical Services', subject: (m.subject || '').toUpperCase(), body: toParas(LOREM), signer: { name: m.source_name || 'The sender', title: '' }, signed: false, org: m.source_name || '' })}</div></div>`;
+  return `<div class="w-prev">${pg}${stamp}</div><div class="w-prev-acts"><span class="w-prev-n" title="${esc(x.name)}">${ic('file')} ${esc(x.name)}</span>${u.fileId ? '' : `<button type="button" class="btn ${u.stamp ? 'btn-light' : 'btn-primary'} btn-sm" data-act="wUplStamp">${ic('stamp')} ${u.stamp ? 'Remove stamp' : 'Stamp'}</button>`}</div>`;
+}
+const wObj = {};   /* preview links for files picked on this device (not saved) */
+function wAddFiles(list) { const u = ui.welcome?.upl; if (!u || !list?.length) return; const arr = [...list].map(x => { const id = nid('up'); try { wObj[id] = { url: URL.createObjectURL(x), type: x.type }; } catch (e) {} return { id, name: x.name, kb: Math.max(1, Math.round(x.size / 1024)) }; });
   u.files = u.tab === 'bulk' ? [...u.files, ...arr] : arr.slice(0, 1); u.err = ''; render(); }
 document.addEventListener('change', e => { if (e.target.id === 'wu-in') wAddFiles(e.target.files);
   if (e.target.dataset?.change === 'wMailPick') { const u = ui.welcome.upl, m = MAILBOX.find(x => x.id === e.target.value); u.files = e.target.checked ? [...u.files, { id: m.id, name: m.att, kb: 180 }] : u.files.filter(x => x.id !== m.id); u.err = ''; render(); } });
@@ -280,6 +292,7 @@ document.addEventListener('dragover', e => { if (e.target.closest?.('.w-upl-drop
 document.addEventListener('dragleave', e => { e.target.closest?.('.w-upl-drop')?.classList.remove('over'); });
 document.addEventListener('drop', e => { if (e.target.closest?.('.w-upl-drop')) { e.preventDefault(); wAddFiles(e.dataTransfer.files); } });
 document.addEventListener('input', e => { if (e.target.closest?.('.w-upl') && e.target.dataset.m) wUplSync(ui.welcome.upl); });
+document.addEventListener('change', e => { if (e.target.id === 'wu-file') { const u = ui.welcome.upl; wUplSync(u); render(); } });
 
 /* Opening a personnel file in the chat (Head of HR Records) */
 function wPfForm(m, mi) {
@@ -384,7 +397,7 @@ const wFileCard = (f, m, mi) => fileCard(f)
   .replace(/<button class="star[^"]*"[\s\S]*?<\/button>/, '').replace(/<button class="menu"[\s\S]*?<\/button>/, '');
 function wFileStrip(m, mi) {
   const fs = m.files.map(getFile).filter(Boolean), sel = m.sel && getFile(m.sel);
-  const strip = `<div class="w-strip" role="listbox" aria-label="Files – drag to see more">${fs.map(f => wFileCard(f, m, mi)).join('')}</div>
+  const strip = `<div class="w-strip ${fs.length > 4 ? 'two' : ''}" role="listbox" aria-label="Files – drag to see more">${fs.map(f => wFileCard(f, m, mi)).join('')}</div>
     ${fs.length > 1 ? `<p class="w-strip-hint">${ic('swap')} Drag or scroll sideways · tap a file to look inside</p>` : ''}`;
   if (!sel) return strip;
   const docs = liveDocs(sel).slice().sort(byFolio), n = docs.length, pg = Math.min(m.pg || 0, Math.max(0, n - 1)), flip = m.view === 'flip';
@@ -426,7 +439,7 @@ function viewWelcome() {
       <div class="w-start"><div class="w-start-h">${ic('sparkles')} Start here</div>
         <div class="w-chips">${wPrompts().map(([i, l, d]) => `<button class="w-chip" data-act="wPrompt" data-q="${esc(l)}"><span class="w-ic">${ic(i)}</span><span><b>${esc(l)}</b><small>${esc(d)}</small></span></button>`).join('')}</div></div>
     </section>`;
-  const thread = chat ? `<section class="w-chat"><div class="w-chat-h"><span>Hello, ${esc(first)} ${roleTag}</span><button class="w-clear" data-act="wNew">${ic('plus')} New chat</button></div>
+  const thread = chat ? `<section class="w-chat"><div class="w-chat-h"><button class="w-clear w-newchat" data-act="wNew">${ic('plus')} New chat</button></div>
       <div class="w-thread" id="w-thread">${chat.msgs.map(wMsg).join('')}${wUplPanel()}</div>${seat}</section>` : '';
   const hist = `<aside class="w-hist ${W.hist ? 'open' : ''}" aria-label="History">
       <button class="w-hist-t" data-act="wHist" aria-expanded="${W.hist}" title="${W.hist ? 'Collapse history' : 'Show history'}">${ic(W.hist ? 'chevR' : 'clock')}<span>${W.hist ? 'Hide' : 'History'}</span></button>
@@ -435,7 +448,7 @@ function viewWelcome() {
         </div></aside>`;
   const busy = !!(chat && chat.msgs.some(m => m.thinking));
   return `<div class="welcome${anim ? ' w-anim' : ''}${chat ? ' has-chat' : ''}${W.hist ? ' hist-open' : ''}${busy ? ' w-busy' : ''}${W.idle && !busy ? ' w-idle' : ''}">
-    <header class="w-top"><button class="ph-ic menu-toggle w-menu" data-act="openNav" aria-label="Open menu">${ic('menu')}</button><div class="w-brand"><img src="assets/coat-of-arms.png" alt="Republic of Kenya" width="44" height="40"><span><b>Ministry of Health</b><small>Q-BITS EDRMS</small></span></div>
+    <header class="w-top">${chat ? `<div class="w-top-hello">Hello, ${esc(first)} ${roleTag}</div>` : ''}<div class="w-brand" ${chat ? 'hidden' : ''}><img src="assets/coat-of-arms.png" alt="Republic of Kenya" width="44" height="40"><span><b>Ministry of Health</b><small>Q-BITS EDRMS</small></span></div>
       <div class="w-top-r"><div class="ph-icons w-icons"><button class="ph-ic" data-act="openNotifs" aria-label="Notifications">${ic('bell')}${unread() ? `<span class="badge">${unread()}</span>` : ''}</button></div><button class="btn w-sys" data-act="wGo">${ic('grid')} Go to system</button><button class="avatar-btn" data-act="acctMenu" aria-label="Account">${avatar(meId())}</button></div></header>
     <div class="w-body"><div class="w-mainc">${chat ? thread : hero}</div>${hist}</div>
   </div>`;
@@ -490,8 +503,9 @@ Object.assign(ACT, {
   wPlus: () => wPlusMenu($('.w-upmenu')?.hidden !== false),
   wUpload: el => { const k = el.dataset.k; wPlusMenu(false);
     if (k === 'officers' || k === 'outside') { const c = wEnsureChat('Upload'); c.msgs.push({ who: 'ai', text: k === 'officers' ? 'Correspondence from officers is recorded against what each officer wrote, in its own register. That register is not wired into Q-BITS yet, so open it in the system to record these.' : 'Letters from SAGAs are recorded in their own register with the agency details. That register is not wired into Q-BITS yet, so open it in the system to record them.', items: [{ kind: 'Go to', icon: k === 'officers' ? 'users' : 'globe', title: k === 'officers' ? 'From officers' : 'From SAGAs', sub: 'Record them in the system', go: k === 'officers' ? '#/fromofficers' : '#/fromsagas' }] }); save(); render(); wScroll(); return; }
-    ui.welcome.upl = { tab: k, step: 'pick', files: [], metas: [], fileId: '', stamp: true, err: '' }; render();
+    ui.welcome.upl = { tab: k, step: 'pick', files: [], metas: [], fileId: '', stamp: false, err: '' }; render();
     setTimeout(() => $('.w-upl')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60); },
+  wUplStamp: () => { const u = ui.welcome.upl; wUplSync(u); u.stamp = !u.stamp; render(); },
   wUplClose: () => { ui.welcome.upl = null; render(); },
   wUplTab: el => { Object.assign(ui.welcome.upl, { tab: el.dataset.k, files: [], err: '' }); render(); },
   wUplRemove: el => { const u = ui.welcome.upl; u.files.splice(+el.dataset.n, 1); render(); },

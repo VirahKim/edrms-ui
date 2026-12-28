@@ -8,6 +8,16 @@ It is plain HTML, CSS and JavaScript with no build step. Fonts and the screen-ca
 
 ## What's in it
 
+### Round 3
+- The Q-BITS page has no side menu again. In a chat, "Hello, John · Registry Officer" sits in the header row with the icons; **New chat** sits under it, in line with History and the same size.
+- System header: the long **Q-BITS AI** button comes first, before Search. On phones it is in the "more" menu with the darker side-panel look.
+- Upload tabs (Upload page and the Q-BITS upload panel) scroll sideways on small screens, like My Queue's tabs.
+- Registries & Files: one **Filter** button (shows how many filters are on) opens Sort, Show, Stage and Registry; **Clear filters** and **Done**. Files show 60 at a time with **Show more**.
+- Upload in Q-BITS shows the document on the left (your PDF or photo itself; a letter preview for email attachments) and the details on the right. **Stamp** puts the Registry stamp on the preview; a letter still needs it before it can go for marking.
+- No star icons anywhere: the AI icon is now the Q-BITS mark.
+- Searching by reference in Q-BITS (e.g. "SDMS/ADM") finds every matching file; with many results the cards are smaller and in two rows, showing the first 40 with the total.
+- About 2,000 more files (`js/bulk.js`): 1,650 in the Main Registry built from the State Department file plan (by year, county and volume) and 400 HR personnel files.
+
 ### Q-BITS page, round 2
 - Lands on Q-BITS after sign-in with the side menu shown collapsed (expand it with its button; it collapses again next time you come back).
 - Background: the teal mountains drifting slowly, so the glass panels show through.

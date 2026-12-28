@@ -91,7 +91,7 @@ const ICONS = {
   info: '<circle cx="12" cy="12" r="10"/><path d="M10.5 11.5H12v5"/><path d="M10 16.5h4"/><path d="M12 7.6h.01"/>',
   scan: '<rect x="2.5" y="2.5" width="19" height="19" rx="4.5"/><path d="M7 10V8a1 1 0 0 1 1-1h2M14 7h2a1 1 0 0 1 1 1v2M17 14v2a1 1 0 0 1-1 1h-2M10 17H8a1 1 0 0 1-1-1v-2"/>',
   chat: '<path d="M7 18.5 4.5 21v-3.2A3 3 0 0 1 3 15.2V6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v9.2a3 3 0 0 1-3 3Z"/>',
-  sparkles: '<path d="M14.5 3c.6 3.6 2.4 5.4 6 6-3.6.6-5.4 2.4-6 6-.6-3.6-2.4-5.4-6-6 3.6-.6 5.4-2.4 6-6Z"/><path d="M6 13.5c.35 2.1 1.4 3.15 3.5 3.5-2.1.35-3.15 1.4-3.5 3.5-.35-2.1-1.4-3.15-3.5-3.5 2.1-.35 3.15-1.4 3.5-3.5Z"/>',
+  sparkles: '<path d="M10.6 19.5H3.5v-15h8.6v7.2"/><circle cx="15.2" cy="11.6" r="3.1"/><path d="M13.4 4.5h7.1v15h-8.6v-7.9"/><circle cx="8.8" cy="11.6" r="3.1"/>',   /* the Q-BITS mark (no stars in the system) */
   share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4"/><path d="m15.4 6.5-6.8 4"/>',
   pin: '<path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/>',
   bellOff: '<path d="M8.7 3A6 6 0 0 1 18 8a21.3 21.3 0 0 0 .6 5"/><path d="M17 17H3s3-2 3-9a4.67 4.67 0 0 1 .3-1.7"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="m2 2 20 20"/>',
@@ -430,9 +430,8 @@ function render() {
     case 'settings': view = viewSettings(q); nav = 'settings'; break;
     default: if (LIVE_ROUTES[parts[0]]) { view = LIVE_ROUTES[parts[0]](q); nav = parts[0]; } else view = viewDashboard();
   }
-  if (innerWidth > 920) { let pref = false; try { pref = localStorage.getItem('edrms-side-mini') === '1'; } catch (e) {} document.body.classList.toggle('side-mini', parts[0] === 'home' ? !ui.homeExpand : pref); }
   document.body.classList.toggle('on-home', parts[0] === 'home');
-  root.innerHTML = parts[0] === 'home' ? `<div class="app welcome-app">${sidebar('ai')}<main class="main">${view}</main></div>` : parts.length ? `<div class="app">${sidebar(nav)}<main class="main">${view}</main></div>` : `<div class="app no-side"><main class="main">${view}</main></div>`;
+  root.innerHTML = parts[0] === 'home' ? `<div class="app no-side welcome-app"><main class="main">${view}</main></div>` : parts.length ? `<div class="app">${sidebar(nav)}<main class="main">${view}</main></div>` : `<div class="app no-side"><main class="main">${view}</main></div>`;
 
   const path = location.hash;
   if (path !== lastPath) { lastPath = path; window.scrollTo(0, 0); }
@@ -594,8 +593,8 @@ function topNav() {
    then the page title, its details and its buttons on the page itself, in dark text. */
 function pageHead({ crumbs = [], title, sub = '', lead = '', right = '', back = null, meta = '', hero = '' }) {
   const icons = `<div class="ph-icons">
+        <a class="qb-side-ai ph-ai" href="#/home" title="Q-BITS AI"><span class="qb-side-ai__rim" aria-hidden="true"></span>${QB_MARK('qb-side-ai__mark')}<span class="qb-side-ai__label">Q-BITS AI</span></a>
         <button class="ph-ic" data-act="palette" aria-label="Search">${ic('search')}</button>
-        <a class="ph-ic ph-qb" href="#/home" aria-label="Q-BITS AI" title="Q-BITS AI">${QB_MARK('ph-qb__m')}</a>
         <button class="ph-ic" data-act="openNotifs" aria-label="Notifications">${ic('bell')}${unread() ? `<span class="badge">${unread()}</span>` : ''}</button>
         <button class="ph-ic ph-more" data-act="iconMenu" aria-haspopup="menu" aria-expanded="false" aria-label="More: search, tasks, messages and notifications">${ic('more')}</button>
       <button class="ph-ic me" data-act="acctMenu" aria-haspopup="menu" aria-expanded="false" aria-label="Account: ${esc(me().name)}" title="${esc(me().name)}">${avatar(meId())}</button>
@@ -921,18 +920,16 @@ function viewFiles(q) {
   }) + `
     <div class="files-toolbar glass">
       <label class="input-icon">${ic('search')}<input class="input" id="files-q" value="${esc(F.q)}" placeholder="Search any letter or file in all registries - subject, reference, folio, sender…" data-input="filesQuery"><span class="sr">Search files</span></label>
-      <label class="lbl-select">${ic('sortUD')} Sort<select data-change="filesSort" aria-label="Sort files">${[['recent', 'Most recent'], ['oldest', 'Oldest'], ['size_desc', 'Size – largest'], ['size_asc', 'Size – smallest'], ['name', 'Name A–Z']].map(([k, l]) => `<option value="${k}" ${F.sort === k ? 'selected' : ''}>${l}</option>`).join('')}${F.sort.startsWith('col:') ? `<option selected value="${F.sort}">Column: ${COLS.find(c => c[0] === F.sort.split(':')[1])[1]}</option>` : ''}</select></label>
-      <label class="lbl-select">${ic('filter')} Show<select data-change="filesShow" aria-label="Show">${[['all', 'Files & registries'], ['files', 'Files only'], ['registries', 'Registries only'], ['starred', 'Starred files'], ['drafts', `Draft files (${S.files.filter(f => f.draft).length})`]].map(([k, l]) => `<option value="${k}" ${F.show === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
-      <label class="lbl-select">${ic('clock')} Stage<select data-change="filesLife" aria-label="Lifecycle stage">${[['all', 'All stages'], ...LIFE.map(x => [x, x])].map(([k, l]) => `<option value="${k}" ${(F.life || 'all') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
-      <label class="lbl-select">${ic('building')}<select data-change="filesReg" aria-label="Registry"><option value="all">All registries</option>${REGISTRIES.map(r => `<option value="${r.id}" ${F.reg === r.id ? 'selected' : ''}>${r.name}</option>`).join('')}</select></label>
+      <button type="button" class="btn btn-glass f-filter-btn ${F.fopen ? 'on' : ''}" data-act="filesFilter" aria-expanded="${!!F.fopen}">${ic('filter')} Filter${(() => { const n = [F.sort && F.sort !== 'recent', F.show && F.show !== 'all', F.life && F.life !== 'all', F.reg !== 'all'].filter(Boolean).length; return n ? `<span class="count">${n}</span>` : ''; })()}</button>
       <div class="seg icons" role="group" aria-label="View">${[['grid', 'gridView', 'Grid view'], ['list', 'list', 'List view']].map(([k, i, l]) => `<button class="${F.view === k ? 'on' : ''}" data-act="filesView" data-k="${k}" aria-label="${l}" title="${l}">${ic(i)}</button>`).join('')}</div>
     </div>
+    ${F.fopen ? `<div class="f-filter-panel glass"><label class="lbl-select">${ic('sortUD')} Sort<select data-change="filesSort" aria-label="Sort files">${[['recent', 'Most recent'], ['oldest', 'Oldest'], ['size_desc', 'Size – largest'], ['size_asc', 'Size – smallest'], ['name', 'Name A–Z']].map(([k, l]) => `<option value="${k}" ${F.sort === k ? 'selected' : ''}>${l}</option>`).join('')}${F.sort.startsWith('col:') ? `<option selected value="${F.sort}">Column: ${COLS.find(c => c[0] === F.sort.split(':')[1])[1]}</option>` : ''}</select></label><label class="lbl-select">${ic('filter')} Show<select data-change="filesShow" aria-label="Show">${[['all', 'Files & registries'], ['files', 'Files only'], ['registries', 'Registries only'], ['starred', 'Starred files'], ['drafts', `Draft files (${S.files.filter(f => f.draft).length})`]].map(([k, l]) => `<option value="${k}" ${F.show === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label><label class="lbl-select">${ic('clock')} Stage<select data-change="filesLife" aria-label="Lifecycle stage">${[['all', 'All stages'], ...LIFE.map(x => [x, x])].map(([k, l]) => `<option value="${k}" ${(F.life || 'all') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label><label class="lbl-select">${ic('building')}<select data-change="filesReg" aria-label="Registry"><option value="all">All registries</option>${REGISTRIES.map(r => `<option value="${r.id}" ${F.reg === r.id ? 'selected' : ''}>${r.name}</option>`).join('')}</select></label><div class="f-filter-f"><button class="btn btn-light btn-sm" data-act="filesFilterReset">Clear filters</button><button class="btn btn-primary btn-sm" data-act="filesFilter">Done</button></div></div>` : ''}
     ${showRegs ? `<div class="section-h"><h2>Registries</h2><span class="n">${regs.length}</span>${F.reg !== 'all' ? `<div class="right"><button class="btn btn-glass btn-sm" data-act="pickReg" data-id="all">${ic('folders')} View all registries</button></div>` : ''}</div>${F.view === 'grid' ? regsGrid : regsList}` : ''}
     ${letters.length && showFiles ? `<div class="section-h"><h2>Letters</h2><span class="n">${letters.length}</span></div>
       <div class="results" style="margin-bottom:28px">${letters.slice(0, 10).map(({ f, d }) => `<a class="result card" href="#/file/${f.id}/doc/${d.id}"><span class="pg">${ic('file')}</span><div><b>${esc(d.title)}</b><small>Folio ${esc(d.folio)} · ${esc(d.from)} · in <b style="display:inline">${esc(f.name)}</b></small></div><small class="mono" style="margin-left:auto">${esc(d.edms)}</small></a>`).join('')}</div>` : ''}
     ${showFiles ? `<div class="section-h"><h2>${F.show === 'drafts' ? 'Draft files' : F.reg === 'all' ? 'Files' : esc(regName(F.reg))}</h2><span class="n">${files.length}</span>
       ${F.reg !== 'all' && !showRegs ? `<div class="right"><button class="btn btn-glass btn-sm" data-act="pickReg" data-id="all">${ic('x')} All registries</button></div>` : ''}</div>
-      ${files.length ? (F.view === 'grid' ? `<div class="fgrid">${files.map(fileCard).join('')}</div>` : filesTable(files)) : `<div class="card empty">${F.show === 'drafts' ? 'No draft files. Use <b>Save as draft</b> in New File to keep one for later.' : 'No files match.'}</div>`}` : ''}`;
+      ${files.length ? (F.view === 'grid' ? `<div class="fgrid">${files.slice(0, F.limit || 60).map(fileCard).join('')}</div>` : filesTable(files.slice(0, F.limit || 60))) + (files.length > (F.limit || 60) ? `<div class="more-row"><button class="btn btn-glass" data-act="filesMore">${ic('chevD')} Show more – ${plural(Math.min(60, files.length - (F.limit || 60)), 'file')} of ${files.length - (F.limit || 60)} left</button></div>` : '') : `<div class="card empty">${F.show === 'drafts' ? 'No draft files. Use <b>Save as draft</b> in New File to keep one for later.' : 'No files match.'}</div>`}` : ''}`;
 }
 
 /* ==========================================================================
@@ -2707,14 +2704,13 @@ const ACT = {
   closeNav: () => {
     if (innerWidth <= 920) { document.body.classList.remove('nav-open'); return; }
     const mini = document.body.classList.toggle('side-mini');
-    if (parseHash().parts[0] === 'home') { ui.homeExpand = !mini; return; }   /* Q-BITS page starts collapsed; this choice lasts until you leave it */
     try { localStorage.setItem('edrms-side-mini', mini ? '1' : '0'); } catch (e) { /* storage blocked */ }
   },
   palette: () => paletteModal(),
   openNotifs: () => notifDrawer(),
   iconMenu: el => { const m = $('#icon-menu'); if (m) { m.remove(); el.setAttribute('aria-expanded', 'false'); return; }
     const box = el.closest('.ph-icons'), z = uiZ(), r = el.getBoundingClientRect();
-    const items = [...box.querySelectorAll('.ph-ic:not(.ph-more):not(.me):not(.ph-qb)')].map(b => { const lbl = /approvals/.test(b.getAttribute('href') || '') ? 'My tasks' : (b.getAttribute('aria-label') || b.title || '').replace(/,.*$/, ''), badge = b.querySelector('.badge')?.textContent || '';
+    const items = [...box.querySelectorAll('.ph-ic:not(.ph-more):not(.me)')].map(b => { const lbl = /approvals/.test(b.getAttribute('href') || '') ? 'My tasks' : (b.getAttribute('aria-label') || b.title || '').replace(/,.*$/, ''), badge = b.querySelector('.badge')?.textContent || '';
       return `<button role="menuitem" class="t-teal" data-proxy="${[...box.children].indexOf(b)}"><span class="i">${b.querySelector('svg')?.outerHTML || ''}</span><span>${esc(lbl === 'Search' ? 'Search' : lbl)}</span>${badge ? `<span class="count">${badge}</span>` : ''}</button>`; }).join('');
     document.body.insertAdjacentHTML('beforeend', `<div id="icon-menu" class="more-menu icon-menu" role="menu" style="top:${(r.bottom + 8) / z}px;right:${Math.max(8, innerWidth - r.right) / z}px">${items}<a role="menuitem" class="qb-side-ai im-qb" href="#/home" title="Q-BITS AI"><span class="qb-side-ai__rim" aria-hidden="true"></span>${QB_MARK('qb-side-ai__mark')}<span class="qb-side-ai__label">Q-BITS AI</span></a></div>`);
     el.setAttribute('aria-expanded', 'true');
@@ -2738,6 +2734,9 @@ const ACT = {
 
   /* all files */
   pickReg: el => { const id = el.dataset.id; ui.files.reg = ui.files.reg === id || id === 'all' ? 'all' : id; if (ui.files.show === 'registries' && ui.files.reg !== 'all') ui.files.show = 'all'; render(); },
+  filesFilter: () => { ui.files.fopen = !ui.files.fopen; render(); },
+  filesFilterReset: () => { Object.assign(ui.files, { sort: 'recent', show: 'all', life: 'all', reg: 'all', limit: 60 }); render(); },
+  filesMore: () => { ui.files.limit = (ui.files.limit || 60) + 60; render(); },
   filesView: el => { ui.files.view = el.dataset.k; render(); },
   colSort: el => { const k = el.dataset.k, [, key, dir] = ui.files.sort.split(':'); ui.files.sort = `col:${k}:${key === k && dir === 'asc' ? 'desc' : 'asc'}`; render(); },
   star: (el, e) => { e.stopPropagation(); const f = getFile(el.dataset.id); f.starred = !f.starred; save(); render(); },
@@ -3218,7 +3217,7 @@ document.addEventListener('input', e => {
   const t = e.target, k = t.dataset.input;
   if (tfInput(t)) return;
   if (k === 'extQuery') { ui.extQ = t.value; const p = t.selectionStart; render(); refocus('ext-q', p); }
-  if (k === 'filesQuery') { ui.files.q = t.value; const p = t.selectionStart; render(); refocus('files-q', p); }
+  if (k === 'filesQuery') { ui.files.q = t.value; ui.files.limit = 60; const p = t.selectionStart; render(); refocus('files-q', p); }
   if (k === 'dashQ') { ui.dash.q = t.value; const p = t.selectionStart; $('#route-panel').innerHTML = routePanel(); refocus('dash-q', p); }
   if (k === 'guideQ') { ui.guideQ = t.value; const p = t.selectionStart; render(); refocus('guide-q', p); }
   if (k === 'palette') ui.paletteDraw?.(t.value);
