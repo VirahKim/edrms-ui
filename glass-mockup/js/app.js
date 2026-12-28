@@ -2451,7 +2451,7 @@ function draftModal() {
   o.addEventListener('mousedown', e => { if (e.target === o) closeModal(); });
   document.body.appendChild(o);
 }
-function myQueueFor(r) { const keep = S.session; S.session = r; const n = myQueue().length; S.session = keep; return n; }
+function myQueueFor(r) { const keep = S.session; S.session = r; try { return myQueue().length; } catch (e) { console.error(e); return 0; } finally { S.session = keep; } }
 function switchRoleModal() {
   modal(`${mHead('users', 'Switch account', 'In the live system each role is a separate login. The mockup lets you hop between them to follow a file.')}
     <div class="modal-b">${Object.entries(ACCOUNTS).map(([r, pid]) => { const p = PEOPLE[pid]; return `<button class="acct card ${role() === r ? 'on' : ''}" data-act="setRole" data-role="${r}">${avatar(pid, 'av-lg')}<div><b>${esc(p.name)}</b><br><small class="muted">${ROLE_LABEL[r]} · ${esc(p.title)}</small></div><span style="margin-left:auto" class="chip t-blue">${myQueueFor(r)} waiting</span></button>`; }).join('')}</div>

@@ -8,6 +8,18 @@ It is plain HTML, CSS and JavaScript with no build step. Fonts and the screen-ca
 
 ## What's in it
 
+### Upload inside Q-BITS
+Choosing an upload (from the **+**, or from Q-BITS's answer) opens an upload panel right below the search bar – no page change. Single document, bulk or email attachments; Q-BITS reads each one and fills in subject, sender, their reference, dates and confidentiality for you to check; choose a file to put it in or keep it as a new letter (with the Registry stamp), then **Save**. The saved letter appears in the chat with **Send for marking…**. From officers and From SAGAs still open their own registers in the system (not wired into Q-BITS yet), and Q-BITS says so.
+
+### The whole letter journey in the chat
+Registry uploads → **Send for marking…** → Principal Secretary **Mark…** → Registry "Marked letters to file" → **File it…** → **Send to the Action Officer…** → Action Officer **Add a minute…** / **Return to the Registry…** → Registry sees it in "Files to send on". Checked end to end signed in as each user.
+
+### Head of HR Records: opening a personnel file
+The button is now **Open file**: a new employee's file (or the next volume) opens straight away. Only when the reason is **The personnel file is missing** (with where it was looked for) does it go to the **Director, HR** for approval; it shows in Peter Njoroge's approvals and, once approved, the Head of HR opens it. Also available in Q-BITS ("Open a personnel file").
+
+### System Administrator in Q-BITS
+"Create a user" (form in the chat), "Show failed sign-ins" (grouped by address, with **Block this address**), and "Change a routing job" (table of roles; editing opens Roles & routing).
+
 ### Work inside the Q-BITS chat
 Q-BITS lets you do the work in the chat; opening the system is the last option ("Open … in the system" at the bottom of an answer).
 - **Letters to mark** (Principal Secretary): **Read** shows the letter in the chat; **Mark…** picks the Action Officer and instruction, signs and sends it back to the Registry.

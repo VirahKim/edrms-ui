@@ -59,7 +59,7 @@ const CORR_KINDS = [
 const toParas = t => { const a = String(t || '').split(/\n+/).map(x => x.trim()).filter(Boolean); return a.length ? a : [' ']; };
 const CORR_KIND = Object.fromEntries(CORR_KINDS.map(([k, l]) => [k, l]));
 const CORR_TPL = k => ({ memo: 'memo', savingram: 'memo', circular: 'circular' }[k] || 'letter');
-const myApprovals = () => S.approvals.filter(a => a.approver === role() && a.status === 'open');
+const myApprovals = () => S.approvals.filter(a => a.approver === role() && (!a.approverId || a.approverId === meId()) && a.status === 'open');
 const myChats = () => S.chats.filter(c => c.members.includes(meId())).sort((a, b) => lastAt(b).localeCompare(lastAt(a)));
 const lastAt = c => (c.msgs[c.msgs.length - 1] || {}).at || '';
 const chatUnread = c => c.msgs.filter(m => !m.sys && m.by !== meId() && m.at > (c.read[meId()] || '')).length;

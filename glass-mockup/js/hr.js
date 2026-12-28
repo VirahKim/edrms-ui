@@ -79,7 +79,7 @@ function hrMissRows(actions) {
     const act = !actions ? `<a class="link-btn" href="${letterOpen(l)}">Open the letter</a>`
       : q && q.status === 'Approved' ? `<button class="btn btn-primary btn-xs" data-act="hrOpenFile" data-id="${q.id}">${ic('folderPlus')} Open file now</button>`
       : q ? `<span class="chip t-amber">Waiting for the Director of Records</span>`
-      : `<button class="btn btn-light btn-xs" data-act="hrNewPf" data-pno="${esc(p)}" data-name="${esc(l.from)}">${ic('send')} Ask to open it</button>`;
+      : `<button class="btn btn-light btn-xs" data-act="hrNewPf" data-pno="${esc(p)}" data-name="${esc(l.from)}">${ic('folderPlus')} Open it</button>`;
     return `<li class="pf-row"><span class="pf-row-t"><b>P/NO ${esc(p)}</b> <span>${esc(l.from)}</span> <span class="muted">– letter "${esc(l.title)}", asked by ${esc(who)} on ${fmtDay(l.movements[l.movements.length - 1]?.date || l.received)}</span></span>${act}</li>`; }).join('');
 }
 function hrNextSteps() {
@@ -87,7 +87,7 @@ function hrNextSteps() {
   return `<section class="pf-alert" role="region" aria-label="Personnel files to open"><h2>${plural(n, 'personnel file')} need${n === 1 ? 's' : ''} to be opened</h2>
     <p>The digit holder cannot file these letters until the file exists. Request it under Files and records; once approved, open it with New Personnel File.</p>
     <ul class="pf-rows">${hrMissRows(false)}</ul>
-    <button class="btn pf-alert-btn" data-act="hrNewPf">${ic('filePlus')} Request a personnel file</button></section>`;
+    <button class="btn pf-alert-btn" data-act="hrNewPf">${ic('filePlus')} Open a personnel file</button></section>`;
 }
 
 /* ---------- HR Records page ---------- */
@@ -191,17 +191,23 @@ function hrDigits() {
       return `<div class="hr-digit card ${h ? '' : 'none'}"><span class="hr-dn">${d}</span><div class="field"><label for="dg-${d}">Holder of digit ${d}</label><select class="select" id="dg-${d}" data-change="hrDigit" data-d="${d}"><option value="">No holder yet</option>${S.hr.staff.map(n => `<option ${h === n ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select><small class="muted">${plural(files, 'personnel file')}${h ? '' : ' · mail for this digit has no one to file it'}</small></div></div>`; }).join('')}</div></section>`;
 }
 
-/* ---------- New personnel file (needs the Director of Records' approval) ---------- */
+/* ---------- New personnel file: the Head of HR Records opens it; only a missing file needs the Director, HR's approval ---------- */
 function hrPfModal(pre = {}) {
   const p = pre.pno || '';
-  modal(`${mHead('folderPlus', 'New personnel file', 'One file per employee, found by P/NO. The Director of Records approves it, then you open it with one click.')}
+  modal(`${mHead('folderPlus', 'New personnel file', 'One file per employee, found by P/NO. You open it yourself; if the file is missing, the Director, HR approves opening a new one first.')}
     <div class="modal-b"><div class="two"><div class="field"><label for="pf-pno">P/NO <span class="req">*</span></label><input class="input mono" id="pf-pno" value="${esc(p)}" placeholder="e.g. 1231338" data-change="hrPfPno"><span class="hint" id="pf-digit">${p ? `Digit ${digitOf(p)} · holder: ${esc(holderOf(p) || 'none yet')}` : 'The last digit decides the digit holder.'}</span></div>
       <div class="field"><label for="pf-name">Employee name <span class="req">*</span></label><input class="input" id="pf-name" value="${esc(pre.name || '')}" placeholder="Full name"></div></div>
       <div class="two"><div class="field"><label for="pf-cadre">Job cadre <span class="req">*</span></label><input class="input" id="pf-cadre" list="pf-cadres" placeholder="e.g. Nursing Officer"><datalist id="pf-cadres">${JOB_CADRES.map(c => `<option value="${c}">`).join('')}</datalist></div>
       <div class="field"><label for="pf-desig">Designation</label><input class="input" id="pf-desig" placeholder="e.g. Nursing Officer II"></div></div>
+      <div class="field"><label for="pf-why">Why are you opening it? <span class="req">*</span></label><select class="select" id="pf-why" data-change="hrPfWhy">${PF_REASONS.map((r, i) => `<option value="${i}" ${String(pre.why || 0) === String(i) ? 'selected' : ''}>${r}</option>`).join('')}</select>
+        <span class="hint" id="pf-why-h">${PF_HINT(pre.why || 0)}</span></div>
+      <div class="field" id="pf-miss" ${String(pre.why || 0) === '1' ? '' : 'hidden'}><label for="pf-mnote">Where was it looked for? <span class="req">*</span></label><textarea class="textarea" id="pf-mnote" rows="2" placeholder="e.g. Digit 3 cabinet and the HR strongroom – not found"></textarea></div>
       <p class="form-err" id="pf-err" role="alert" hidden></p></div>
-    <div class="modal-f"><span class="left hint">${ic('user')} Approved by the ${DIRECTOR_RECORDS}</span><button class="btn btn-light" data-act="close">Cancel</button><button class="btn btn-primary" data-act="hrPfSend">${ic('send')} Send for approval</button></div>`, '', p ? '#pf-name' : '#pf-pno');
+    <div class="modal-f"><button class="btn btn-light" data-act="close">Cancel</button><button class="btn btn-primary" data-act="hrPfSend" id="pf-go">${PF_BTN(pre.why || 0)}</button></div>`, '', p ? '#pf-name' : '#pf-pno');
 }
+const PF_REASONS = ['New employee – no personnel file yet', 'The personnel file is missing', 'The file is full – open the next volume'];
+const PF_HINT = i => String(i) === '1' ? 'A missing file needs the Director, HR to approve opening a new one.' : 'You can open it straight away.';
+const PF_BTN = i => String(i) === '1' ? `${ic('send')} Send to the Director, HR for approval` : `${ic('folderPlus')} Open file`;
 function hrMakeFile(o) {
   const f = { id: nid('pf'), name: `${o.name} (P/NO ${o.pno})`, ref: `P/NO ${o.pno}`, pno: o.pno, cadre: o.cadre, designation: o.desig || '', vol: '1', registry: 'hr', type: 'original', personnel: true,
     cover: { color: 'blue', dept: 'Human Resource Management' }, createdBy: meId(), created: now(), visibility: 'department', scopeDept: 'Directorate of Human Resource Management', confidentiality: 'Confidential',
@@ -213,7 +219,7 @@ function hrMakeFile(o) {
 function hrFileAct(l) {
   const p = pnoOf(l), f = personnelFile(p), q = pfReq(p);
   if (!f) return `<h3>Open the personnel file first</h3><p class="muted">There is no personnel file for <b>P/NO ${esc(p)}</b> (${esc(l.from)}). Open one so this letter can be filed. Digit ${digitOf(p)} · holder: ${esc(holderOf(p) || 'none yet')}.</p>
-    ${q && q.status === 'Approved' ? `<button class="btn btn-primary" data-act="hrOpenFile" data-id="${q.id}">${ic('folderPlus')} Open the personnel file now</button>` : q ? `<p class="lt-stamp-state">${ic('clock')} Waiting for the Director of Records to approve it.</p>` : `<button class="btn btn-primary" data-act="hrNewPf" data-pno="${esc(p)}" data-name="${esc(l.from)}">${ic('send')} Ask to open the personnel file</button>`}`;
+    ${q && q.status === 'Approved' ? `<button class="btn btn-primary" data-act="hrOpenFile" data-id="${q.id}">${ic('folderPlus')} Open the personnel file now</button>` : q ? `<p class="lt-stamp-state">${ic('clock')} Waiting for the Director, HR to approve it.</p>` : `<button class="btn btn-primary" data-act="hrNewPf" data-pno="${esc(p)}" data-name="${esc(l.from)}">${ic('folderPlus')} Open the personnel file</button>`}`;
   return `<h3>File it in ${esc(l.from)}'s personnel file</h3><p class="muted">Found by P/NO ${esc(p)}. It becomes folio ${nextFolio(f)}, with the Director's instruction on it. Then you send the file to the ${esc(person(l.marking?.to).title)}.</p>
     <div class="hr-target card">${ic('folder')}<div><b>${esc(f.name)}</b><small>${plural(liveDocs(f).length, 'folio')} · Digit ${digitOf(p)} · ${esc(holderOf(p) || 'no holder')}</small></div></div>
     <input type="hidden" id="lf-file" value="${f.id}"><button class="btn btn-primary" data-act="letterFile" data-id="${l.id}">${ic('archive')} File as folio ${nextFolio(f)}</button>`;
@@ -228,10 +234,18 @@ Object.assign(ACT, {
     const fail = m => { err.textContent = m; err.hidden = false; };
     if (!p) return fail('Enter the P/NO.'); if (!name) return fail('Enter the employee\'s name.'); if (!cadre) return fail('Job cadre is required.');
     if (personnelFile(p)) return fail(`A personnel file for P/NO ${p} already exists.`);
-    if (pfReq(p)) return fail(`A request for P/NO ${p} is already ${pfReq(p).status.toLowerCase()}.`);
-    S.recReqs.push({ id: nid('rq'), type: 'OPEN', series: `P/NO ${p}`, subject: `${name} (P/NO ${p})`, pno: p, pname: name, cadre, desig: val('pf-desig').trim(), reason: 'New employee with no personnel file', status: 'Awaiting approval', at: now(), by: meId() });
-    save(); closeModal(); render(); toast(`Sent to the ${DIRECTOR_RECORDS} for approval. Open it here once approved.`);
+    const why = +(val('pf-why') || 0), desig = val('pf-desig').trim();
+    if (why !== 1) { const f = hrMakeFile({ pno: p, name, cadre, desig }); save(); closeModal(); render(); toast(`${f.name} is open. You can file its letters now.`); return f; }
+    if (pfReq(p) && pfReq(p).status === 'Awaiting approval') return fail(`A request for P/NO ${p} is already waiting for the Director, HR.`);
+    const note = val('pf-mnote').trim(); if (!note) return fail('Say where the file was looked for.');
+    const q = { id: nid('rq'), type: 'OPEN', series: `P/NO ${p}`, subject: `${name} (P/NO ${p})`, pno: p, pname: name, cadre, desig, reason: `The personnel file is missing – ${note}`, status: 'Awaiting approval', at: now(), by: meId(), approver: 'dhr' };
+    S.recReqs.push(q);
+    const no = Math.max(0, ...S.approvals.map(a => a.no || 0)) + 1;
+    S.approvals.unshift({ id: nid('ap'), no, type: 'Records - File opening request', title: `New personnel file for ${name} (P/NO ${p}) – the file is missing`, approver: 'marking', approverId: 'dhr', by: meId(), at: now(), due: new Date(Date.now() + 864e5).toISOString(), status: 'open', steps: 1, done: 0, reqId: q.id });
+    notify('dhr', `Approve opening a new personnel file for ${name} (P/NO ${p}). The old file is missing.`, meId(), null);
+    save(); closeModal(); render(); toast('Sent to the Director, HR for approval. Open it here once approved.'); return q;
   },
+  hrPfWhy: () => {},
   hrOpenFile: el => { const q = S.recReqs.find(x => x.id === el.dataset.id); if (!q) return;
     const f = hrMakeFile({ pno: q.pno, name: q.pname, cadre: q.cadre, desig: q.desig }); q.fileId = f.id; save(); render(); toast(`${f.name} is open. You can file its letters now.`); },
   hrReq: el => { const r = S.hr.reqs.find(x => x.id === el.dataset.id); r.status = el.dataset.k; r.decided = now(); if (r.status === 'granted') r.days = +val(`rq-d-${r.id}`) || 7;
@@ -256,5 +270,7 @@ document.addEventListener('change', e => {
   if (k === 'hrfSet') { ui.hrf[e.target.dataset.k] = e.target.value; render(); }
   if (k === 'hrfQ') { ui.hrf.q = e.target.value; render(); $('#hrf-q')?.focus(); }
   if (k === 'hrSearch') { ui.hrq = e.target.value; render(); $('#hr-q')?.focus(); }
+  if (k === 'hrPfWhy') { const i = e.target.value; $('#pf-why-h').textContent = PF_HINT(i); $('#pf-miss').hidden = i !== '1'; $('#pf-go').innerHTML = PF_BTN(i); }
   if (k === 'hrPfPno') { const p = e.target.value.replace(/\D/g, ''); const h = $('#pf-digit'); if (h) h.textContent = p ? `Digit ${digitOf(p)} · holder: ${holderOf(p) || 'none yet'}` : 'The last digit decides the digit holder.'; }
 });
+

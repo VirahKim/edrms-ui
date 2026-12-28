@@ -3631,3 +3631,29 @@ button.w-card { font: inherit; text-align: left; cursor: pointer; }
 .w-later { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; font-size: 13px; font-weight: 600; color: var(--ink-2); text-decoration: none; }
 .w-later:hover { color: #007F7B; } .w-later svg { width: 15px; height: 15px; }
 .w-facts { margin: 0 0 12px; }
+/* Upload inside Q-BITS */
+.w-upl { position: relative; z-index: 4; width: 100%; max-width: 880px; margin: 16px auto 0; padding: 16px; border-radius: 24px; background: rgba(255,255,255,.9); border: 1px solid rgba(0,127,123,.18); box-shadow: 0 16px 36px rgba(4,48,46,.12); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); text-align: left; animation: wUp .3s cubic-bezier(.2,.8,.2,1); box-sizing: border-box; }
+.has-chat .w-upl { margin: 14px 0 8px; }
+.w-upl-h { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; } .w-upl-h > div { flex: 1; display: grid; } .w-upl-h small { color: var(--ink-2); font-size: 12.5px; }
+.w-upl-h .w-ic { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: rgba(0,127,123,.1); color: #007F7B; } .w-upl-h .w-ic svg { width: 18px; height: 18px; }
+.w-x { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; border: 0; background: rgba(0,0,0,.04); color: var(--ink-2); cursor: pointer; } .w-x:hover { background: rgba(0,0,0,.08); } .w-x svg { width: 16px; height: 16px; }
+.w-upl-tabs { margin-bottom: 12px; flex-wrap: wrap; }
+.w-upl-drop { display: grid; justify-items: center; gap: 4px; padding: 26px 16px; border-radius: 18px; border: 2px dashed rgba(0,127,123,.35); background: rgba(0,127,123,.04); color: #0b5552; text-align: center; cursor: pointer; transition: background .15s, border-color .15s; }
+.w-upl-drop:hover, .w-upl-drop.over { background: rgba(0,127,123,.1); border-color: #007F7B; }
+.w-upl-drop svg { width: 26px; height: 26px; color: #007F7B; } .w-upl-drop small { color: var(--ink-2); }
+.w-upl-files { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
+.w-upl-files li { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 12px; border-radius: 12px; background: rgba(0,127,123,.06); font-size: 13.5px; } .w-upl-files li span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .w-upl-files li > svg { width: 16px; height: 16px; color: #007F7B; } .w-upl-files small { color: var(--ink-3); }
+.w-mail { display: grid; gap: 8px; }
+.w-mail-i { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; border: 1px solid rgba(0,127,123,.16); background: #fff; cursor: pointer; } .w-mail-i span:last-child { display: grid; } .w-mail-i small { color: var(--ink-2); font-size: 12.5px; }
+.w-mail-i .w-ic { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; background: rgba(0,127,123,.1); color: #007F7B; } .w-mail-i .w-ic svg { width: 16px; height: 16px; }
+.w-phases { list-style: none; margin: 4px 0; padding: 0; display: grid; gap: 8px; }
+.w-phases li { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--ink-2); opacity: 0; animation: wUp .4s ease both; animation-delay: var(--d); } .w-phases svg { width: 16px; height: 16px; color: #007F7B; }
+.w-meta { padding: 12px; border-radius: 16px; background: rgba(0,127,123,.04); border: 1px solid rgba(0,127,123,.12); margin-bottom: 10px; }
+.w-meta-s { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 10px; font-size: 13.5px; color: #0b5552; } .w-meta-s svg { width: 15px; height: 15px; color: #007F7B; } .w-meta-s span { margin-left: auto; font-size: 12px; color: var(--ink-3); }
+.w-meta-g { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; } .w-meta-g .wide { grid-column: 1 / -1; } .w-meta-g .field { margin: 0; }
+.w-meta-dest { margin: 4px 0 4px; }
+.w-chk { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--ink); }
+.w-upl-err { margin: 10px 0 0; color: #c0392b; font-size: 13.5px; font-weight: 600; }
+.w-hint { margin: 0; font-size: 13px; color: var(--ink-2); }
+.w-tbl { margin-top: 10px; max-height: 340px; overflow: auto; border-radius: 14px; border: 1px solid rgba(0,127,123,.14); background: #fff; }
+.w-tbl table { width: 100%; border-collapse: collapse; font-size: 13px; } .w-tbl th, .w-tbl td { padding: 8px 12px; text-align: left; border-bottom: 1px solid rgba(0,0,0,.05); } .w-tbl th { position: sticky; top: 0; background: #f2f9f8; font-weight: 600; color: var(--ink-2); }
