@@ -9,6 +9,7 @@ It is plain HTML, CSS and JavaScript with no build step. Fonts and the screen-ca
 ## What's in it
 
 ### Round 4
+- Chat history panel is white (like the reference): search, each chat with a line from it, a preview of the document or file it involved (page or cover), the time, and **Create new chat** at the bottom.
 - The bottom-right Q-BITS button is now a round teal button (white mark, flowing rim) instead of the long pill; the Q-BITS mark is white on teal everywhere it sits on teal (header, side menu, Overview box) for better contrast.
 - Overview: tiles and notifications fill the page at 100% (down to the Q-BITS box), bigger tile icons, and a **Quick actions** title with **View all** just above the tiles – it opens the system on Correspondence (My Queue for officers) with the side menu open, so every page is in view.
 - Every "Start here" item now answers in the chat: **Open a new file** (pick the subject from the file plan → sent for approval, or a full file opens its next volume), **Track a file movement** (search, pick the file, see every electronic and paper movement), **Request a file**, **Physical File Register** (confirm **I have it** / **I don't have it**), plus the ones already in the chat. Opening the system stays as a link at the end.

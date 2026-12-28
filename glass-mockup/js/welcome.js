@@ -367,6 +367,16 @@ function wTrackHTML(f) {
     ${ev.length ? `<ol>${ev.map(e => `<li><span class="w-ic">${ic(e.i)}</span><span><b>${esc(e.t)}</b><small>${esc(e.k)} · ${esc(fmtDT ? fmtDT(e.at) : ago(e.at))}${e.note ? ' · ' + esc(e.note) : ''}</small></span></li>`).join('')}</ol>` : '<p class="muted">This file has not moved yet.</p>'}</div>`;
 }
 
+/* History: a line from the chat, and a preview when a document or file was involved */
+function wChatSnip(c) { const m = c.msgs.find(x => x.who === 'ai' && !x.thinking && x.text); return m ? m.text.replace(/\s+/g, ' ').slice(0, 90) : 'New chat'; }
+function wChatPrev(c) {
+  for (let i = c.msgs.length - 1; i >= 0; i--) { const m = c.msgs[i];
+    if (m.doc) { const f = getFile(m.doc[0]), d = f && f.docs.find(x => x.id === m.doc[1]); if (d) return `<div class="w-hl-p w-hl-doc">${pageHTML(f, d)}</div>`; }
+    const lt = (m.items || []).find(x => x.task && x.task.t === 'letter' && /saved/i.test(m.text || '')); if (lt) { const l = getLetter(lt.task.id); if (l) return `<div class="w-hl-p w-hl-doc">${pageHTML(letterFile(l), letterDoc(l))}</div>`; }
+    const fid = m.sel || (m.files && m.files.length === 1 ? m.files[0] : null), f = fid && getFile(fid); if (f) return `<div class="w-hl-p w-hl-file">${coverHTML(f, 2)}</div>`; }
+  return '';
+}
+
 /* ---------- Doing the work inside the chat ---------- */
 /* Run a system action without leaving the chat: its own screen change is skipped, the chat re-draws */
 function wDo(act, data) { window.__wStay = true; try { ACT[act]({ dataset: data }); } finally { window.__wStay = false; } }
@@ -496,8 +506,11 @@ function viewWelcome() {
       <div class="w-thread" id="w-thread">${chat.msgs.map(wMsg).join('')}${wUplPanel()}</div>${seat}</section>` : '';
   const hist = `<aside class="w-hist ${W.hist ? 'open' : ''}" aria-label="History">
       <button class="w-hist-t" data-act="wHist" aria-expanded="${W.hist}" title="${W.hist ? 'Collapse history' : 'Show history'}">${ic(W.hist ? 'chevR' : 'clock')}<span>${W.hist ? 'Hide' : 'History'}</span></button>
-      <div class="w-hist-b"><div class="w-hist-h"><h3>History</h3><button class="w-clear" data-act="wNew">${ic('plus')} New chat</button></div>
-        <h4>Chats with Q-BITS</h4>${chats.length ? `<ul class="w-hl">${chats.map(c => `<li><button class="${c.id === W.chatId ? 'on' : ''}" data-act="wOpen" data-id="${c.id}">${ic('chat')}<span><b>${esc(c.title)}</b><small>${ago(c.at)} · ${plural(c.msgs.filter(m => m.who === 'me').length, 'question')}</small></span></button></li>`).join('')}</ul>` : '<p class="muted">Your chats will show here.</p>'}
+      <div class="w-hist-b"><div class="w-hist-h"><h3>Chat history</h3></div>
+        <label class="w-hs">${ic('search')}<input id="w-hq" value="${esc(W.hq || '')}" placeholder="Search…" aria-label="Search chat history" autocomplete="off"></label>
+        ${(() => { const list = chats.filter(c => !W.hq || (c.title + ' ' + wChatSnip(c)).toLowerCase().includes(W.hq.toLowerCase()));
+          return list.length ? `<ul class="w-hl2">${list.map(c => `<li><div role="button" tabindex="0" class="w-hl-i ${c.id === W.chatId ? 'on' : ''}" data-act="wOpen" data-id="${c.id}"><b>${esc(c.title)}</b><small class="w-hl-s">${esc(wChatSnip(c))}</small>${wChatPrev(c)}<small class="w-hl-t">${ago(c.at)}</small></div></li>`).join('')}</ul>` : `<p class="muted">${W.hq ? 'No chats match.' : 'Your chats will show here.'}</p>`; })()}
+        <button class="btn w-hist-new" data-act="wNew">${ic('plus')} Create new chat</button>
         </div></aside>`;
   const busy = !!(chat && chat.msgs.some(m => m.thinking));
   return `<div class="welcome${anim ? ' w-anim' : ''}${chat ? ' has-chat' : ''}${W.hist ? ' hist-open' : ''}${busy ? ' w-busy' : ''}${W.idle && !busy ? ' w-idle' : ''}">
@@ -636,3 +649,7 @@ document.addEventListener('submit', e => { const f = e.target.closest?.('.w-fsea
   const i = f.dataset.i, q = (f.querySelector('input').value || '').trim();
   wMsgSet(i, m => { const hits = wSearch(q).filter(x => x.file); m.fq = q; m.ftotal = q ? wSearch.total : null; if (!q) m.fq = null; m.files = hits.slice(0, 40).map(x => x.file.id); m.sel = hits.length === 1 ? hits[0].file.id : null; m.pg = 0; });
   setTimeout(() => { const inp = $(`#wfs-${i}`); inp?.focus(); inp?.setSelectionRange(inp.value.length, inp.value.length); }, 30); }, true);
+
+document.addEventListener('input', e => { if (e.target.id !== 'w-hq') return; const p = e.target.selectionStart; ui.welcome.hq = e.target.value; render(); const i = $('#w-hq'); if (i) { i.focus(); i.setSelectionRange(p, p); } });
+
+document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList?.contains('w-hl-i')) { e.preventDefault(); e.target.click(); } });
