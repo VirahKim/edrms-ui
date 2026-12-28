@@ -199,6 +199,13 @@ function wAnswer(q, c) {
   const t = q.toLowerCase(), intent = wIntent(q), follow = wPrompts().map(x => x[1]).filter(x => x.toLowerCase() !== t).slice(0, 3);
   if (/^(hi|hello|hey|habari|good (morning|afternoon|evening))\b/.test(t) || /what can you do|help me|how do i use/.test(t))
     return { text: `Hello ${(me().fullName || me().name).split(' ')[0]}. I can find files, letters and documents, tell you what is waiting for you, and take you to the right screen. Try one of these:`, items: [], follow };
+  if (role() === 'registry' && /open (a )?new file|new file|open a file/.test(t) && !/personnel/.test(t)) return { text: 'Tell me why the file is needed. A new subject goes to the Director, Records Management for approval; a full file simply opens its next volume.', nf: true, follow: [] };
+  if (/request (a )?file|ask (the registry )?for a file|borrow a file/.test(t) && role() !== 'registry') return { text: 'Which file do you need, and why? The Registry gets your request straight away.', rq: true, follow: [] };
+  if (/track (a )?file|file movement|movement of|where has .* been/.test(t) && !/register/.test(t)) { const moved = S.files.filter(f => !f.bulk && (f.movements || []).length).sort((a, b) => (b.updated || '').localeCompare(a.updated || ''));
+    return { text: 'Search for the file by name or reference number, then pick it to see every movement – electronic and paper.', files: moved.slice(0, 12).map(f => f.id), track: true, sel: null, view: 'scroll', pg: 0, fq: null, follow }; }
+  if (/physical file register|paper files?|handover|hand-?over|confirm (the )?files?/.test(t)) { const hs = S.handovers.filter(h => (h.toKind === 'officer' && h.to === meId()) || h.by === meId()).sort((a, b) => (b.sent || '').localeCompare(a.sent || ''));
+    const mine = hs.filter(h => h.to === meId() && h.status === 'SENT');
+    return { text: hs.length ? `${mine.length ? `${plural(mine.length, 'paper file')} ${mine.length === 1 ? 'is' : 'are'} waiting for you to confirm. ` : ''}Here are the paper files handed to you and by you.` : 'No paper files have been handed to you or by you.', items: hs.slice(0, 10).map(h => { const f = getFile(h.fileId) || {}; return { task: { t: 'ho', id: h.id }, kind: h.to === meId() ? 'Handed to you' : 'You handed', icon: 'archive', title: f.name || 'File', sub: `${h.to === meId() ? 'From ' + (person(h.by).fullName || person(h.by).name) : 'To ' + (h.toKind === 'room' ? h.room : person(h.to).fullName || person(h.to).name)} · ${h.status === 'SENT' ? 'Waiting for confirmation' : h.status === 'RECEIVED' ? 'Confirmed' : h.status === 'DISPUTED' ? 'Not received' : h.status.toLowerCase()} · ${ago(h.sent)}` }; }), intent: { go: '#/physical', label: 'Physical File Register', desc: 'Every paper file movement.' }, follow }; }
   if (role() === 'admin' && /create (a )?user|add (a )?user|new user/.test(t)) return { text: 'Fill in the new user\'s details. They sign in with this email address.', su: true, follow: [] };
   if (role() === 'admin' && /failed sign|security audit|blocked|sign-?in attempts/.test(t)) { const Y = ensureSys(), bad = Y.attempts.filter(a => a.status === 'bad' || a.status === 'blocked');
     const byIp = {}; bad.forEach(a => { (byIp[a.ip] = byIp[a.ip] || []).push(a); });
@@ -245,7 +252,7 @@ function wMsg(m) {
   const tasks = its.filter(x => x.task), cards = [...its.filter(x => !x.task), ...(m.intent && !m.files && !tasks.length ? [{ ...m.intent, kind: 'Go to', title: m.intent.label, sub: m.intent.desc }] : [])];
   const later = m.intent && (m.files || tasks.length) ? `<a class="w-later" href="${m.intent.go}">${ic('grid')} Open ${esc(m.intent.label)} in the system</a>` : '';
   return `<div class="w-msg ai"><qbits-mascot state="waiting" size="small" once class="w-av"></qbits-mascot><div class="w-ai"><p>${esc(m.text)}</p>
-    ${m.pf ? wPfForm(m, mi) : ''}${m.su ? wSuForm(m, mi) : ''}${m.choices ? `<div class="w-choices">${m.choices.map(([k, i, l, d], n) => `<button type="button" class="w-choice" data-act="wUpload" data-k="${k}" style="--d:${n * 0.06}s"><span class="w-ic">${ic(i)}</span><span><b>${esc(l)}</b><small>${esc(d)}</small></span>${ic('arrowR')}</button>`).join('')}</div>` : ''}${m.doc ? wDocView(m.doc) : ''}${m.files ? wFileStrip(m, mi) : ''}
+    ${m.pf ? wPfForm(m, mi) : ''}${m.su ? wSuForm(m, mi) : ''}${m.nf ? wNfForm(m, mi) : ''}${m.rq ? wRqForm(m, mi) : ''}${m.choices ? `<div class="w-choices">${m.choices.map(([k, i, l, d], n) => `<button type="button" class="w-choice" data-act="wUpload" data-k="${k}" style="--d:${n * 0.06}s"><span class="w-ic">${ic(i)}</span><span><b>${esc(l)}</b><small>${esc(d)}</small></span>${ic('arrowR')}</button>`).join('')}</div>` : ''}${m.doc ? wDocView(m.doc) : ''}${m.files ? wFileStrip(m, mi) : ''}
     ${m.html || ''}${m.actions && curChat()?.draft ? `<div class="w-acts">${m.actions.map(([a, i, l], k) => `<button class="btn ${k ? 'btn-light' : 'btn-primary'} btn-sm" data-act="${a}" data-chat="${esc(ui.welcome.chatId || '')}">${ic(i)} ${esc(l)}</button>`).join('')}</div>` : ''}
     ${tasks.length ? `<div class="w-tasks">${tasks.map(x => wTask(x, mi, its.indexOf(x))).join('')}</div>` : ''}
     ${cards.length ? `<div class="w-cards">${cards.map(wCard).join('')}</div>` : ''}${later}${m.more ? `<p class="w-more">and ${m.more} more – open the screen to see them all.</p>` : ''}
@@ -329,6 +336,37 @@ function wSuForm(m, mi) {
     <div class="w-acts"><button type="button" class="btn btn-primary btn-sm" data-act="wSuGo" data-i="${mi}">${ic('userPlus')} Create user</button></div></div>`;
 }
 
+/* Open a new file (Registry) and Request a file (officers), in the chat */
+const wDoneCard = t => `<div class="w-task done"><span class="w-ic">${ic('checkCircle')}</span><div class="w-task-b"><b>${esc(t)}</b></div></div>`;
+function wNfForm(m, mi) {
+  if (m.nfDone) return wDoneCard(m.nfDone);
+  const leaves = FILE_PLAN.filter(([, r]) => r.split('/').length >= 4), full = S.files.filter(f => !f.draft && f.state === 'Open' && !f.nextVolId && !f.personnel).sort((a, b) => liveDocs(b).length - liveDocs(a).length).slice(0, 60);
+  const why = m.nfWhy || 'new';
+  return `<div class="w-form"><div class="seg w-vseg"><button type="button" class="${why === 'new' ? 'on' : ''}" data-act="wNfWhy" data-i="${mi}" data-v="new">${esc(OPEN_NEW)}</button><button type="button" class="${why === 'full' ? 'on' : ''}" data-act="wNfWhy" data-i="${mi}" data-v="full">${esc(OPEN_FULL())}</button></div>
+    ${why === 'new' ? `<div class="field"><label for="wn-ref">Subject from the file plan <span class="req">*</span></label><input class="input" id="wn-ref" list="wn-plan" placeholder="Type a subject or reference, e.g. KEMSA or SDMS/ADM/1/1/9"><datalist id="wn-plan">${leaves.map(([n, r]) => `<option value="${esc(r)} — ${esc(n)}">`).join('')}</datalist></div>
+      <div class="field"><label for="wn-name">File name (optional)</label><input class="input" id="wn-name" placeholder="Leave empty to use the subject's name"></div>
+      <p class="err" id="wn-err" hidden></p><div class="w-acts"><button type="button" class="btn btn-primary btn-sm" data-act="wNfGo" data-i="${mi}">${ic('send')} Send for approval</button></div>`
+    : `<div class="field"><label for="wn-file">The file that is full <span class="req">*</span></label><select class="select" id="wn-file"><option value="">Choose the file…</option>${full.map(f => `<option value="${f.id}">${esc(f.ref)} — ${esc(f.name)} · Vol. ${esc(f.vol)} · ${liveDocs(f).length} folios</option>`).join('')}</select><span class="hint">The next volume opens straight away – no approval is needed.</span></div>
+      <p class="err" id="wn-err" hidden></p><div class="w-acts"><button type="button" class="btn btn-primary btn-sm" data-act="wNfGo" data-i="${mi}">${ic('folderPlus')} Open the next volume</button></div>`}</div>`;
+}
+function wRqForm(m, mi) {
+  if (m.rqDone) return wDoneCard(m.rqDone);
+  const fs = S.files.filter(f => !f.draft && f.state !== 'Disposed' && !f.personnel && !f.bulk).concat(S.files.filter(f => f.bulk && !f.personnel).slice(0, 300));
+  return `<div class="w-form"><div class="field"><label for="wr-file">File <span class="req">*</span></label><input class="input" id="wr-file" list="wr-files" placeholder="Type the name or reference number"><datalist id="wr-files">${fs.map(f => `<option value="${esc(f.ref)} — ${esc(f.name)}">`).join('')}</datalist></div>
+    <div class="field"><label for="wr-why">Why do you need it? <span class="req">*</span></label><textarea class="textarea" id="wr-why" rows="2" placeholder="e.g. To prepare the response to KEMSA"></textarea></div>
+    <div class="field"><label for="wr-days">For how long?</label><select class="select" id="wr-days">${[3, 7, 14, 30].map(d => `<option value="${d}" ${d === 7 ? 'selected' : ''}>${d} days</option>`).join('')}</select></div>
+    <p class="err" id="wr-err" hidden></p><div class="w-acts"><button type="button" class="btn btn-primary btn-sm" data-act="wRqGo" data-i="${mi}">${ic('send')} Send request</button></div></div>`;
+}
+const wFileFromInput = v => { const ref = String(v || '').split(' — ')[0].trim().toLowerCase(); return S.files.find(f => f.ref.toLowerCase() === ref) || S.files.find(f => (f.ref + ' — ' + f.name).toLowerCase() === String(v).toLowerCase()); };
+/* movements of a file, electronic and paper, newest first */
+function wTrackHTML(f) {
+  const ev = [...(f.movements || []).map(m => ({ at: m.date, t: `${person(m.from).fullName || person(m.from).name} → ${m.to === 'registry' ? 'the Registry' : person(m.to).fullName || person(m.to).name}`, k: 'Electronic', i: 'send', note: m.note })),
+    ...S.handovers.filter(h => h.fileId === f.id).map(h => ({ at: h.sent, t: `Paper file: ${person(h.by).fullName || person(h.by).name} → ${h.toKind === 'room' ? h.room : person(h.to).fullName || person(h.to).name}`, k: h.status === 'RECEIVED' ? 'Paper · confirmed' : h.status === 'DISPUTED' ? 'Paper · not received' : 'Paper · waiting', i: 'archive', note: h.purpose }))]
+    .sort((a, b) => (b.at || '').localeCompare(a.at || ''));
+  return `<div class="w-track"><p class="w-track-h">${ic('swap')} Movements · now ${esc((STAGES[f.stage] || STAGES.registry).label.toLowerCase())}${f.cabinet ? ` · paper file in ${esc(f.room || 'the Registry')}, ${esc(f.cabinet)}${f.shelf ? ', ' + esc(f.shelf) : ''}` : ''}</p>
+    ${ev.length ? `<ol>${ev.map(e => `<li><span class="w-ic">${ic(e.i)}</span><span><b>${esc(e.t)}</b><small>${esc(e.k)} · ${esc(fmtDT ? fmtDT(e.at) : ago(e.at))}${e.note ? ' · ' + esc(e.note) : ''}</small></span></li>`).join('')}</ol>` : '<p class="muted">This file has not moved yet.</p>'}</div>`;
+}
+
 /* ---------- Doing the work inside the chat ---------- */
 /* Run a system action without leaving the chat: its own screen change is skipped, the chat re-draws */
 function wDo(act, data) { window.__wStay = true; try { ACT[act]({ dataset: data }); } finally { window.__wStay = false; } }
@@ -363,6 +401,7 @@ function wTask(x, mi, ii) {
       if (x.reading && l) { const ld = letterDoc(l); extra = `<div class="w-read">${pageHTML(letterFile(l), ld)}</div>`; } }
     if (t.t === 'approval') acts = b('Approve', 'check', 'wQuick', 'data-k="approve"', true) + form('reject');
     if (t.t === 'access') acts = b('Grant', 'check', 'wQuick', 'data-k="grant"', true) + b('Decline', 'x', 'wQuick', 'data-k="decline"');
+    if (t.t === 'ho') { const h = S.handovers.find(x => x.id === t.id); acts = h && h.to === meId() && h.status === 'SENT' ? b('I have it', 'check', 'wQuick', 'data-k="hoYes"', true) + b("I don't have it", 'x', 'wQuick', 'data-k="hoNo"') : ''; }
     if (t.t === 'ip') acts = ensureSys().blockedIps.includes(t.id) ? b('Unblock', 'undo', 'wQuick', 'data-k="unblock"') : b('Block this address', 'lock', 'wQuick', 'data-k="block"', true);
     if (t.t === 'dreq') acts = b('Hand to Head of HR', 'send', 'wQuick', 'data-k="hand"', true) + form('missing');
   }
@@ -423,7 +462,7 @@ function wFileStrip(m, mi) {
     : `<div class="w-scrollv">${docs.map(d => `<div class="w-sp"><p>Folio ${esc(d.folio)} · ${esc(d.title)}</p>${pageHTML(sel, d)}</div>`).join('')}</div>`;
   return strip + `<div class="w-viewer"><div class="w-vh"><span><b>${esc(sel.name)}</b><small>${esc(sel.ref)} · Vol. ${esc(sel.vol)} · ${plural(n, 'folio')} · ${esc((STAGES[sel.stage] || STAGES.registry).label)}</small></span>
       <span class="seg w-vseg" role="group" aria-label="View as"><button type="button" class="${flip ? '' : 'on'}" data-act="wView" data-i="${mi}" data-v="scroll">${ic('scrollDown')} Scroll</button><button type="button" class="${flip ? 'on' : ''}" data-act="wView" data-i="${mi}" data-v="flip">${ic('book')} Flip</button></span>
-      </div>${wFileActs(sel, m, mi)}${body}<a class="w-later" href="#/file/${sel.id}">${ic('folder')} Open this file in the system</a></div>` + wFilesLink(m);
+      </div>${wFileActs(sel, m, mi)}${m.track ? wTrackHTML(sel) : ''}${body}<a class="w-later" href="#/file/${sel.id}">${ic('folder')} Open this file in the system</a></div>` + wFilesLink(m);
 }
 /* drag the file strip with a mouse; a drag is not a click */
 let wDrag = null;
@@ -480,6 +519,18 @@ const wScroll = () => setTimeout(() => { const t = $('#w-thread'); if (t) { t.la
 Object.assign(ACT, {
   wGo: () => { go('#/'); },
   wPrompt: el => wRun(el.dataset.q),
+  wNfWhy: el => wMsgSet(el.dataset.i, m => { m.nfWhy = el.dataset.v; }),
+  wNfGo: el => { const mi = el.dataset.i, m = curChat().msgs[+mi], err = t => { const e = $('#wn-err'); e.textContent = t; e.hidden = false; };
+    if ((m.nfWhy || 'new') === 'full') { const f = getFile(val('wn-file')); if (!f) return err('Choose the file that is full.'); const nf = roomFor(f, fileMax(f)); save();
+      wMsgSet(mi, x => { x.nfDone = `${nf.name} Vol. ${nf.vol} is open (${nf.ref}). New folios go into it.`; x.files = [nf.id]; x.sel = nf.id; }); logAct('Opened ' + nf.name + ' Vol. ' + nf.vol, '#/home', 'folderPlus'); return; }
+    const v = val('wn-ref'), ref = v.split(' — ')[0].trim(), row = FILE_PLAN.find(([, r]) => r.toLowerCase() === ref.toLowerCase()); if (!row) return err('Pick a subject from the list – type part of its name or reference.');
+    const name = val('wn-name') || row[0];
+    S.recReqs.push({ id: nid('rq'), type: 'OPEN', series: row[1], subject: name, planRef: row[1], reason: OPEN_NEW, status: 'Awaiting approval', at: now(), by: meId() }); save();
+    wMsgSet(mi, x => { x.nfDone = `Sent for approval: ${name} (${row[1]}). I'll tell you when the ${DIRECTOR_RECORDS} approves, then you can open it.`; }); logAct('Asked to open ' + name, '#/home', 'send'); },
+  wRqGo: el => { const mi = el.dataset.i, f = wFileFromInput(val('wr-file')), why = val('wr-why'), err = t => { const e = $('#wr-err'); e.textContent = t; e.hidden = false; };
+    if (!f) return err('Pick the file from the list – type part of its name or reference number.'); if (!why) return err('Say why you need it.');
+    S.access.unshift({ id: nid('a'), by: meId(), fileId: f.id, reason: why, days: +val('wr-days') || 7, at: new Date().toISOString(), status: 'open' }); notify('registry', 'Requested a file.', meId(), f.id); save();
+    wMsgSet(mi, x => { x.rqDone = `Request sent to the Registry for ${f.name} (${f.ref}) for ${val('wr-days') || 7} days.`; }); logAct('Requested ' + f.name, '#/home', 'send'); },
   wFilesGo: el => { ui.files.q = el.dataset.q || ''; ui.files.limit = 60; go('#/files'); },
   wSuGo: el => { const n = ensureSys().users.length; wDo('sysUserSave', { id: '' }); if (ensureSys().users.length > n) { const u = ensureSys().users[0]; wMsgSet(el.dataset.i, m => { m.suDone = `${u.name} is created (${u.title}). They can sign in with ${u.email}.`; }); logAct('Created ' + u.name, '#/home', 'userPlus'); } },
   wPfGo: el => { const nF = S.files.length, nQ = S.recReqs.length; wDo('hrPfSend', {});
@@ -492,6 +543,8 @@ Object.assign(ACT, {
     if (k === 'grant') { wDo('accessDecide', { id, v: 'approved' }); done = 'Access granted.'; }
     if (k === 'decline') { wDo('accessDecide', { id, v: 'declined' }); done = 'Declined. The officer has been told.'; }
     if (k === 'hand') { wDo('dhHand', { id }); done = 'Handed to the Head of HR Records.'; }
+    if (k === 'hoYes') { wDo('hoReceive', { id }); done = 'Confirmed – you have the paper file.'; }
+    if (k === 'hoNo') { wDo('hoNotHere', { id }); done = 'Marked as not received. The sender has been told.'; }
     if (k === 'block') { wDo('sysBlockIp', { ip: id }); done = `${id} is blocked. Sign-ins from it are refused.`; }
     if (k === 'unblock') { wDo('sysUnblock', { ip: id }); done = `${id} is unblocked.`; }
     wMsgSet(el.dataset.i, m => { m.items[+el.dataset.ii].done = done; }); logAct(done, '#/home', 'check'); },

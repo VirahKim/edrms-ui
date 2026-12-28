@@ -25,8 +25,9 @@ function bulkFiles() {
     const fname = kind === 0 ? `${name} – ${yr}` : kind === 1 ? `${name} – ${place}` : `${name} – Vol. ${2 + (round % 4)}`;
     const id = 'bf' + out.length, d = 20 + Math.floor(rnd() * 1400);
     const from = pick(FROM);
-    out.push({ id, name: fname, ref: `${ref.replace(/\/+$/, '')}/${round + 1}`, vol: kind === 2 ? String(2 + (round % 4)) : '1', registry: 'main', type: 'original', bulk: true,
-      cover: { color: pick(COLS), dept: DEPT[cls] || 'Administration' }, createdBy: 'john', created: day(d), visibility: 'organization', confidentiality: rnd() < .15 ? 'Confidential' : 'Restricted',
+    const secret = out.length % 19 === 7;   /* about 1 in 19 files is kept in the Secret Registry */
+    out.push({ id, name: fname, ref: `${ref.replace(/\/+$/, '')}/${round + 1}`, vol: kind === 2 ? String(2 + (round % 4)) : '1', registry: secret ? 'secret' : 'main', type: 'original', bulk: true,
+      cover: { color: pick(COLS), dept: DEPT[cls] || 'Administration' }, createdBy: 'john', created: day(d), visibility: 'organization', confidentiality: secret ? 'Secret' : rnd() < .15 ? 'Confidential' : 'Restricted',
       description: `${name}${kind === 1 ? ', ' + place : ''}.`, stage: 'filed', withUser: 'registry', updated: day(Math.max(1, d - Math.floor(rnd() * 15))), movements: [],
       docs: [folio(id, 1, `${name} – correspondence`, from, d), ...(rnd() < .6 ? [folio(id, 2, `Re: ${name}`, pick(FROM), Math.max(1, d - 7))] : [])],
       state: 'Open', activity: d > 1000 ? 'Semi-Current' : 'Current', cabinet: `Cabinet ${1 + Math.floor(rnd() * 24)}`, shelf: `Shelf ${'ABCDEF'[Math.floor(rnd() * 6)]}` });
@@ -41,7 +42,7 @@ function bulkFiles() {
   }
   return out;
 }
-const addBulk = s => { if (s.bulkSeed === 3) return; s.files = s.files.filter(f => !f.bulk); s.files.push(...bulkFiles()); s.bulkSeed = 3; };   /* 2: all classes (ACC, SCM, MI too) */
+const addBulk = s => { if (s.bulkSeed === 4) return; s.files = s.files.filter(f => !f.bulk); s.files.push(...bulkFiles()); s.bulkSeed = 4; };   /* 4: with the Secret Registry */   /* 2: all classes (ACC, SCM, MI too) */
 const _seed = seedState; seedState = () => { const s = _seed(); addBulk(s); return s; };   /* resets keep the full set */
 addBulk(S); save();
 })();

@@ -46,6 +46,7 @@ const ROLE_LABEL = { registry: 'Registry Officer', marking: 'Marking Officer', a
 const REGISTRIES = [
   { id: 'main', name: 'Main Registry', tint: 'lilac', officer: 'john' },
   { id: 'hr',   name: 'HR Registry',   tint: 'sky',   officer: 'rachael' },
+  { id: 'secret', name: 'Secret Registry', tint: 'rose', officer: 'john' },
 ];
 
 /* ---- Routing stages (as the live File Movement tabs) -------------------- */

@@ -8,6 +8,15 @@ It is plain HTML, CSS and JavaScript with no build step. Fonts and the screen-ca
 
 ## What's in it
 
+### Round 4
+- Every "Start here" item now answers in the chat: **Open a new file** (pick the subject from the file plan → sent for approval, or a full file opens its next volume), **Track a file movement** (search, pick the file, see every electronic and paper movement), **Request a file**, **Physical File Register** (confirm **I have it** / **I don't have it**), plus the ones already in the chat. Opening the system stays as a link at the end.
+- Q-BITS page: the header row (Hello, the icons, New chat and History) stays on screen while you scroll.
+- Overview: the Q-BITS suggestions card is gone; a Q-BITS box sits at the bottom of the page and opens the answer on the Q-BITS page.
+- Phone menu: the Q-BITS AI button is teal.
+- Report an issue: the chosen type is teal, and the Q-BITS buttons now show in the screenshot.
+- Registries & Files: the registry filter is gone from Filter (pick a registry from its folder); new **Secret Registry** with its own files.
+- Small screens: the side menu never takes a column (the cause of squashed pages like Correspondence).
+
 ### Round 3
 - The Q-BITS page has no side menu again. In a chat, "Hello, John · Registry Officer" sits in the header row with the icons; **New chat** sits under it, in line with History and the same size.
 - System header: the long **Q-BITS AI** button comes first, before Search. On phones it is in the "more" menu with the darker side-panel look.

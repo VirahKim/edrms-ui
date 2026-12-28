@@ -772,6 +772,8 @@ function insights() {
   return out;
 }
 /* Ask Q-BITS (where AI Suggestions used to be): type a question, it opens on the Q-BITS AI page */
+/* Overview: the Q-BITS box fixed at the bottom of the page; sending opens the Q-BITS page with the answer */
+const ovAskBar = () => `<form class="ov-ask" onsubmit="ACT.dashAsk();return false" role="search"><span class="ov-ask__m" aria-hidden="true">${QB_MARK('ov-ask__svg')}</span><input id="ask-q" placeholder="Ask Q-BITS or search a file, letter or reference" aria-label="Ask Q-BITS" autocomplete="off"><button class="ov-ask__send" aria-label="Send to Q-BITS">${ic('arrowUp')}</button></form>`;
 function aiCard() {
   const chips = (typeof aiHelpers === 'function' ? aiHelpers() : []).slice(0, 3);
   return `<section class="ai-sugg ai-ask" aria-label="Q-BITS suggestions">
@@ -806,7 +808,7 @@ function viewDashboard() {
     ${typeof isHrHead === 'function' && isHrHead() ? `<div class="tiles-wrap">${hrNextSteps()}<section class="tiles" aria-label="Quick actions">${tiles().join('')}</section></div>` : `<section class="tiles" aria-label="Quick actions">${tiles().join('')}</section>`}
     <div class="dash-left" role="region" aria-label="Notifications and AI suggestions">
       <section class="notif-panel card dash-notif" aria-label="Recent notifications"><div class="np-h"><h2>Recent Notifications</h2><button class="link-btn" data-act="openNotifs">View all</button></div>
-        <div class="np-list">${notes.length ? notes.map(notifCard).join('') : '<p class="muted">You are all caught up.</p>'}</div></section>${aiCard()}</div>
+        <div class="np-list">${notes.length ? notes.map(notifCard).join('') : '<p class="muted">You are all caught up.</p>'}</div></section></div>${ovAskBar()}
     <div class="dash-main">${r === 'registry' ? '' : roleFilesPanel()}</div>
   </div>`;
 }
@@ -921,10 +923,10 @@ function viewFiles(q) {
   }) + `
     <div class="files-toolbar glass">
       <label class="input-icon">${ic('search')}<input class="input" id="files-q" value="${esc(F.q)}" placeholder="Search any letter or file in all registries - subject, reference, folio, sender…" data-input="filesQuery"><span class="sr">Search files</span></label>
-      <button type="button" class="btn btn-glass f-filter-btn ${F.fopen ? 'on' : ''}" data-act="filesFilter" aria-expanded="${!!F.fopen}">${ic('filter')} Filter${(() => { const n = [F.sort && F.sort !== 'recent', F.show && F.show !== 'all', F.life && F.life !== 'all', F.reg !== 'all'].filter(Boolean).length; return n ? `<span class="count">${n}</span>` : ''; })()}</button>
+      <button type="button" class="btn btn-glass f-filter-btn ${F.fopen ? 'on' : ''}" data-act="filesFilter" aria-expanded="${!!F.fopen}">${ic('filter')} Filter${(() => { const n = [F.sort && F.sort !== 'recent', F.show && F.show !== 'all', F.life && F.life !== 'all'].filter(Boolean).length; return n ? `<span class="count">${n}</span>` : ''; })()}</button>
       <div class="seg icons" role="group" aria-label="View">${[['grid', 'gridView', 'Grid view'], ['list', 'list', 'List view']].map(([k, i, l]) => `<button class="${F.view === k ? 'on' : ''}" data-act="filesView" data-k="${k}" aria-label="${l}" title="${l}">${ic(i)}</button>`).join('')}</div>
     </div>
-    ${F.fopen ? `<div class="f-filter-panel glass"><label class="lbl-select">${ic('sortUD')} Sort<select data-change="filesSort" aria-label="Sort files">${[['recent', 'Most recent'], ['oldest', 'Oldest'], ['size_desc', 'Size – largest'], ['size_asc', 'Size – smallest'], ['name', 'Name A–Z']].map(([k, l]) => `<option value="${k}" ${F.sort === k ? 'selected' : ''}>${l}</option>`).join('')}${F.sort.startsWith('col:') ? `<option selected value="${F.sort}">Column: ${COLS.find(c => c[0] === F.sort.split(':')[1])[1]}</option>` : ''}</select></label><label class="lbl-select">${ic('filter')} Show<select data-change="filesShow" aria-label="Show">${[['all', 'Files & registries'], ['files', 'Files only'], ['registries', 'Registries only'], ['starred', 'Starred files'], ['drafts', `Draft files (${S.files.filter(f => f.draft).length})`]].map(([k, l]) => `<option value="${k}" ${F.show === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label><label class="lbl-select">${ic('clock')} Stage<select data-change="filesLife" aria-label="Lifecycle stage">${[['all', 'All stages'], ...LIFE.map(x => [x, x])].map(([k, l]) => `<option value="${k}" ${(F.life || 'all') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label><label class="lbl-select">${ic('building')}<select data-change="filesReg" aria-label="Registry"><option value="all">All registries</option>${REGISTRIES.map(r => `<option value="${r.id}" ${F.reg === r.id ? 'selected' : ''}>${r.name}</option>`).join('')}</select></label><div class="f-filter-f"><button class="btn btn-light btn-sm" data-act="filesFilterReset">Clear filters</button><button class="btn btn-primary btn-sm" data-act="filesFilter">Done</button></div></div>` : ''}
+    ${F.fopen ? `<div class="f-filter-panel glass"><label class="lbl-select">${ic('sortUD')} Sort<select data-change="filesSort" aria-label="Sort files">${[['recent', 'Most recent'], ['oldest', 'Oldest'], ['size_desc', 'Size – largest'], ['size_asc', 'Size – smallest'], ['name', 'Name A–Z']].map(([k, l]) => `<option value="${k}" ${F.sort === k ? 'selected' : ''}>${l}</option>`).join('')}${F.sort.startsWith('col:') ? `<option selected value="${F.sort}">Column: ${COLS.find(c => c[0] === F.sort.split(':')[1])[1]}</option>` : ''}</select></label><label class="lbl-select">${ic('filter')} Show<select data-change="filesShow" aria-label="Show">${[['all', 'Files & registries'], ['files', 'Files only'], ['registries', 'Registries only'], ['starred', 'Starred files'], ['drafts', `Draft files (${S.files.filter(f => f.draft).length})`]].map(([k, l]) => `<option value="${k}" ${F.show === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label><label class="lbl-select">${ic('clock')} Stage<select data-change="filesLife" aria-label="Lifecycle stage">${[['all', 'All stages'], ...LIFE.map(x => [x, x])].map(([k, l]) => `<option value="${k}" ${(F.life || 'all') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label><div class="f-filter-f"><button class="btn btn-light btn-sm" data-act="filesFilterReset">Clear filters</button><button class="btn btn-primary btn-sm" data-act="filesFilter">Done</button></div></div>` : ''}
     ${showRegs ? `<div class="section-h"><h2>Registries</h2><span class="n">${regs.length}</span>${F.reg !== 'all' ? `<div class="right"><button class="btn btn-glass btn-sm" data-act="pickReg" data-id="all">${ic('folders')} View all registries</button></div>` : ''}</div>${F.view === 'grid' ? regsGrid : regsList}` : ''}
     ${letters.length && showFiles ? `<div class="section-h"><h2>Letters</h2><span class="n">${letters.length}</span></div>
       <div class="results" style="margin-bottom:28px">${letters.slice(0, 10).map(({ f, d }) => `<a class="result card" href="#/file/${f.id}/doc/${d.id}"><span class="pg">${ic('file')}</span><div><b>${esc(d.title)}</b><small>Folio ${esc(d.folio)} · ${esc(d.from)} · in <b style="display:inline">${esc(f.name)}</b></small></div><small class="mono" style="margin-left:auto">${esc(d.edms)}</small></a>`).join('')}</div>` : ''}
@@ -2613,7 +2615,9 @@ async function captureScreen(keep) {
   await new Promise(r => setTimeout(r, 120));
   $('.toast-wrap')?.remove();
   try {
-    const canvas = await html2canvas(document.body, { x: scrollX, y: scrollY, width: innerWidth, height: innerHeight, windowWidth: innerWidth, windowHeight: innerHeight, scale: Math.min(2, devicePixelRatio || 1), useCORS: true, logging: false, ignoreElements: el => el.id === 'fab' || el.classList?.contains('toast-wrap') });
+    const canvas = await html2canvas(document.body, { x: scrollX, y: scrollY, width: innerWidth, height: innerHeight, windowWidth: innerWidth, windowHeight: innerHeight, scale: Math.min(2, devicePixelRatio || 1), useCORS: true, logging: false, ignoreElements: el => el.id === 'fab' || el.classList?.contains('toast-wrap'),
+      /* the screenshot tool cannot draw masks or glass: give the Q-BITS buttons a plain teal look in the picture */
+      onclone: doc => { const st = doc.createElement('style'); st.textContent = '.qb-side-ai__rim{display:none!important}.qb-side-ai{background:#00827E!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;color:#fff!important;border:1.5px solid #a7e6e4!important}.qb-side-ai .qb-mark-svg path,.qb-side-ai .qb-mark-svg circle{stroke:#fff!important}.qb-side-ai__label{color:#fff!important}'; doc.head.appendChild(st); } });
     ui.cap.src = canvas.toDataURL('image/png'); ui.capRects = [];
   } catch (e) { console.error(e); ui.cap.src = ''; ui.cap.attach = false; toast('Could not capture this screen – you can still send a report'); }
   finally { if (fab) fab.style.visibility = ''; }
@@ -2736,7 +2740,7 @@ const ACT = {
   /* all files */
   pickReg: el => { const id = el.dataset.id; ui.files.reg = ui.files.reg === id || id === 'all' ? 'all' : id; if (ui.files.show === 'registries' && ui.files.reg !== 'all') ui.files.show = 'all'; render(); },
   filesFilter: () => { ui.files.fopen = !ui.files.fopen; render(); },
-  filesFilterReset: () => { Object.assign(ui.files, { sort: 'recent', show: 'all', life: 'all', reg: 'all', limit: 60 }); render(); },
+  filesFilterReset: () => { Object.assign(ui.files, { sort: 'recent', show: 'all', life: 'all', limit: 60 }); render(); },
   filesMore: () => { ui.files.limit = (ui.files.limit || 60) + 60; render(); },
   filesView: el => { ui.files.view = el.dataset.k; render(); },
   colSort: el => { const k = el.dataset.k, [, key, dir] = ui.files.sort.split(':'); ui.files.sort = `col:${k}:${key === k && dir === 'asc' ? 'desc' : 'asc'}`; render(); },
