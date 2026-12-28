@@ -430,7 +430,9 @@ function render() {
     case 'settings': view = viewSettings(q); nav = 'settings'; break;
     default: if (LIVE_ROUTES[parts[0]]) { view = LIVE_ROUTES[parts[0]](q); nav = parts[0]; } else view = viewDashboard();
   }
-  root.innerHTML = parts[0] === 'home' ? `<div class="app no-side welcome-app"><main class="main">${view}</main></div>` : parts.length ? `<div class="app">${sidebar(nav)}<main class="main">${view}</main></div>` : `<div class="app no-side"><main class="main">${view}</main></div>`;
+  if (innerWidth > 920) { let pref = false; try { pref = localStorage.getItem('edrms-side-mini') === '1'; } catch (e) {} document.body.classList.toggle('side-mini', parts[0] === 'home' ? !ui.homeExpand : pref); }
+  document.body.classList.toggle('on-home', parts[0] === 'home');
+  root.innerHTML = parts[0] === 'home' ? `<div class="app welcome-app">${sidebar('ai')}<main class="main">${view}</main></div>` : parts.length ? `<div class="app">${sidebar(nav)}<main class="main">${view}</main></div>` : `<div class="app no-side"><main class="main">${view}</main></div>`;
 
   const path = location.hash;
   if (path !== lastPath) { lastPath = path; window.scrollTo(0, 0); }
@@ -593,6 +595,7 @@ function topNav() {
 function pageHead({ crumbs = [], title, sub = '', lead = '', right = '', back = null, meta = '', hero = '' }) {
   const icons = `<div class="ph-icons">
         <button class="ph-ic" data-act="palette" aria-label="Search">${ic('search')}</button>
+        <a class="ph-ic ph-qb" href="#/home" aria-label="Q-BITS AI" title="Q-BITS AI">${QB_MARK('ph-qb__m')}</a>
         <button class="ph-ic" data-act="openNotifs" aria-label="Notifications">${ic('bell')}${unread() ? `<span class="badge">${unread()}</span>` : ''}</button>
         <button class="ph-ic ph-more" data-act="iconMenu" aria-haspopup="menu" aria-expanded="false" aria-label="More: search, tasks, messages and notifications">${ic('more')}</button>
       <button class="ph-ic me" data-act="acctMenu" aria-haspopup="menu" aria-expanded="false" aria-label="Account: ${esc(me().name)}" title="${esc(me().name)}">${avatar(meId())}</button>
@@ -772,8 +775,8 @@ function insights() {
 /* Ask Q-BITS (where AI Suggestions used to be): type a question, it opens on the Q-BITS AI page */
 function aiCard() {
   const chips = (typeof aiHelpers === 'function' ? aiHelpers() : []).slice(0, 3);
-  return `<section class="ai-sugg ai-ask" aria-label="Ask Q-BITS">
-    <div class="ai-sugg-h"><span class="ai-sugg-logo" role="img" aria-label="Q-BITS">${QB_MARK('ai-mark')}</span><h2>Ask Q-BITS</h2></div>
+  return `<section class="ai-sugg ai-ask" aria-label="Q-BITS suggestions">
+    <div class="ai-sugg-h"><span class="ai-sugg-logo" role="img" aria-label="Q-BITS">${QB_MARK('ai-mark')}</span><h2>Q-BITS suggestions</h2></div>
     <p class="ai-sugg-sub">Ask about your files and letters, or tell it what you want to do.</p>
     <form class="dash-ask" onsubmit="ACT.dashAsk();return false" role="search"><input id="ask-q" placeholder="Ask Q-BITS anything…" aria-label="Ask Q-BITS" autocomplete="off"><button class="dash-ask__send" aria-label="Send to Q-BITS">${ic('arrowUp')}</button></form>
     ${chips.length ? `<div class="ai-ask-chips">${chips.map(q => `<button type="button" data-act="dashAskQ" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>` : ''}
@@ -2503,21 +2506,19 @@ function aiStart(act) {
   const roleGuide = { registry: 'registry', marking: 'marking', action: 'action' }[role()] || 'start';
   const guideItems = [['start', 'Getting started'], ['journey', 'How a file moves'], [roleGuide, `For your role: ${ROLE_LABEL[role()] || 'Officer'}`]].filter((x, i, a) => GUIDE.some(g => g.id === x[0]) && a.findIndex(y => y[0] === x[0]) === i);
   return `<div class="ai-start">
-    <section><h3>${ic('sparkles')} What do you want to do?</h3><div class="ai-start-faq">${aiHelpers().slice(0, 5).map(q => `<button type="button" data-act="${act}" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div></section>
-    <section><h3>${ic('book')} User guide</h3><div class="ai-start-links">${guideItems.map(([id, t]) => `<a href="#/guide?s=${id}" data-act="closeChatSoft">${esc(t)} ${ic('chevR')}</a>`).join('')}<a href="#/guide" data-act="closeChatSoft"><b>Open the full user guide</b> ${ic('chevR')}</a></div></section>
-    <section><h3>${ic('scan')} Support</h3><div class="ai-start-links"><button type="button" data-act="fabCapture">Report a problem with a screenshot ${ic('chevR')}</button><a href="#/settings?tab=issues" data-act="closeChatSoft">My reported problems ${ic('chevR')}</a></div></section>
+    <section><h3><qbits-mascot state="waiting" size="small" once class="ai-head"></qbits-mascot> What do you want to do?</h3><div class="ai-start-faq">${aiHelpers().slice(0, 5).map(q => `<button type="button" data-act="${act}" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div></section>
   </div>`;
 }
 function openChat() {
   setFab(false);
   if ($('#ai-panel')) { $('#ai-panel').remove(); return; }
   ui.aiSeen = true; renderFab();
-  if (!ui.chat.length) ui.chat.push({ bot: true, html: `Hi ${esc(me().name.split(' ')[0])}. I'm the Q-BITS assistant. Tell me what you want to do, open the user guide, or get support – or type your own question.` });
+  if (!ui.chat.length) ui.chat.push({ bot: true, html: `Hi ${esc(me().name.split(' ')[0])}. I'm Q-BITS. Tell me what you want to do, or type your own question.` });
   const p = document.createElement('section'); p.className = 'ai-panel glass'; p.id = 'ai-panel'; p.setAttribute('aria-label', 'AI chat');
-  p.innerHTML = `${mHead('sparkles', 'Q-BITS AI', 'Answers from the EDRMS user guide')}<div class="ai-msgs" id="ai-msgs" aria-live="polite"></div><div class="faq-chips" id="ai-chips"></div>
+  p.innerHTML = `${mHead('sparkles', 'Q-BITS AI', 'Ask, search and get work done')}<div class="ai-msgs" id="ai-msgs" aria-live="polite"></div><div class="faq-chips" id="ai-chips"></div>
     <form class="ai-input" onsubmit="ACT.aiSend();return false"><input class="input" id="ai-q" placeholder="Ask a question…" aria-label="Ask a question" autocomplete="off"><button class="btn btn-primary btn-icon" aria-label="Send">${ic('send')}</button></form>`;
   p.querySelector('[data-act=close]').dataset.act = 'closeChat';
-  const hi = p.querySelector('.mh-ic'); if (hi) { hi.innerHTML = '<img src="assets/qbits-mark-on-mint.png" alt="Q-BITS">'; hi.classList.add('is-qbits'); }
+  const hi = p.querySelector('.mh-ic'); if (hi) { hi.innerHTML = '<qbits-mascot state="waiting" size="small" once label="Q-BITS"></qbits-mascot>'; hi.classList.add('is-qbits', 'is-mascot'); }
   document.body.appendChild(p); drawChat(); setTimeout(() => $('#ai-q')?.focus(), 50);
 }
 function drawChat() {
@@ -2706,15 +2707,16 @@ const ACT = {
   closeNav: () => {
     if (innerWidth <= 920) { document.body.classList.remove('nav-open'); return; }
     const mini = document.body.classList.toggle('side-mini');
+    if (parseHash().parts[0] === 'home') { ui.homeExpand = !mini; return; }   /* Q-BITS page starts collapsed; this choice lasts until you leave it */
     try { localStorage.setItem('edrms-side-mini', mini ? '1' : '0'); } catch (e) { /* storage blocked */ }
   },
   palette: () => paletteModal(),
   openNotifs: () => notifDrawer(),
   iconMenu: el => { const m = $('#icon-menu'); if (m) { m.remove(); el.setAttribute('aria-expanded', 'false'); return; }
     const box = el.closest('.ph-icons'), z = uiZ(), r = el.getBoundingClientRect();
-    const items = [...box.querySelectorAll('.ph-ic:not(.ph-more):not(.me)')].map(b => { const lbl = /approvals/.test(b.getAttribute('href') || '') ? 'My tasks' : (b.getAttribute('aria-label') || b.title || '').replace(/,.*$/, ''), badge = b.querySelector('.badge')?.textContent || '';
+    const items = [...box.querySelectorAll('.ph-ic:not(.ph-more):not(.me):not(.ph-qb)')].map(b => { const lbl = /approvals/.test(b.getAttribute('href') || '') ? 'My tasks' : (b.getAttribute('aria-label') || b.title || '').replace(/,.*$/, ''), badge = b.querySelector('.badge')?.textContent || '';
       return `<button role="menuitem" class="t-teal" data-proxy="${[...box.children].indexOf(b)}"><span class="i">${b.querySelector('svg')?.outerHTML || ''}</span><span>${esc(lbl === 'Search' ? 'Search' : lbl)}</span>${badge ? `<span class="count">${badge}</span>` : ''}</button>`; }).join('');
-    document.body.insertAdjacentHTML('beforeend', `<div id="icon-menu" class="more-menu icon-menu" role="menu" style="top:${(r.bottom + 8) / z}px;right:${Math.max(8, innerWidth - r.right) / z}px">${items}</div>`);
+    document.body.insertAdjacentHTML('beforeend', `<div id="icon-menu" class="more-menu icon-menu" role="menu" style="top:${(r.bottom + 8) / z}px;right:${Math.max(8, innerWidth - r.right) / z}px">${items}<a role="menuitem" class="qb-side-ai im-qb" href="#/home" title="Q-BITS AI"><span class="qb-side-ai__rim" aria-hidden="true"></span>${QB_MARK('qb-side-ai__mark')}<span class="qb-side-ai__label">Q-BITS AI</span></a></div>`);
     el.setAttribute('aria-expanded', 'true');
     const menu = $('#icon-menu');
     menu.addEventListener('click', e => { const it = e.target.closest('[data-proxy]'); if (!it) return; const target = box.children[+it.dataset.proxy]; menu.remove(); el.setAttribute('aria-expanded', 'false'); target?.click(); });

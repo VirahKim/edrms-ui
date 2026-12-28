@@ -422,11 +422,8 @@ function viewWelcome() {
   const hero = `<section class="w-hero">
       <h1 class="w-hello"><span>Hello,</span> <span class="w-name">${esc(first)}</span> ${roleTag}</h1>
       <p class="w-role">${esc(where)}</p>
-      <h2 class="w-ask">What can Q-BITS help you with today?</h2>${seat}${wUplPanel()}</section>
-    <section class="w-grid">
-      <div class="w-panel w-notes"><div class="w-ph2"><h3>${ic('bell')} Recent notifications</h3><a class="link-btn" href="#/" data-act="wGo">See all</a></div>
-        ${notes.length ? `<ul>${notes.map(n => `<li class="${n.read ? '' : 'unread'}"><a href="${n.fileId ? `#/file/${n.fileId}` : '#/'}"><span class="w-dot"></span><span><b>${esc(n.text)}</b><small>${n.from ? esc(person(n.from).fullName || person(n.from).name) + ' · ' : ''}${ago(n.at)}</small></span></a></li>`).join('')}</ul>` : `<p class="muted">You're all caught up.</p>`}</div>
-      <div class="w-panel w-prompts"><div class="w-ph2"><h3>${ic('sparkles')} Start here</h3></div>
+      <h2 class="w-ask">What can Q-BITS help you with today?</h2>${seat}${wUplPanel()}
+      <div class="w-start"><div class="w-start-h">${ic('sparkles')} Start here</div>
         <div class="w-chips">${wPrompts().map(([i, l, d]) => `<button class="w-chip" data-act="wPrompt" data-q="${esc(l)}"><span class="w-ic">${ic(i)}</span><span><b>${esc(l)}</b><small>${esc(d)}</small></span></button>`).join('')}</div></div>
     </section>`;
   const thread = chat ? `<section class="w-chat"><div class="w-chat-h"><span>Hello, ${esc(first)} ${roleTag}</span><button class="w-clear" data-act="wNew">${ic('plus')} New chat</button></div>
@@ -438,8 +435,8 @@ function viewWelcome() {
         </div></aside>`;
   const busy = !!(chat && chat.msgs.some(m => m.thinking));
   return `<div class="welcome${anim ? ' w-anim' : ''}${chat ? ' has-chat' : ''}${W.hist ? ' hist-open' : ''}${busy ? ' w-busy' : ''}${W.idle && !busy ? ' w-idle' : ''}">
-    <header class="w-top"><div class="w-brand"><img src="assets/coat-of-arms.png" alt="Republic of Kenya" width="44" height="40"><span><b>Ministry of Health</b><small>Q-BITS EDRMS</small></span></div>
-      <div class="w-top-r"><button class="btn w-sys" data-act="wGo">${ic('grid')} Go to system</button><button class="avatar-btn" data-act="acctMenu" aria-label="Account">${avatar(meId())}</button></div></header>
+    <header class="w-top"><button class="ph-ic menu-toggle w-menu" data-act="openNav" aria-label="Open menu">${ic('menu')}</button><div class="w-brand"><img src="assets/coat-of-arms.png" alt="Republic of Kenya" width="44" height="40"><span><b>Ministry of Health</b><small>Q-BITS EDRMS</small></span></div>
+      <div class="w-top-r"><div class="ph-icons w-icons"><button class="ph-ic" data-act="openNotifs" aria-label="Notifications">${ic('bell')}${unread() ? `<span class="badge">${unread()}</span>` : ''}</button></div><button class="btn w-sys" data-act="wGo">${ic('grid')} Go to system</button><button class="avatar-btn" data-act="acctMenu" aria-label="Account">${avatar(meId())}</button></div></header>
     <div class="w-body"><div class="w-mainc">${chat ? thread : hero}</div>${hist}</div>
   </div>`;
 }

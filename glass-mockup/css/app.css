@@ -3657,3 +3657,47 @@ button.w-card { font: inherit; text-align: left; cursor: pointer; }
 .w-hint { margin: 0; font-size: 13px; color: var(--ink-2); }
 .w-tbl { margin-top: 10px; max-height: 340px; overflow: auto; border-radius: 14px; border: 1px solid rgba(0,127,123,.14); background: #fff; }
 .w-tbl table { width: 100%; border-collapse: collapse; font-size: 13px; } .w-tbl th, .w-tbl td { padding: 8px 12px; text-align: left; border-bottom: 1px solid rgba(0,0,0,.05); } .w-tbl th { position: sticky; top: 0; background: #f2f9f8; font-weight: 600; color: var(--ink-2); }
+/* ===== Q-BITS page, round 2 ===== */
+/* Teal mountains moving slowly behind the glass */
+.welcome { background: none !important; }
+.welcome::before { content: ''; position: fixed; inset: -6%; z-index: -2; background: #cfe8e6 url(../assets/bg-mountains.jpg) center / cover no-repeat; animation: wPan 70s ease-in-out infinite alternate; will-change: transform; }
+.welcome::after { content: ''; position: fixed; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(236,248,247,.42), rgba(236,248,247,.12) 55%, rgba(0,60,58,.10)); pointer-events: none; }
+@keyframes wPan { from { transform: scale(1.06) translate3d(-2.5%, 0, 0); } to { transform: scale(1.12) translate3d(2.5%, -1.5%, 0); } }
+[data-theme="dark"] .welcome::after { background: linear-gradient(180deg, rgba(2,18,17,.72), rgba(2,18,17,.6)); }
+@media (prefers-reduced-motion: reduce) { .welcome::before { animation: none; } }
+/* sidebar on the Q-BITS page: normal app grid, collapsed by default */
+.app.welcome-app:not(.no-side) { display: grid; }
+.welcome-app .main { max-width: none; padding: 0; min-width: 0; }
+@media (min-width: 921px) { .welcome-app .w-brand { display: none; } .w-menu { display: none; } }
+@media (max-width: 920px) { .w-menu { display: grid; } }
+.w-top { gap: 10px; } .w-top-r { display: flex; align-items: center; gap: 10px; }
+.w-icons { display: flex; gap: 8px; }
+.w-icons .ph-ic { background: rgba(255,255,255,.75); color: var(--ink); border: 1px solid rgba(255,255,255,.9); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+/* Start here right under the Q-BITS box */
+.w-start { width: 100%; max-width: 880px; margin: 18px auto 0; text-align: left; }
+.w-start-h { display: flex; align-items: center; gap: 6px; margin: 0 4px 10px; font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #0b5552; } .w-start-h svg { width: 15px; height: 15px; }
+.w-start .w-chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.w-start .w-chip { background: rgba(255,255,255,.62); border: 1px solid rgba(255,255,255,.85); -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%); box-shadow: 0 10px 26px rgba(4,48,46,.10); }
+.w-start .w-chip:hover { background: rgba(255,255,255,.82); }
+.w-seat .w-search { background: rgba(255,255,255,.72); -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%); }
+.w-hist-b, .w-msg .w-ai { -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%); }
+/* The floating Q-BITS button is not needed on the Q-BITS page */
+.on-home .qb-hub, .on-home .fab-wrap, .on-home #fab { display: none !important; }
+/* Phones and tablets: the Q-BITS box is always at the bottom, ready to type */
+@media (max-width: 920px) {
+  .welcome .w-seat { position: fixed !important; left: 12px; right: 12px; bottom: 12px; top: auto; width: auto; max-width: none; margin: 0 !important; z-index: 60; padding-top: 0 !important; }
+  .welcome .w-mascot, .welcome .w-m-search { display: none; }
+  .welcome { padding-bottom: 110px; }
+  .welcome .w-upmenu { top: auto !important; bottom: calc(100% + 8px) !important; }
+  .w-away .w-search { opacity: 1 !important; transform: none !important; } .w-away .w-seat { pointer-events: auto; } .w-down { bottom: 90px; }
+}
+/* chat panel in the system: mascot head instead of stars */
+.ai-head { width: 30px; display: inline-block; vertical-align: middle; margin-right: 2px; }
+.mh-ic.is-mascot { background: rgba(0,127,123,.1); overflow: hidden; } .mh-ic.is-mascot qbits-mascot { width: 40px; }
+/* Q-BITS button next to search */
+.ph-qb .ph-qb__m { width: 26px; height: 18px; }
+.icon-menu .im-qb { margin: 8px 4px 4px; height: 46px; }
+/* Reminders fade after 10 seconds */
+.rem-pop.rem-out { opacity: 0; transform: translateY(10px); transition: opacity .4s, transform .4s; }
+.welcome-app .sidebar { z-index: 10; }
+.w-top-r { margin-left: auto; }

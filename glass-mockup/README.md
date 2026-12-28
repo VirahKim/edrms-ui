@@ -8,6 +8,16 @@ It is plain HTML, CSS and JavaScript with no build step. Fonts and the screen-ca
 
 ## What's in it
 
+### Q-BITS page, round 2
+- Lands on Q-BITS after sign-in with the side menu shown collapsed (expand it with its button; it collapses again next time you come back).
+- Background: the teal mountains drifting slowly, so the glass panels show through.
+- **Start here** sits right under the Q-BITS box; recent notifications are gone from this page – the three header icons (tasks, messages, notifications) are at the top instead.
+- Phones and tablets: the Q-BITS box is fixed at the bottom of the screen, always ready to type.
+- The Overview card is now **Q-BITS suggestions**.
+- In the system: a Q-BITS button sits next to Search in the header; on phones the "more" menu ends with the Q-BITS AI button, below Notifications.
+- The bottom-right **Chat** panel is only the chat now (no user guide or support sections) and uses the mascot's head instead of stars.
+- Reminders close by themselves after 10 seconds (they wait while the pointer is on them).
+
 ### Upload inside Q-BITS
 Choosing an upload (from the **+**, or from Q-BITS's answer) opens an upload panel right below the search bar – no page change. Single document, bulk or email attachments; Q-BITS reads each one and fills in subject, sender, their reference, dates and confidentiality for you to check; choose a file to put it in or keep it as a new letter (with the Registry stamp), then **Save**. The saved letter appears in the chat with **Send for marking…**. From officers and From SAGAs still open their own registers in the system (not wired into Q-BITS yet), and Q-BITS says so.
 

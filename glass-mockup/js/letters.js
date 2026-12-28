@@ -828,6 +828,10 @@ function reminderPop() {
     <div class="rem-f"><button class="btn btn-light btn-xs" data-rem-close>Remind me later</button></div>`;
   document.body.appendChild(el);
   el.addEventListener('click', e => { if (e.target.closest('[data-rem-close]') || e.target.closest('[data-rem-go]')) el.remove(); });
+  /* stays 10 seconds (longer while the pointer is on it), then fades away */
+  let left = 10000, t0 = Date.now(), tm = setTimeout(function gone() { el.classList.add('rem-out'); setTimeout(() => el.remove(), 400); }, left);
+  el.addEventListener('mouseenter', () => { clearTimeout(tm); left -= Date.now() - t0; });
+  el.addEventListener('mouseleave', () => { t0 = Date.now(); tm = setTimeout(() => { el.classList.add('rem-out'); setTimeout(() => el.remove(), 400); }, Math.max(2000, left)); });
   if (soundOn()) chime('reminder');
 }
 /* New notifications: sound and a short pop-up */
