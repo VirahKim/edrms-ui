@@ -9,6 +9,7 @@ It is plain HTML, CSS and JavaScript with no build step. Fonts and the screen-ca
 ## What's in it
 
 ### Round 4
+- Overview: tiles and notifications fill the page at 100% (down to the Q-BITS box), bigger tile icons, and a **Quick actions** title with **View all** just above the tiles – it lists every page you can open, grouped like the side menu.
 - Every "Start here" item now answers in the chat: **Open a new file** (pick the subject from the file plan → sent for approval, or a full file opens its next volume), **Track a file movement** (search, pick the file, see every electronic and paper movement), **Request a file**, **Physical File Register** (confirm **I have it** / **I don't have it**), plus the ones already in the chat. Opening the system stays as a link at the end.
 - Q-BITS page: the header row (Hello, the icons, New chat and History) stays on screen while you scroll.
 - Overview: the Q-BITS suggestions card is gone; a Q-BITS box sits at the bottom of the page and opens the answer on the Q-BITS page.

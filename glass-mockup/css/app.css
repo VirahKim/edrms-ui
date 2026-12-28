@@ -3814,3 +3814,13 @@ body:has(.ov-ask) .main { padding-bottom: 110px; }
 @media (min-width: 1200px) and (min-height: 700px) { .dash2.dash-stack:has(> .dash-main:empty) > .tiles .tile .tile-ic { transform: scale(.95); top: 28px; left: 26px; } }
 @media (max-width: 699px) { .dash-stack .tiles .tile .tile-ic, .tiles-wrap .tiles .tile .tile-ic { transform: scale(.56); } }
 @media (max-width: 920px) { body:has(.ov-ask) .qb-hub { bottom: 84px; } }
+/* Overview: Quick actions title with View all, just above the tiles */
+.tiles-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 -8px; }
+.tiles-h h2 { margin: 0; font-size: 15px; font-weight: 700; color: #0b5552; }
+@media (min-width: 1200px) { .dash2.dash-stack { grid-template-areas: "side tilesh" "side tiles" "side main"; } .dash-stack > .tiles-h { grid-area: tilesh; } }
+@media (min-width: 1200px) and (min-height: 700px) { .dash2.dash-stack:has(> .dash-main:empty) { grid-template-areas: "side tilesh" "side tiles"; grid-template-rows: auto minmax(0, 1fr); } }
+.all-screens { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
+.all-screens h3 { margin: 0 0 6px; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+.all-screens nav { display: grid; gap: 4px; }
+.all-screens a { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 12px; color: var(--ink); text-decoration: none; font-size: 14px; }
+.all-screens a:hover { background: rgba(0,127,123,.08); } .all-screens a svg { width: 18px; height: 18px; color: #007F7B; } .all-screens a .count { margin-left: auto; }

@@ -805,7 +805,7 @@ function viewDashboard() {
   if (r === 'digit' && typeof viewDigitHome === 'function') return viewDigitHome(hero);
   const notes = myNotifs().slice(0, 8);   /* the panel fills the page height and scrolls */
   return pageHead({ hero }) + (typeof physAckStrip === 'function' ? physAckStrip() : '') + `<div class="dash2 dash-stack">
-    ${typeof isHrHead === 'function' && isHrHead() ? `<div class="tiles-wrap">${hrNextSteps()}<section class="tiles" aria-label="Quick actions">${tiles().join('')}</section></div>` : `<section class="tiles" aria-label="Quick actions">${tiles().join('')}</section>`}
+    ${typeof isHrHead === 'function' && isHrHead() ? `<div class="tiles-wrap">${hrNextSteps()}<section class="tiles" aria-label="Quick actions">${tiles().join('')}</section></div>` : `<div class="tiles-h"><h2>Quick actions</h2><button type="button" class="btn btn-glass btn-sm" data-act="viewAllScreens">${ic('gridView')} View all</button></div><section class="tiles" aria-label="Quick actions">${tiles().join('')}</section>`}
     <div class="dash-left" role="region" aria-label="Notifications and AI suggestions">
       <section class="notif-panel card dash-notif" aria-label="Recent notifications"><div class="np-h"><h2>Recent Notifications</h2><button class="link-btn" data-act="openNotifs">View all</button></div>
         <div class="np-list">${notes.length ? notes.map(notifCard).join('') : '<p class="muted">You are all caught up.</p>'}</div></section></div>${ovAskBar()}
@@ -2739,6 +2739,8 @@ const ACT = {
 
   /* all files */
   pickReg: el => { const id = el.dataset.id; ui.files.reg = ui.files.reg === id || id === 'all' ? 'all' : id; if (ui.files.show === 'registries' && ui.files.reg !== 'all') ui.files.show = 'all'; render(); },
+  viewAllScreens: () => { modal(`${mHead('gridView', 'All pages', 'Everything you can open in EDRMS')}<div class="modal-b all-screens">${sideSections('').map(([h, links]) => `<section><h3>${h}</h3><nav>${links.join('')}</nav></section>`).join('')}</div><div class="modal-f"><button class="btn btn-light" data-act="close">Close</button></div>`);
+    $('#overlay .all-screens')?.addEventListener('click', e => { if (e.target.closest('a[href]')) closeModal(); }); },
   filesFilter: () => { ui.files.fopen = !ui.files.fopen; render(); },
   filesFilterReset: () => { Object.assign(ui.files, { sort: 'recent', show: 'all', life: 'all', limit: 60 }); render(); },
   filesMore: () => { ui.files.limit = (ui.files.limit || 60) + 60; render(); },
