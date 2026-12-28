@@ -3869,3 +3869,5 @@ body:has(.ov-ask) .main { padding-bottom: 110px; }
 .w-hist-b > * { flex: none; } .w-hist-b > .w-hl2 { flex: 1 1 auto; min-height: 0; }
 .w-hist-b { overflow: hidden !important; }
 .w-hl2 .w-hl-i:focus-visible { outline: 3px solid rgba(45,184,176,.5); outline-offset: 1px; }
+/* mountains: quicker drift */
+.welcome::before { animation-duration: 18s !important; }
