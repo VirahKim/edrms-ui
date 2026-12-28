@@ -803,7 +803,7 @@ function viewDashboard() {
     </div>`;
   if (r === 'admin' && typeof viewSysHome === 'function') return viewSysHome(hero);
   if (r === 'digit' && typeof viewDigitHome === 'function') return viewDigitHome(hero);
-  const notes = myNotifs().slice(0, 3);
+  const notes = myNotifs().slice(0, 8);   /* the panel fills the page height and scrolls */
   return pageHead({ hero }) + (typeof physAckStrip === 'function' ? physAckStrip() : '') + `<div class="dash2 dash-stack">
     ${typeof isHrHead === 'function' && isHrHead() ? `<div class="tiles-wrap">${hrNextSteps()}<section class="tiles" aria-label="Quick actions">${tiles().join('')}</section></div>` : `<section class="tiles" aria-label="Quick actions">${tiles().join('')}</section>`}
     <div class="dash-left" role="region" aria-label="Notifications and AI suggestions">
