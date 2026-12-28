@@ -264,7 +264,8 @@ function canAnnotate(f) {
   return f.withUser === meId();
 }
 const seesSticky = s => s.to === 'public' || s.by === meId() || s.to === meId() || (s.to === 'registry' && role() === 'registry');
-const canRemoveSticky = s => s.by === meId() || s.to === meId() || (s.to === 'registry' && role() === 'registry');
+/* Who can take a sticky note off: the writer, the person it is for, and – for a note to everyone – whoever holds the file now */
+const canRemoveSticky = (s, f) => s.by === meId() || s.to === meId() || (s.to === 'registry' && role() === 'registry') || (s.to === 'public' && !!f && (f.withUser === meId() || (role() === 'registry' && (!f.withUser || f.stage === 'registry'))));
 
 function notify(to, text, from, fileId) { S.notifications.unshift({ id: nid('n'), to, text, from, fileId, at: new Date().toISOString(), read: false }); }
 const myNotifs = () => S.notifications.filter(n => n.to === inboxKey());
@@ -1264,7 +1265,7 @@ function minuteHTML(f, d, m, can) {
   const editing = ui.editing === m.id;
   return `<div class="mn ${mov ? 'movable' : ''} ${ui.sel?.id === m.id ? 'sel' : ''}" data-kind="minute" data-f="${f.id}" data-d="${d.id}" data-id="${m.id}" style="left:${m.x}%;top:${m.y}%;width:${m.w}%;--mnink:${inkOf(m.ink)};font-family:${handOf(m.font).css};font-size:${minuteFs(m)}cqw" ${mov ? 'title="Drag to move · corner to resize · click for ink and hand"' : ''}>
     ${editing ? `<span class="mn-n">${m.n || nextMinuteNo(f, d)}.</span><textarea id="mn-edit" placeholder="Write your comment…" aria-label="Comment text">${esc(m.text)}</textarea>` : `<span class="mn-n">${m.n}.</span>${esc(m.text)}`}
-    <div class="mn-sig"><span class="sig">${esc(person(m.by).name)}</span><span>${fmtDate(m.at)}</span></div>
+    <div class="mn-sig"><span class="sig">${esc(person(m.by).fullName || person(m.by).name)}</span><span class="mn-role">${esc(PEOPLE[m.by]?.title || '')}</span><span class="mn-dt">${fmtDate(m.at)}</span></div>
     ${mov ? '<span class="rz" aria-hidden="true"></span>' : ''}
   </div>`;
 }
@@ -1283,7 +1284,7 @@ function stickyHTML(f, d, s) {
   if (s.folded) return `<div class="sn folded" style="${pos}" ${data}><button class="sn-tab" data-act="snFold" title="Unfold note from ${esc(person(s.by).name)}" aria-label="Unfold sticky note">${initials(person(s.by).name)}</button></div>`;
   const mov = s.by === meId();
   return `<div class="sn ${mov ? 'movable' : ''}" style="${pos}" ${data}>
-    <div class="sn-head"><span class="to">${s.to === 'public' ? 'Everyone' : 'To: ' + esc(person(s.to).name)}</span><button data-act="snFold" title="Fold to see behind it" aria-label="Fold sticky note">${ic('fold')}</button>${canRemoveSticky(s) ? `<button data-act="snDel" title="Remove" aria-label="Remove sticky note">${ic('x')}</button>` : ''}</div>
+    <div class="sn-head"><span class="to">${s.to === 'public' ? 'Everyone' : 'To: ' + esc(person(s.to).name)}</span><button data-act="snFold" title="Fold to see behind it" aria-label="Fold sticky note">${ic('fold')}</button>${canRemoveSticky(s, f) ? `<button data-act="snDel" title="Remove" aria-label="Remove sticky note">${ic('x')}</button>` : ''}</div>
     <div class="sn-text">${esc(s.text)}</div>
     <div class="sn-foot">${esc(person(s.by).name)} · ${fmtDate(s.at)}</div>
   </div>`;
@@ -1681,7 +1682,7 @@ const maxFolios = () => S.maxFolios || 200;
 const isFull = f => liveDocs(f).length >= maxFolios();
 const ARCHIVES = 'Transferred to the National Archives';
 const DIRECTOR_RECORDS = 'Director, Records Management';
-const LC_TABS = [['requests', 'Requests', 'send'], ['files', 'Files', 'folders'], ['registers', 'Registers', 'book']];
+const LC_TABS = [['requests', 'Requests', 'send'], ['files', 'Files', 'folders'], ['disposal', 'Due for disposal', 'trash'], ['registers', 'Registers', 'book']];
 /* The registers on the Files & Records page: each one a list of rows for the chosen year */
 const LC_REGS = { open: 'File opening register', close: 'File closing register', dispose: 'File disposal register', inward: 'Inward mail register', outward: 'Outward mail register' };
 function lcRegister(kind, year) {
@@ -1747,7 +1748,8 @@ function viewRecords(q) {
   const yearSel = id => `<select class="select lc-year" id="${id}" data-change="recYear" aria-label="Year">${lcYears().map(y => `<option ${+R.year === y ? 'selected' : ''}>${y}</option>`).join('')}</select>`;
   let body = '';
   if (tab === 'requests') {
-    const pool = R.type === 'CLOSE' ? S.files.filter(f => !f.draft && f.state === 'Open') : S.files.filter(f => !f.draft && f.state === 'Closed' && !f.legalHold);
+    const myReg = f => role() !== 'registry' || (me().registry === 'hr' ? f.registry === 'hr' : f.registry !== 'hr');   /* each Registry sees only its own files */
+    const pool = R.type === 'CLOSE' ? S.files.filter(f => !f.draft && f.state === 'Open' && myReg(f)) : S.files.filter(f => !f.draft && f.state === 'Closed' && !f.legalHold);
     body = `<section class="set-panel glass lc-card">
         <div class="lc-grid">
           <div class="field"><label for="rq-type">What do you want to do?</label><select class="select" id="rq-type" data-change="recType">${Object.entries(REC_TYPES).map(([k, [l]]) => `<option value="${k}" ${R.type === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
@@ -1775,16 +1777,24 @@ function viewRecords(q) {
         'No requests yet.', { key: 'recreqs', search: 'Search requests – subject, file or reason', date: [3, 'Submitted from', 'Submitted to'], facets: [[0, 'Request'], [2, 'Status']] })}</section>`;
   } else if (tab === 'files') {
     const list = S.files.filter(f => !f.draft);
-    body = `<section class="set-panel glass lc-card lc-files"><p class="lc-rules">${ic('info')}<span>Open and Closed say whether folios can still be added. The stage says how much the file is used: <b>Current</b> – in regular use; <b>Semi-Current</b> – referred to now and then; <b>Non-Current</b> – no longer needed, due for appraisal. A closed file is not dormant: closing needs the ${DIRECTOR_RECORDS}'s approval and the file becomes Semi-Current. A file under <b>legal hold</b> is suspended from disposal. A volume is full at <b>${maxFolios()} folios</b>.</span></p>${simpleTable(['Reference', 'Subject', 'State', 'Stage', 'Location', 'Folios', 'Box', ''], list.map(f => {
+    body = `<section class="set-panel glass lc-card lc-files"><p class="lc-rules">${ic('info')}<span>Open and Closed say whether folios can still be added. The stage says how much the file is used: <b>Current</b> – in regular use; <b>Semi-Current</b> – referred to now and then; <b>Non-Current</b> – no longer needed, due for appraisal. A closed file is not dormant: closing needs the ${DIRECTOR_RECORDS}'s approval and the file becomes Semi-Current. A file under <b>legal hold</b> is suspended from disposal – place it from <a href="#/records?tab=disposal">Due for disposal</a>. A volume is full at <b>${maxFolios()} folios</b>.</span>${role() === 'registry' ? `<button class="btn btn-light btn-sm lc-ingest" data-act="ingest">${ic('layers')} ${S.captureDone ? 'Existing files captured' : 'Import existing files'}</button>` : ''}</p>${simpleTable(['Reference', 'Subject', 'State', 'Stage', 'Location', 'Folios', 'Box', ''], list.map(f => {
       const a = activity(f), full = isFull(f);
       const acts = [f.state !== 'Disposed' ? `<select class="select select-xs" data-change="setLife" data-id="${f.id}" aria-label="Stage of ${esc(f.name)}" title="${LIFE_NOTE[a]}">${LIFE.map(x => `<option ${x === a ? 'selected' : ''}>${x}</option>`).join('')}</select>` : '',
-        f.state !== 'Disposed' ? `<button class="btn btn-xs ${f.legalHold ? 'btn-hold' : 'btn-light'}" data-act="legalHold" data-id="${f.id}" aria-pressed="${!!f.legalHold}">${ic('lock')} ${f.legalHold ? 'Lift legal hold' : 'Legal hold'}</button>` : '',
         f.state === 'Open' ? `<button class="btn btn-light btn-xs" data-act="recAsk" data-k="CLOSE" data-id="${f.id}">${ic('lock')} Close</button>` : '',
         f.state === 'Closed' ? `<button class="btn btn-light btn-xs" data-act="recAsk" data-k="DISPOSE" data-id="${f.id}" ${f.legalHold ? 'disabled title="Suspended from disposal: legal hold"' : ''}>${ic('trash')} Dispose</button>` : '',
         full && f.state === 'Open' && !f.nextVolId ? `<button class="btn btn-light btn-xs" data-act="newVolume" data-id="${f.id}">${ic('layers')} New volume</button>` : ''].join('');
       return `<tr><td class="mono"><b>${esc(f.ref)}</b><small class="sub">Vol. ${esc(f.vol)}</small></td><td><a href="#/file/${f.id}"><b>${esc(f.name)}</b></a>${f.legalHold ? '<small class="sub"><span class="chip t-red">Legal hold</span></small>' : ''}</td><td data-v="${f.state}"><span class="chip ${f.state === 'Open' ? 't-green' : f.state === 'Closed' ? 't-amber' : 't-neutral'}">${f.state}</span></td>
         <td data-v="${a}">${actChip(f)}</td><td>${esc(f.location)}</td><td data-v="${liveDocs(f).length}">${liveDocs(f).length} / ${maxFolios()}${full ? '<small class="sub"><span class="chip t-amber">Full</span></small>' : ''}</td><td class="mono">${esc(f.box || '—')}</td><td><div class="row-btns">${acts}</div></td></tr>`; }),
       'No files.', { key: 'recfiles', search: 'Search files – reference, subject or location', facets: [[2, 'All files'], [3, 'All stages']], paged: true })}</section>`;
+  } else if (tab === 'disposal') {
+    /* Due for disposal: closed and Non-Current files, the most recent first. Legal hold is placed here, on the disposal queue only. */
+    const due = S.files.filter(f => !f.draft && f.state !== 'Disposed' && (f.state === 'Closed' || activity(f) === 'Non-Current') && (role() !== 'registry' || (me().registry === 'hr' ? f.registry === 'hr' : f.registry !== 'hr')))
+      .sort((a, b) => (b.closedAt || b.updated || '').localeCompare(a.closedAt || a.updated || ''));
+    body = `<section class="set-panel glass lc-card lc-files"><p class="lc-rules">${ic('info')}<span>Files that are closed or Non-Current, <b>the most recent first</b>. Place a <b>legal hold</b> on a file here to suspend it from disposal; lift it when the matter is over. Only closed files can be disposed of.</span></p>${simpleTable(['Reference', 'Subject', 'Closed', 'Stage', 'Location', 'Box', ''], due.map(f => `<tr>
+      <td class="mono"><b>${esc(f.ref)}</b><small class="sub">Vol. ${esc(f.vol)}</small></td><td><a href="#/file/${f.id}"><b>${esc(f.name)}</b></a>${f.legalHold ? '<small class="sub"><span class="chip t-red">Legal hold</span></small>' : ''}</td>
+      <td data-d="${f.closedAt || f.updated || ''}">${f.closedAt ? fmtDay(f.closedAt) : f.state === 'Closed' ? '—' : `<span class="muted">Open</span><small class="sub">Last used ${fmtDay(f.updated)}</small>`}</td><td data-v="${activity(f)}">${actChip(f)}</td><td>${esc(f.location || '—')}</td><td class="mono">${esc(f.box || '—')}</td>
+      <td><span class="row-btns"><button class="btn btn-xs ${f.legalHold ? 'btn-hold' : 'btn-light'}" data-act="legalHold" data-id="${f.id}" aria-pressed="${!!f.legalHold}">${ic('lock')} ${f.legalHold ? 'Lift legal hold' : 'Legal hold'}</button>${f.state === 'Closed' ? `<button class="btn btn-light btn-xs" data-act="recAsk" data-k="DISPOSE" data-id="${f.id}" ${f.legalHold ? 'disabled title="Suspended from disposal: legal hold"' : ''}>${ic('trash')} Dispose</button>` : `<button class="btn btn-light btn-xs" data-act="recAsk" data-k="CLOSE" data-id="${f.id}">${ic('lock')} Close first</button>`}</span></td></tr>`),
+      'Nothing is due for disposal.', { key: 'recdue', search: 'Search – reference, subject or location', facets: [[3, 'All stages']], paged: true })}</section>`;
   } else if (tab === 'registers') {
     const { head, rows } = lcRegister(R.reg, R.year);
     body = `<section class="set-panel glass lc-card"><div class="lc-tools">
@@ -2079,6 +2089,7 @@ const SET_TABS = () => [
   ['accounts', 'mail', 'External Accounts'],
   ...(role() === 'registry' ? [['senders', 'send', 'Mail Senders'], ['records', 'layers', 'Files & Records']] : []),
   ['profile', 'user', 'My Profile'],
+  ['away', 'calendar', 'Out of office'],
   ['issues', 'scan', 'Reported Issues'],
   ['demo', 'refresh', 'Demo data'],
 ];
@@ -2090,6 +2101,7 @@ function viewSettings(q = {}) {
   let body = '';
   if (ADMIN_TABS.some(t => t[0] === tab)) body = adminTab(tab, head);
   else if (tab === 'prefs') body = prefsTab(head);
+  else if (tab === 'away' && typeof oooTab === 'function') body = oooTab(head);
   else if (tab === 'users') {
     const ppl = Object.values(PEOPLE).sort(byDesig);
     body = head('users', 'User Management', `<a class="btn btn-dark set-ext" href="#/settings?tab=users" data-act="qbitsUsers">${ic('settings')} Manage in Q-BITS</a>`)

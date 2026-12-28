@@ -3871,3 +3871,52 @@ body:has(.ov-ask) .main { padding-bottom: 110px; }
 .w-hl2 .w-hl-i:focus-visible { outline: 3px solid rgba(45,184,176,.5); outline-offset: 1px; }
 /* mountains: quicker drift */
 .welcome::before { animation-duration: 18s !important; }
+
+/* ---------- Q-BITS: "View in system" on everything brought from the system ---------- */
+.w-vis { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; padding: 5px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; color: #007F7B; background: rgba(0,127,123,.08); border: 1px solid rgba(0,127,123,.22); text-decoration: none; width: max-content; max-width: 100%; transition: background .12s; }
+.w-vis:hover { background: rgba(0,127,123,.16); color: #00605d; }
+.w-vis svg { width: 14px; height: 14px; }
+.w-task { position: relative; }
+.w-task > .w-vis { position: absolute; top: 10px; right: 12px; margin: 0; }
+.w-task > .w-task-b { padding-right: 150px; }
+@media (max-width: 640px) { .w-task { flex-wrap: wrap; } .w-task > .w-task-b { padding-right: 0; flex: 1 1 0; min-width: 0; } .w-task > .w-vis { position: static; flex: 0 0 auto; align-self: flex-start; margin: 2px 0 0 52px; height: auto; } .w-task > .w-vis::before { content: ""; } }
+.w-doc-info .w-vis { margin: 2px 0 10px; }
+.w-track .w-vis { margin-top: 12px; }
+
+/* ---------- Tracker round: tooltips, comments, SAGA portal, trays ---------- */
+.qb-tip { position: fixed; z-index: 2000; max-width: 280px; padding: 7px 11px; border-radius: 10px; background: #111; color: #fff; font: 500 12.5px/1.35 var(--font); box-shadow: 0 8px 22px rgba(0,0,0,.28); pointer-events: none; opacity: 0; transform: translateY(3px); transition: opacity .12s, transform .12s; }
+.qb-tip.on { opacity: 1; transform: none; }
+/* Comments on a document sit on a soft paper background so they read over any page */
+.mn { background: rgba(255,255,255,.86); box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+.mn-sig { display: grid; grid-template-columns: auto auto; justify-content: start; column-gap: .8em; row-gap: 0; align-items: baseline; }
+.mn-sig .sig { grid-column: 1 / -1; }
+.mn-sig .mn-role { font-family: var(--font); font-size: 1em; font-weight: 700; letter-spacing: .01em; color: #3b4652; }
+.mn-sig .mn-dt { font-family: var(--font); color: #5b6670; }
+/* Location and dropdown text stays dark on glass */
+select, .select, select option { color: var(--ink, #14202b); }
+.lc-ingest { margin-left: auto; flex-shrink: 0; align-self: center; }
+.ls-cc { border: 0; padding: 0; margin: 0; }
+.ls-cc-list { display: flex; flex-wrap: wrap; gap: 6px 14px; max-height: 132px; overflow: auto; padding: 4px 2px; }
+.hr-phys { margin: 8px 0 0; display: flex; gap: 6px; align-items: center; color: #8a5a00; }
+.hr-phys svg { width: 14px; height: 14px; }
+.dh-trays { margin-bottom: 12px; }
+.dh-deleg { margin: 0 0 14px; }
+.ooo { display: grid; gap: 12px; max-width: 720px; margin-bottom: 16px; }
+.ooo .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.saga { display: grid; gap: 14px; font-family: var(--font); }
+.saga * { font-family: inherit; }
+.saga-form { display: grid; gap: 12px; }
+.saga-form .two, .saga-contact .three { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+.saga-contact { border: 1px solid rgba(0,127,123,.18); border-radius: 16px; padding: 10px 14px 14px; margin: 0; }
+.saga-contact legend { font-weight: 700; font-size: 13px; padding: 0 6px; }
+.saga-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.saga-bar .btn { margin-left: auto; }
+.saga-tpls { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.saga-tpl { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: center; padding: 14px; }
+.saga-tpl small { display: block; color: var(--ink-3, #6b7680); }
+.saga-tpl .row-btns { grid-column: 1 / -1; }
+.saga-notes { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.saga-notes li { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 16px; background: rgba(255,255,255,.8); border: 1px solid rgba(0,127,123,.14); }
+.saga-notes p { margin: 0; } .saga-notes small { display: block; color: var(--ink-3, #6b7680); margin-top: 2px; }
+.row-hi td { background: rgba(0,127,123,.08); }
+@media (max-width: 640px) { .ooo .two { grid-template-columns: 1fr; } }

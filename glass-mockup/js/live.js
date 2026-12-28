@@ -179,7 +179,7 @@ function chatNewModal(addTo) {
 /* ---------- Correspondence from officers (Registry) ---------- */
 function viewCorrespondence() {
   const w = corrWaiting(), rec = S.corr.filter(c => c.status === 'recorded'), past = S.corr.filter(c => ['sent', 'returned'].includes(c.status));
-  const row = (c, acts) => `<tr><td><b>${esc(c.subject)}</b><small class="sub">To: ${esc(c.to)}</small></td><td>${esc(person(c.from).name)}</td><td>${CORR_KIND[c.kind]}</td>
+  const row = (c, acts) => `<tr><td><b>${esc(c.subject)}</b><small class="sub">${typeof corrNo === "function" ? `<span class="mono">${esc(corrNo(c))}</span> · ` : ""}To: ${esc(c.to)}</small></td><td>${esc(person(c.from).name)}</td><td>${CORR_KIND[c.kind]}</td>
       <td data-v="${c.goes}"><span class="chip ${c.goes === 'External' ? 't-violet' : 't-teal'}">${c.goes}</span></td><td data-d="${c.at}">${fmtDT(c.at)}</td><td><div class="row-acts">${acts}</div></td></tr>`;
   const read = c => `<button class="btn btn-light btn-xs" data-act="corrRead" data-id="${c.id}">${ic('eye')} Read</button>`;
   const head = ['Subject', 'From', 'Kind', 'Goes to', 'Sent', ''];
@@ -189,7 +189,7 @@ function viewCorrespondence() {
 /* The two (or three) lists — also shown on Upload → From Officers, as in the live system */
 function corrLists() {
   const w = corrWaiting(), rec = S.corr.filter(c => c.status === 'recorded'), past = S.corr.filter(c => ['sent', 'returned'].includes(c.status));
-  const row = (c, acts) => `<tr><td><b>${esc(c.subject)}</b><small class="sub">To: ${esc(c.to)}</small></td><td>${esc(person(c.from).name)}</td><td>${CORR_KIND[c.kind]}</td>
+  const row = (c, acts) => `<tr><td><b>${esc(c.subject)}</b><small class="sub">${typeof corrNo === "function" ? `<span class="mono">${esc(corrNo(c))}</span> · ` : ""}To: ${esc(c.to)}</small></td><td>${esc(person(c.from).name)}</td><td>${CORR_KIND[c.kind]}</td>
       <td data-v="${c.goes}"><span class="chip ${c.goes === 'External' ? 't-violet' : 't-teal'}">${c.goes}</span></td><td data-d="${c.at}">${fmtDT(c.at)}</td><td><div class="row-acts">${acts}</div></td></tr>`;
   const read = c => `<button class="btn btn-light btn-xs" data-act="corrRead" data-id="${c.id}">${ic('eye')} Read</button>`;
   const head = ['Subject', 'From', 'Kind', 'Goes to', 'Sent', ''];

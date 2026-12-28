@@ -154,7 +154,7 @@ function viewLetterItem(q) {
   const who = id => id === 'registry' ? 'Registry' : person(id).name;
   return pageHead({ crumbs: [[r === 'registry' ? 'Correspondence' : 'My Queue', r === 'registry' ? '#/correspondence' : '#/queue'], [l.title]], back, title: esc(l.title),
       sub: `From ${esc(l.from)} · ${esc(l.senderRef || 'No reference')} · Received ${fmtDay(l.received)}`,
-      meta: `<span class="chip ${stTone}">${stLabel}</span><span class="chip t-neutral">${ic('lock')} ${esc(l.conf)}</span><span class="chip t-neutral">${letterNo(l)}</span>${f ? `<span class="chip t-neutral">${ic('folder')} ${esc(f.name)} · F.${esc(l.folio)}</span>` : ''}` }) + `
+      meta: `<span class="chip ${stTone}">${stLabel}</span><span class="chip t-neutral">${ic('lock')} ${esc(l.conf)}</span><span class="chip t-neutral">${letterNo(l)}</span>${r === 'registry' && !l.fileId ? `<button class="btn btn-light btn-xs" data-act="letterEdit" data-id="${l.id}">${ic('pen')} Edit details</button>` : ''}${f ? `<span class="chip t-neutral">${ic('folder')} ${esc(f.name)} · F.${esc(l.folio)}</span>` : ''}` }) + `
     <div class="lt">
       <section class="lt-doc">${(() => { if (l.fileId && getFile(l.fileId) && getDoc(getFile(l.fileId), l.docId)) { const ff = getFile(l.fileId), dd = getDoc(ff, l.docId); return `<div class="lt-filed-note">${ic('folder')} Filed as folio ${esc(dd.folio)} in <a href="#/file/${ff.id}/doc/${dd.id}">${esc(ff.name)}</a>. Comments and sticky notes moved with it.</div><div class="pages lt-pages">${folioBar(ff, dd)}${pageHTML(ff, dd)}</div>`; }
           const vf = letterFile(l), d = letterDoc(l); return `<div class="pages lt-pages is-unfiled">${folioBar(vf, d)}${pageHTML(vf, d)}</div>`; })()}</section>
@@ -485,7 +485,7 @@ function notifModal(n) {
 ACT.notifUnread = el => { const n = S.notifications.find(x => x.id === el.dataset.id); if (n) { n.read = false; save(); } closeModal(); render(); toast('Marked as unread'); };
 
 /* ---------- Upload › From SAGAS: documents sent in by SAGAS (semi-autonomous government agencies) and others outside the ministry ---------- */
-const EXT_STATUS = { new: ['New', 't-blue'], received: ['Received', 't-teal'], toregister: ['Being registered', 't-amber'], registered: ['Registered', 't-green'], acted: ['Acted on', 't-violet'], sent: ['Sent to the SAGA', 't-green'], returned: ['Returned', 't-red'] };
+const EXT_STATUS = { new: ['To view', 't-blue'], received: ['Received', 't-teal'], toregister: ['Being registered', 't-amber'], registered: ['Registered', 't-green'], acted: ['Acted on', 't-violet'], sent: ['Sent to the SAGA', 't-green'], returned: ['Returned', 't-red'] };
 function ensureOutside() {
   if (S.outside) return;
   S.outside = {
@@ -502,8 +502,9 @@ function ensureOutside() {
 }
 ensureOutside();
 if (S.outside && !S.outside.stampMig) { S.outside.items.forEach(x => { if (x.status !== 'new' && x.status !== 'returned' && !x.stamped) x.stamped = x.at; }); S.outside.stampMig = true; save(); }
-const EXT_TABS = [['all', 'All'], ['new', 'New'], ['received', 'Received'], ['toregister', 'To register'], ['registered', 'Registered'], ['acted', 'Acted on'], ['returned', 'Returned']];
+const EXT_TABS = [['all', 'All'], ['new', 'To view'], ['received', 'Received'], ['toregister', 'To register'], ['registered', 'Registered'], ['acted', 'Acted on'], ['returned', 'Returned']];
 /* Acted on: the Action Officer has dealt with it and the file is back – the Registry sends the reply to the SAGA */
+const extType = x => x.docType || (/quotation/i.test(x.subject) ? 'Quotation' : /report/i.test(x.subject) ? 'Report' : /invitation/i.test(x.subject) ? 'Invitation' : /plan/i.test(x.subject) ? 'Plan' : 'Letter');
 const extFile = x => { const l = x.letterId && getLetter(x.letterId); return l && l.fileId ? getFile(l.fileId) : null; };
 const extReplies = x => { const f = extFile(x), out = f ? f.docs.filter(d => d.kind === 'response' && !d.deleted).map(d => ({ id: d.id, title: d.title, by: d.from || person(d.uploadedBy).title, date: d.date })) : [];
   return out.length ? out : x.reply ? [{ id: 'seed', title: x.reply.title, by: person(x.reply.by).title, date: x.reply.at }] : []; };
@@ -526,7 +527,7 @@ function outsideView() {
   const list = O.items.filter(x => (tab === 'all' || x.status === tab || (tab === 'acted' && x.status === 'sent')) && (!q || [x.ref, x.org, x.person, x.subject].join(' ').toLowerCase().includes(q)));
   const link = `https://edrms.qbits.africa/external/${O.token}`;
   const btns = x => ({
-    new: `<button class="btn btn-primary btn-xs" data-act="extAccept" data-id="${x.id}">${ic('check')} Receive</button><button class="btn btn-light btn-xs" data-act="extReturn" data-id="${x.id}">${ic('undo')} Return</button>`,
+    new: `<button class="btn btn-primary btn-xs" data-act="extRead" data-id="${x.id}">${ic('eye')} View</button><button class="btn btn-light btn-xs" data-act="extAccept" data-id="${x.id}">${ic('check')} Receive</button><button class="btn btn-light btn-xs" data-act="extReturn" data-id="${x.id}">${ic('undo')} Return</button>`,
     received: `<button class="btn btn-primary btn-xs" data-act="extRegister" data-id="${x.id}">${ic('archive')} Register</button><button class="btn btn-light btn-xs" data-act="extReturn" data-id="${x.id}">${ic('undo')} Return</button>`,
     toregister: `<button class="btn btn-primary btn-xs" data-act="extRegister" data-id="${x.id}">${ic('archive')} Finish registering</button>`,
     registered: x.letterId && getLetter(x.letterId) ? `<a class="btn btn-light btn-xs" href="${letterOpen(getLetter(x.letterId))}">${ic('mail')} Open in EDRMS</a>` : `<span class="muted">In the Inward Register</span>`,
@@ -536,22 +537,22 @@ function outsideView() {
   })[x.status];
   return `<section class="up-card glass ext-top">
       <div class="ext-row"><label class="switch-row"><input type="checkbox" class="sr" data-change="extOn" ${O.on ? 'checked' : ''}><span class="sw" aria-hidden="true"></span><b>Accept submissions from SAGAS</b></label>
-        <div class="ext-link"><span>Link</span><input class="input mono" id="ext-link" value="${link}" readonly aria-label="Submission link" ${O.on ? '' : 'disabled'}><button class="btn btn-light btn-sm" data-act="extCopy" ${O.on ? '' : 'disabled'}>${ic('copy')} Copy</button></div></div>
+        <div class="ext-link"><span>Link</span><input class="input mono" id="ext-link" value="${link}" readonly aria-label="Submission link" ${O.on ? '' : 'disabled'}><button class="btn btn-light btn-sm" data-act="extCopy" ${O.on ? '' : 'disabled'}>${ic('copy')} Copy</button><button class="btn btn-light btn-sm" data-act="sagaPortal">${ic('globe')} See the SAGA portal</button></div></div>
       <div class="ext-link ext-as"><span>Shown as</span><input class="input" id="ext-as" value="${esc(O.shownAs)}" data-change="extAs" aria-label="Name shown to people sending documents"></div>
       <p class="muted" style="margin:0">SAGAS send letters and documents through this link. For each one: view it, stamp and sign it, receive it, then register it. It then goes to a Marking Officer like any other letter. Once the Action Officer has acted on it, it shows under <b>Acted on</b> – send the reply back to the SAGA from there.</p>
     </section>
     <section class="up-card glass ext-list">
       <div class="ext-bar"><div class="ct-seg" role="tablist" aria-label="Submissions">${EXT_TABS.map(([k, l]) => `<a role="tab" href="#" class="${tab === k ? 'on' : ''}" aria-selected="${tab === k}" data-act="extTab" data-k="${k}">${l} <span class="n">${O.items.filter(x => k === 'all' || x.status === k || (k === 'acted' && x.status === 'sent')).length}</span></a>`).join('')}</div>
         <label class="input-icon ext-q">${ic('search')}<input class="input" id="ext-q" value="${esc(ui.extQ || '')}" placeholder="Search subject, reference, sender…" data-input="extQuery" autocomplete="off"><span class="sr">Search submissions</span></label></div>
-      <div id="ext-table">${simpleTable(['Ref.', 'Received from', 'Subject', 'For', 'Status', ''], list.map(x => `<tr><td class="mono"><b>${esc(x.ref)}</b><small class="sub">${fmtDT(x.at)}</small></td>
-          <td><b>${esc(x.org)}</b><small class="sub">${esc(x.person)}</small></td><td><a href="#" data-act="extRead" data-id="${x.id}"><b>${esc(x.subject)}</b></a><small class="sub">${plural(x.files.length, 'file')}</small></td>
+      <div id="ext-table">${simpleTable(['Ref.', 'Received from · contact person', 'Document title', 'For', 'Status', ''], list.map(x => `<tr><td class="mono"><b>${esc(x.ref)}</b><small class="sub">${fmtDT(x.at)}</small></td>
+          <td><b>${esc(x.org)}</b><small class="sub">${esc(x.person)}</small></td><td><a href="#" data-act="extRead" data-id="${x.id}"><b>${esc(x.subject)}</b></a><small class="sub">${esc(extType(x))} · ${plural(x.files.length, 'file')}</small></td>
           <td>${esc(person(x.forWho).name)}</td><td><span class="chip ${EXT_STATUS[x.status][1]}">${EXT_STATUS[x.status][0]}</span></td><td><div class="row-btns">${btns(x)}</div></td></tr>`), 'Nothing here.')}</div>
     </section>`;
 }
 function extReadModal(x, showErr) {
   modal(`${mHead('globe', esc(x.subject), `${esc(x.ref)} · sent ${fmtDT(x.at)}`)}
     <div class="modal-b">
-      <dl class="lt-facts"><div><dt>Organisation</dt><dd>${esc(x.org)}</dd></div><div><dt>Sent by</dt><dd>${esc(x.person)}<small class="sub">${esc(x.email)}</small></dd></div>
+      <dl class="lt-facts"><div><dt>Organisation</dt><dd>${esc(x.org)}</dd></div><div><dt>Contact person</dt><dd>${esc(x.person)}<small class="sub">${esc(x.email)}${x.phone ? ' · ' + esc(x.phone) : ''}</small></dd></div><div><dt>Document type</dt><dd>${esc(extType(x))}</dd></div>
         <div><dt>For</dt><dd>${esc(person(x.forWho).name)}</dd></div><div><dt>Status</dt><dd><span class="chip ${EXT_STATUS[x.status][1]}">${EXT_STATUS[x.status][0]}</span></dd></div></dl>
       ${x.note ? `<p><b>Message:</b> ${esc(x.note)}</p>` : ''}${x.sentBack ? `<div class="instruction">${ic('send')}<div><b>Sent to the SAGA</b> on ${fmtDT(x.sentBack.at)} – “${esc(x.sentBack.doc)}” to ${esc(x.sentBack.to)}.</div></div>` : x.status === 'acted' ? `<div class="instruction">${ic('checkCircle')}<div><b>Acted on</b> – the Action Officer has dealt with it. Send the reply to ${esc(x.org)}.</div></div>` : ''}${x.returnNote ? `<div class="instruction sent-back">${ic('undo')}<div><b>Returned</b> – ${esc(x.returnNote)}</div></div>` : ''}
       <div class="ext-doc"><button type="button" class="nm-prev" data-act="stpView" data-id="${x.id}" aria-label="View the document"><img src="${extPages(x)[x.marks ? x.marks.page : 0]}" alt="">${x.marks ? marksOverlay(x.marks, 1, normMarks(x.marks).page) : ''}<span class="nm-prev-cta">${ic('eye')} View document</span></button>

@@ -623,3 +623,43 @@ A tutorial portal: one learning path per demo role (Registry Officer, Marking Of
 - Personnel files added for P/NO 21324543111 (Brian Kioko Mutua) and 2007021146 (Rose Awuor), matching the demo letters.
 - Director HR's **Out-tray**: the *Back to In-tray* button is removed.
 - **Learning Portal:** a screen-view switcher – Desktop, Laptop, Tablet, Fold (open), Fold (cover), Flip phone, Phone; a new HR Digit Holder path and lessons on physical movement; the big screen on the home page is gone (the journey steps open their lessons). The screen now signs in with `#portal=<person id>` and takes steps as messages, so it works inside Claude.
+
+## Task progress tracker – To do items (28 Dec)
+From the client's *EDRMS TASK PROGRESS TRACKING* sheet. Most of it is in `js/tracker.js` (loaded last).
+
+**Q-BITS: View in system.** Everything Q-BITS brings from the system has a **View in system** link to the screen it lives on: each task (letters, approvals, access and file requests, handovers, sign-in alerts, overdue files), each document (opens the folio), each file, the movement track and the done cards.
+
+**Registry & correspondence**
+- Black tooltips, on hover and keyboard focus.
+- Reminders: marked letters not filed after 2 days; letters pending circulation after a day; files past the Service Charter.
+- Service Charter: a file with an Action Officer more than **10 working days** is overdue. Ask Q-BITS "Overdue files": send reminder 1, 2, 3 of 3, then **Escalate to the supervisor**. The Action Officer gets a Service Charter reminder too.
+- Declining access needs a reason (system and Q-BITS); the officer is told why.
+- Send to an Action Officer: **Also send to** other officers at the same time. Each gets a copy to act on and can see the file.
+- Filing into a closed, disposed or Non-Current (dormant) file is refused with an error.
+- Every correspondence has a unique number (CR/26/0001); letters keep IN/26/xxx.
+- Registry can **Edit details** of a letter not yet filed (subject, sender, reference, date, pages, enclosures). Changes are logged.
+- Settings › **Out of office**: dates, stand-in, message. The stand-in gets a copy of every notification; the section head is told.
+- Files & Records › Files › **Import existing files** (one per line or a CSV). Then **All existing files are captured** – after that, new files need an opening request.
+
+**HR & digit holders**
+- The Head of HR cannot **Grant** a file request until the physical file is released and confirmed on the Physical File Register. **Not here – tell them** sends feedback.
+- Digit holder: **In-tray** and **Out-tray**. **Released**, **Not released** (with the reason) or **Not found** – the officer who asked is told. Files come back through the Head of HR and the digit holder acknowledges them.
+- Digit holder delegation (until a date).
+- Transfer out dispatches the file straight away (no approval step). Transfer in records where it came from: another ministry, a county or an institution.
+- The Secretary cannot act on letters; the PS can let the Secretary type and stamp for them (Settings › Out of office).
+
+**SAGA portal** (Upload › From SAGAs › **See the SAGA portal**)
+- Send a document: organisation, **document type**, **document title**, contact person (name, phone, email), file, message, **Send to Registry**.
+- My submissions with **Select all / Unselect all**, download selected, download the **acted document**.
+- Templates to use or download. Notifications: the message, then a **View** button.
+- Registry side: "New" is now **To view**, with a View button; contact person and document type shown.
+- Sticky notes now appear in notifications as **Sticky note** with the document; a note to everyone tells whoever holds the file.
+
+**Visibility & disposal**
+- Comments on documents sit on a soft paper background; signature with the role under it in the system font.
+- A sticky note for everyone can be taken off by whoever holds the file.
+- Files & Records › **Due for disposal**: closed and Non-Current files, the most recent first. Legal hold is placed here only.
+- A Registry Officer only sees their own registry's files in the closure request (no HR files for the Main Registry).
+- Dropdown and location text stays dark on glass.
+
+Not built (add-ons): Supplier Portal; templates and diagrams for MOH to send.

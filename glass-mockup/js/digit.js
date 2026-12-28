@@ -40,7 +40,7 @@ function digitSections(L) {
   const t = parseHash().q?.tab || 'requests', cur = parseHash().parts[0], open = digitReqs().filter(r => !r.dh).length, miss = myPfs().filter(f => f.missing).length, ack = S.handovers.filter(h => h.to === meId() && h.status === 'SENT').length;
   const A = (k, l, i, n) => { const on = cur === 'digit' && t === k; return `<a href="#/digit?tab=${k}" class="${on ? 'on' : ''}" ${on ? 'aria-current="page"' : ''}>${ic(i)} <span>${l}</span>${n ? `<span class="count">${n}</span>` : ''}</a>`; };
   return [['Overview', [L('dashboard', '#/', 'Overview', 'grid')]],
-    ['My digits', [A('requests', 'File requests', 'send', open), A('tracing', 'Tracing', 'search'), A('files', 'My personnel files', 'folders'), A('missing', 'Missing files', 'info', miss)]],
+    ['My digits', [A('requests', 'In-tray', 'inboxIn', open), A('outtray', 'Out-tray', 'send', digitReqs().filter(r => r.dh === 'handed').length), A('tracing', 'Tracing', 'search'), A('files', 'My personnel files', 'folders'), A('missing', 'Missing files', 'info', miss)]],
     ['Physical files', [L('physical', '#/physical', 'Physical File Register', 'archive', ack)]]];
 }
 
@@ -52,7 +52,7 @@ function viewDigitHome(hero) {
     <p>Find each file, then hand it to the Head of HR Records – she confirms she has it – or mark it missing.</p>
     <ul class="pf-rows">${reqs.map(r => `<li class="pf-row"><span class="pf-row-t"><b>P/NO ${esc(r.pno)}</b> ${esc(r.name)} <span class="muted">– ${esc(person(r.by).title)}: “${esc(r.purpose)}”</span></span>
       <span class="row-btns"><button class="btn btn-primary btn-xs" data-act="dhHand" data-id="${r.id}">${ic('send')} Handed to Head of HR</button><button class="btn btn-light btn-xs" data-act="dhMissing" data-id="${r.id}">${ic('info')} Missing</button></span></li>`).join('')}</ul></section>` : '';
-  const tiles = [tile('send', 'File requests', `${plural(reqs.length, 'waiting')}`, '#/digit?tab=requests', reqs.length || ''),
+  const tiles = [tile('inboxIn', 'In-tray', `${plural(reqs.length, 'request')} waiting`, '#/digit?tab=requests', reqs.length || ''), tile('send', 'Out-tray', 'Files you released', '#/digit?tab=outtray'),
     tile('search', 'Tracing', 'Which room each file is in', '#/digit?tab=tracing'),
     tile('folders', 'My personnel files', `${plural(pfs.length, 'file')} · digits ${myDigits().join(', ') || '—'}`, '#/digit?tab=files'),
     tile('archive', 'Out with officers', plural(out.length, 'file'), '#/digit?tab=tracing'),
@@ -65,19 +65,28 @@ function viewDigitHome(hero) {
 function viewDigit(q) {
   if (!isDigit()) return viewDashboard();
   ensureDigit();
-  const tab = ['requests', 'tracing', 'files', 'missing'].includes(q.tab) ? q.tab : 'requests';
-  const T = { requests: ['File requests', `Requests for personnel files in your digits (${myDigits().join(', ')}). Hand the file to the Head of HR Records or mark it missing.`],
+  const tab = ['requests', 'outtray', 'tracing', 'files', 'missing'].includes(q.tab) ? q.tab : 'requests';
+  const T = { requests: ['In-tray', `Requests for personnel files in your digits (${myDigits().join(', ')}). For each: Released, Not released (say why) or Not found. The officer who asked is told.`],
+    outtray: ['Out-tray', 'Files you have released. When the officer is done, the file comes back through the Head of HR Records – acknowledge it here, then it goes back to the Registry shelf.'],
     tracing: ['Tracing', 'Where each of your personnel files is: the room, cabinet and shelf, who has it now, and every move.'],
     files: ['My personnel files', `The personnel files whose P/NO ends in ${myDigits().join(' or ')}.`], missing: ['Missing files', 'Files that could not be found. Mark one found when it turns up.'] };
   let body = '';
   if (tab === 'requests') {
     const all = digitReqs().sort((a, b) => (a.dh ? 1 : 0) - (b.dh ? 1 : 0) || b.at.localeCompare(a.at));
-    const st = r => r.dh === 'handed' ? (() => { const h = S.handovers.find(x => x.id === r.ho); return h && h.status !== 'SENT' ? ['Head of HR has it', 't-green'] : ['Handed – waiting for her to confirm', 't-amber']; })() : r.dh === 'missing' ? ['Missing', 't-red'] : ['To find', 't-blue'];
-    body = simpleTable(['Personnel file', 'Asked by', 'Purpose', 'Asked', 'Status', ''], all.map(r => { const f = personnelFile(r.pno), [s, tone] = st(r);
+    const st = r => r.dh === 'returned' ? ['Back on the shelf', 't-grey'] : r.dh === 'notreleased' ? ['Not released', 't-amber'] : r.dh === 'handed' ? (() => { const h = S.handovers.find(x => x.id === r.ho); return h && h.status !== 'SENT' ? ['Head of HR has it', 't-green'] : ['Handed – waiting for her to confirm', 't-amber']; })() : r.dh === 'missing' ? ['Not found', 't-red'] : ['To find', 't-blue'];
+    body = digitTabs(tab) + simpleTable(['Personnel file', 'Asked by', 'Purpose', 'Asked', 'Status', ''], all.filter(r => !r.dh || r.dh === 'missing' || r.dh === 'notreleased').map(r => { const f = personnelFile(r.pno), [s, tone] = st(r);
       return `<tr><td><b>${esc(r.name)}</b><small class="sub mono">P/NO ${esc(r.pno)} · digit ${digitOf(r.pno)}</small>${f ? `<small class="sub">${esc(f.room || '')}${f.cabinet ? ' · ' + esc(f.cabinet) : ''}${f.shelf ? ' · ' + esc(f.shelf) : ''}</small>` : '<small class="sub">No personnel file yet</small>'}</td>
         <td>${esc(person(r.by).title)}</td><td>${esc(r.purpose)}</td><td data-d="${r.at}">${fmtDT(r.at)}</td><td data-v="${s}"><span class="chip ${tone}">${s}</span>${r.dhNote ? `<small class="sub">${esc(r.dhNote)}</small>` : ''}</td>
-        <td>${r.dh ? '' : `<div class="row-btns"><button class="btn btn-primary btn-xs" data-act="dhHand" data-id="${r.id}" ${f ? '' : 'disabled'}>${ic('send')} Handed to Head of HR</button><button class="btn btn-light btn-xs" data-act="dhMissing" data-id="${r.id}">${ic('info')} Missing</button></div>`}</td></tr>`; }),
-      'No requests for your digits.', { key: 'dhreqs', search: 'Search – name, P/NO or purpose', facets: [[4, 'Status']] });
+        <td>${r.dh ? '' : `<div class="row-btns"><button class="btn btn-primary btn-xs" data-act="dhHand" data-id="${r.id}" ${f ? '' : 'disabled'}>${ic('send')} Released</button><button class="btn btn-light btn-xs" data-act="dhNotRel" data-id="${r.id}" ${f ? '' : 'disabled'}>${ic('lock')} Not released…</button><button class="btn btn-light btn-xs" data-act="dhMissing" data-id="${r.id}">${ic('info')} Not found</button></div>`}</td></tr>`; }),
+      'Your In-tray is empty.', { key: 'dhreqs', search: 'Search – name, P/NO or purpose', facets: [[4, 'Status']] });
+  } else if (tab === 'outtray') {
+    const out = digitReqs().filter(r => r.dh === 'handed' || r.dh === 'returned').sort((a, b) => (b.dhAt || '').localeCompare(a.dhAt || ''));
+    body = digitTabs(tab) + simpleTable(['Personnel file', 'Released to', 'Purpose', 'Released', 'Now', ''], out.map(r => { const h = S.handovers.find(x => x.id === r.ho), back = r.dh === 'returned';
+      const now_ = back ? ['Back on the shelf', 't-grey'] : !h || h.status === 'SENT' ? ['On its way to the Head of HR', 't-amber'] : r.backAt ? ['Returned – acknowledge', 't-blue'] : ['With the officer', 't-green'];
+      return `<tr><td><b>${esc(r.name)}</b><small class="sub mono">P/NO ${esc(r.pno)} · digit ${digitOf(r.pno)}</small></td><td>${esc(person('rachael').title)}<small class="sub">for ${esc(person(r.by).title)}</small></td><td>${esc(r.purpose)}</td><td data-d="${r.dhAt || ''}">${r.dhAt ? fmtDT(r.dhAt) : '—'}</td>
+        <td data-v="${now_[0]}"><span class="chip ${now_[1]}">${now_[0]}</span>${back ? `<small class="sub">Acknowledged ${fmtDT(r.ackAt)}</small>` : ''}</td>
+        <td>${back ? '' : `<button class="btn btn-${r.backAt ? 'primary' : 'light'} btn-xs" data-act="dhAck" data-id="${r.id}" ${h && h.status !== 'SENT' ? '' : 'disabled'}>${ic('check')} File is back – acknowledge</button>`}</td></tr>`; }),
+      'No files are out.', { key: 'dhout', search: 'Search – name or P/NO', facets: [[4, 'Now']] });
   } else if (tab === 'tracing' || tab === 'files' || tab === 'missing') {
     const list = tab === 'missing' ? myPfs().filter(f => f.missing) : myPfs();
     body = simpleTable(['Personnel file', 'Digit', tab === 'files' ? 'Job cadre' : 'Room', 'Cabinet · shelf', 'Now', 'Last moved', ''], list.map(f => { const [w, tone, sub] = pfWhere(f), last = (f.trace || []).slice(-1)[0];
@@ -86,9 +95,13 @@ function viewDigit(q) {
         <td><div class="row-btns">${f.missing ? `<button class="btn btn-primary btn-xs" data-act="dhFound" data-id="${f.id}">${ic('check')} Found it</button>` : `<button class="btn btn-light btn-xs" data-act="dhMove" data-id="${f.id}">${ic('pin')} Update location</button>`}<button class="btn btn-light btn-xs" data-act="dhTrace" data-id="${f.id}">${ic('clock')} History</button></div></td></tr>`; }),
       tab === 'missing' ? 'No missing files.' : 'No personnel files in your digits.', { key: 'dh' + tab, search: 'Trace a file – name or P/NO', facets: [[2, tab === 'files' ? 'Job cadre' : 'Room'], [4, 'Now']] });
   }
-  return pageHead({ crumbs: [['My digits', '#/digit?tab=requests'], [T[tab][0]]], title: T[tab][0], sub: T[tab][1], right: `<a class="btn btn-white" href="#/physical">${ic('archive')} Physical File Register</a>` }) + `<section class="panel glass">${body}</section>`;
+  const dl = S.digitDeleg && S.digitDeleg[meId()];
+  return pageHead({ crumbs: [['My digits', '#/digit?tab=requests'], [T[tab][0]]], title: T[tab][0], sub: T[tab][1], right: `<button class="btn btn-white" data-act="dhDelegate">${ic('users')} ${dl ? 'Delegation on' : 'Delegate my digits'}</button><a class="btn btn-white" href="#/physical">${ic('archive')} Physical File Register</a>` })
+    + (dl ? `<div class="instruction dh-deleg">${ic('users')}<div><b>${esc(dl.to)}</b> is holding your digits (${myDigits().join(', ')}) until ${fmtDay(dl.until)}. Requests for your digits go to them too. <button class="btn btn-light btn-xs" data-act="dhDelegEnd">End delegation</button></div></div>` : '')
+    + `<section class="panel glass">${body}</section>`;
 }
 
+const digitTabs = tab => `<div class="ct-seg dh-trays" role="tablist" aria-label="Trays">${[['requests', 'In-tray', digitReqs().filter(r => !r.dh).length], ['outtray', 'Out-tray', digitReqs().filter(r => r.dh === 'handed').length]].map(([k, l, n]) => `<a role="tab" href="#/digit?tab=${k}" class="${tab === k ? 'on' : ''}" aria-selected="${tab === k}">${l} <span class="n">${n}</span></a>`).join('')}</div>`;
 /* Strip on every Overview: physical files handed to me that I still have to confirm */
 function physAckStrip() {
   const list = (S.handovers || []).filter(h => h.to === meId() && h.status === 'SENT');
@@ -104,16 +117,18 @@ Object.assign(ACT, {
     const h = { id: nid('h'), fileId: f.id, what: 'file', docId: null, toKind: 'officer', to: 'rachael', room: '', purpose: `File request – ${r.purpose}`, status: 'SENT', sent: now(), by: meId(), kind: 'request' };
     S.handovers.push(h); r.dh = 'handed'; r.ho = h.id; r.dhAt = now(); f.missing = null;
     (f.trace = f.trace || []).push({ at: now(), by: meId(), room: 'Head of HR Records office – Room 10', cabinet: '', shelf: '', note: `Handed to ${person('rachael').name} for a file request` });
-    save(); render(); toast(`${f.name} handed to ${person('rachael').name}. She confirms when she has it.`); },
+    notify(r.by, `The digit holder released the personnel file of ${r.name}. It is on its way to the Head of HR Records.`, meId(), f.id);
+    save(); render(); toast(`${f.name} released to ${person('rachael').name}. She confirms when she has it.`); },
   dhMissing: el => { const r = S.hr.reqs.find(x => x.id === el.dataset.id), f = personnelFile(r.pno);
-    modal(`${mHead('info', 'Mark the file missing', `${esc(r.name)} · P/NO ${esc(r.pno)}`)}<div class="modal-b">
+    modal(`${mHead('info', 'The file was not found', `${esc(r.name)} · P/NO ${esc(r.pno)}`)}<div class="modal-b">
       <p class="muted" style="margin-top:0">${f ? `It should be in <b>${esc([f.room, f.cabinet, f.shelf].filter(Boolean).join(' · '))}</b>.` : 'There is no personnel file for this P/NO yet.'} The Head of HR Records is told it is missing.</p>
       <div class="field"><label for="dm-note">Where did you look, and where was it last seen? <span class="req">*</span></label><textarea class="textarea" id="dm-note" placeholder="e.g. Not on shelf Digit 6. Last booked out to the Pensions office in March."></textarea></div><p class="form-err" id="dm-err" role="alert" hidden></p></div>
       <div class="modal-f"><button class="btn btn-light" data-act="close">Cancel</button><button class="btn btn-primary" data-act="dhMissingOk" data-id="${r.id}">${ic('info')} Mark missing</button></div>`, '', '#dm-note'); },
   dhMissingOk: el => { const note = val('dm-note').trim(); if (!note) { const e = $('#dm-err'); e.textContent = 'Say where you looked.'; e.hidden = false; return; }
     const r = S.hr.reqs.find(x => x.id === el.dataset.id), f = personnelFile(r.pno); r.dh = 'missing'; r.dhNote = note; r.dhAt = now();
     if (f) { f.missing = { at: now(), by: meId(), note }; (f.trace = f.trace || []).push({ at: now(), by: meId(), room: f.room, cabinet: f.cabinet, shelf: f.shelf, note: `Marked missing: ${note}` }); }
-    save(); closeModal(); render(); toast(`${r.name}'s file is marked missing. The Head of HR Records can see it.`); },
+    notify(r.by, `The personnel file of ${r.name} was not found by the digit holder: ${note}`, meId(), f?.id || null); notify('rachael', `Not found: the personnel file of ${r.name} (P/NO ${r.pno}).`, meId(), f?.id || null);
+    save(); closeModal(); render(); toast(`${r.name}'s file is marked not found. The officer and the Head of HR Records are told.`); },
   dhFound: el => { const f = getFile(el.dataset.id); f.missing = null; (f.trace = f.trace || []).push({ at: now(), by: meId(), room: f.room, cabinet: f.cabinet, shelf: f.shelf, note: 'Found' });
     S.hr.reqs.filter(r => r.pno === f.pno && r.dh === 'missing').forEach(r => { r.dh = null; r.dhNote = ''; });
     save(); render(); toast(`${f.name} is found. Any request for it is back in your list.`); },
