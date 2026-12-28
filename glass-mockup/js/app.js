@@ -900,6 +900,7 @@ function viewFiles(q) {
   if (F.show === 'starred') files = files.filter(f => f.starred);
   if (term) files = files.filter(f => [f.name, f.ref, f.description, regName(f.registry), f.cover.dept].join(' ').toLowerCase().includes(term));
   sortFiles(files);
+  if (term && typeof wRefRank === 'function') wRefRank(files, term);   /* "SDMS/ADM": files whose reference starts with it, in order */
   files.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));   // pinned files first
   const letters = term ? S.files.flatMap(f => f.docs.filter(d => [d.title, d.from, d.folio, d.edms, d.subject || ''].join(' ').toLowerCase().includes(term)).map(d => ({ f, d }))) : [];
   const total = S.files.reduce((a, f) => a + liveDocs(f).length, 0);

@@ -15,7 +15,7 @@ const folio = (fid, n, title, from, d) => ({ id: `${fid}d${n}`, folio: String(n)
   pages: 1 + Math.floor(rnd() * 3), sizeKB: 120 + Math.floor(rnd() * 400), minutes: [], stickies: [], signed: false, status: 'filed', to: 'The Principal Secretary, State Department for Medical Services' });
 function bulkFiles() {
   seed = 20261228; ed = 5000;
-  const out = [], leaves = FILE_PLAN.filter(([, r]) => r.split('/').length >= 5);
+  const out = [], refs = FILE_PLAN.map(([, r]) => r), leaves = FILE_PLAN.filter(([, r]) => r.split('/').length >= 4 && !refs.some(x => x.startsWith(r + '/')));   /* every subject with no sub-files, in all classes */
   let n = 0;
   /* Main Registry: each subject in the file plan gets several files (by year, county or volume) */
   while (out.length < 1650) {
@@ -25,7 +25,7 @@ function bulkFiles() {
     const fname = kind === 0 ? `${name} – ${yr}` : kind === 1 ? `${name} – ${place}` : `${name} – Vol. ${2 + (round % 4)}`;
     const id = 'bf' + out.length, d = 20 + Math.floor(rnd() * 1400);
     const from = pick(FROM);
-    out.push({ id, name: fname, ref: `${ref}/${round + 1}`, vol: kind === 2 ? String(2 + (round % 4)) : '1', registry: 'main', type: 'original', bulk: true,
+    out.push({ id, name: fname, ref: `${ref.replace(/\/+$/, '')}/${round + 1}`, vol: kind === 2 ? String(2 + (round % 4)) : '1', registry: 'main', type: 'original', bulk: true,
       cover: { color: pick(COLS), dept: DEPT[cls] || 'Administration' }, createdBy: 'john', created: day(d), visibility: 'organization', confidentiality: rnd() < .15 ? 'Confidential' : 'Restricted',
       description: `${name}${kind === 1 ? ', ' + place : ''}.`, stage: 'filed', withUser: 'registry', updated: day(Math.max(1, d - Math.floor(rnd() * 15))), movements: [],
       docs: [folio(id, 1, `${name} – correspondence`, from, d), ...(rnd() < .6 ? [folio(id, 2, `Re: ${name}`, pick(FROM), Math.max(1, d - 7))] : [])],
@@ -41,7 +41,7 @@ function bulkFiles() {
   }
   return out;
 }
-const addBulk = s => { if (s.bulkSeed) return; s.files.push(...bulkFiles()); s.bulkSeed = true; };
+const addBulk = s => { if (s.bulkSeed === 3) return; s.files = s.files.filter(f => !f.bulk); s.files.push(...bulkFiles()); s.bulkSeed = 3; };   /* 2: all classes (ACC, SCM, MI too) */
 const _seed = seedState; seedState = () => { const s = _seed(); addBulk(s); return s; };   /* resets keep the full set */
 addBulk(S); save();
 })();

@@ -40,17 +40,29 @@ function wIntent(q) {
   if (/routing/.test(t)) return go('#/admin?tab=roles', 'Roles & routing', 'Change a role\'s routing job.', 'key');
   return null;
 }
+/* A reference search (e.g. "SDMS/ADM") shows the files whose reference starts with it, in reference order */
+const refKey = r => String(r || '').toLowerCase().replace(/\s+/g, '');
+function wRefRank(files, t) {
+  if (!t) return files;
+  const k = refKey(t), looksRef = /\//.test(t), seg = f => refKey(f.ref).split('/').some(x => x.startsWith(k)), pre = files.filter(f => refKey(f.ref).startsWith(k));
+  if (looksRef && pre.length) files.splice(0, files.length, ...pre);
+  const score = f => refKey(f.ref).startsWith(k) ? 0 : seg(f) ? 1 : f.name.toLowerCase().startsWith(t) ? 2 : 3;
+  files.sort((a, b) => score(a) - score(b) || (score(a) < 2 ? a.ref.localeCompare(b.ref, undefined, { numeric: true }) : 0));
+  return files;
+}
 function wSearch(q) {
   const t = q.toLowerCase().replace(/^(search for|find|trace|show)( a| the)?( personnel)? (file|user|document|letter)s?( called| named| about)?\s*/, '').trim();
   if (role() === 'admin') { const Y = typeof ensureSys === 'function' ? ensureSys() : { users: [] };
     return Y.users.filter(u => !t || (u.name + ' ' + u.email + ' ' + u.title).toLowerCase().includes(t)).slice(0, 6).map(u => ({ kind: 'User', icon: 'user', title: u.name, sub: `${u.email} · ${u.title}`, go: '#/admin?tab=users' })); }
   const files = S.files.filter(f => !f.draft && f.state !== 'Disposed' && (role() !== 'digit' || (typeof myPfs === 'function' && myPfs().includes(f))))
-    .filter(f => !t || (f.name + ' ' + f.ref + ' ' + (f.pno || '') + ' ' + (f.description || '')).toLowerCase().includes(t))
+    .filter(f => !t || (f.name + ' ' + f.ref + ' ' + (f.pno || '') + ' ' + (f.description || '')).toLowerCase().includes(t));
+  wRefRank(files, t);
+  const fileItems = files
     .map(f => ({ kind: f.personnel ? 'Personnel file' : 'File', icon: 'folder', title: f.name, sub: `${f.ref} · Vol. ${f.vol} · ${liveDocs(f).length} folios`, go: `#/file/${f.id}`, file: f }));
   const docs = role() === 'digit' || !t ? [] : S.files.flatMap(f => liveDocs(f).filter(d => (d.title + ' ' + (d.from || '') + ' ' + (d.senderRef || '')).toLowerCase().includes(t)).map(d => ({ kind: 'Document', icon: 'file', title: d.title, sub: `Folio ${d.folio} in ${f.name}${d.from ? ' · from ' + d.from : ''}`, go: `#/file/${f.id}/doc/${d.id}`, pick: [f.id, d.id] })));
   const letters = role() === 'digit' || !t ? [] : (S.letters || []).filter(l => (l.title + ' ' + l.from + ' ' + l.senderRef).toLowerCase().includes(t)).map(l => ({ kind: 'Letter', icon: 'mail', title: l.title, sub: `${l.from} · Ref ${l.senderRef}`, go: typeof letterOpen === 'function' ? letterOpen(l) : '#/correspondence' }));
-  wSearch.total = files.length;
-  return [...files.slice(0, 40), ...letters.slice(0, 3), ...docs.slice(0, 6)];
+  wSearch.total = fileItems.length;
+  return [...fileItems.slice(0, 40), ...letters.slice(0, 3), ...docs.slice(0, 6)];
 }
 
 /* ---------- Activity log: screens opened and main buttons pressed (shown in History) ---------- */
