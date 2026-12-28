@@ -3842,3 +3842,7 @@ body:has(.ov-ask) .main { padding-bottom: 110px; }
 @media (max-width: 640px) { .qb-fab { width: 56px !important; height: 56px !important; } .qb-fab__icon { width: 38px !important; height: 38px !important; } }
 @media (prefers-reduced-motion: reduce) { .qb-fab::before { animation: none; } }
 .qb-side-ai .qb-mark-svg path, .qb-side-ai .qb-mark-svg circle { stroke: #fff !important; }
+/* Q-BITS page: mountains drift smoothly (transform only, on its own layer) */
+.welcome::before { inset: -4% -10% !important; transform: translate3d(0, 0, 0); animation: wDrift 48s cubic-bezier(.45, 0, .55, 1) infinite alternate !important; will-change: transform; backface-visibility: hidden; }
+@keyframes wDrift { 0% { transform: translate3d(-4%, 0, 0) scale(1.04); } 50% { transform: translate3d(0, -1.2%, 0) scale(1.06); } 100% { transform: translate3d(4%, 0, 0) scale(1.04); } }
+@media (prefers-reduced-motion: reduce) { .welcome::before { animation: none !important; } }
