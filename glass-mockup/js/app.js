@@ -2739,8 +2739,9 @@ const ACT = {
 
   /* all files */
   pickReg: el => { const id = el.dataset.id; ui.files.reg = ui.files.reg === id || id === 'all' ? 'all' : id; if (ui.files.show === 'registries' && ui.files.reg !== 'all') ui.files.show = 'all'; render(); },
-  viewAllScreens: () => { modal(`${mHead('gridView', 'All pages', 'Everything you can open in EDRMS')}<div class="modal-b all-screens">${sideSections('').map(([h, links]) => `<section><h3>${h}</h3><nav>${links.join('')}</nav></section>`).join('')}</div><div class="modal-f"><button class="btn btn-light" data-act="close">Close</button></div>`);
-    $('#overlay .all-screens')?.addEventListener('click', e => { if (e.target.closest('a[href]')) closeModal(); }); },
+  /* View all: into the system, on Correspondence, with the side menu open so every page is in view */
+  viewAllScreens: () => { document.body.classList.remove('side-mini'); try { localStorage.setItem('edrms-side-mini', '0'); } catch (e) {} if (innerWidth <= 920) setTimeout(() => document.body.classList.add('nav-open'), 80);
+    go(role() === 'registry' || role() === 'marking' ? '#/correspondence' : '#/queue'); },
   filesFilter: () => { ui.files.fopen = !ui.files.fopen; render(); },
   filesFilterReset: () => { Object.assign(ui.files, { sort: 'recent', show: 'all', life: 'all', limit: 60 }); render(); },
   filesMore: () => { ui.files.limit = (ui.files.limit || 60) + 60; render(); },
