@@ -3846,3 +3846,5 @@ body:has(.ov-ask) .main { padding-bottom: 110px; }
 .welcome::before { inset: -4% -10% !important; transform: translate3d(0, 0, 0); animation: wDrift 48s cubic-bezier(.45, 0, .55, 1) infinite alternate !important; will-change: transform; backface-visibility: hidden; }
 @keyframes wDrift { 0% { transform: translate3d(-4%, 0, 0) scale(1.04); } 50% { transform: translate3d(0, -1.2%, 0) scale(1.06); } 100% { transform: translate3d(4%, 0, 0) scale(1.04); } }
 @media (prefers-reduced-motion: reduce) { .welcome::before { animation: none !important; } }
+.qb-fab__icon { border: 0 !important; border-radius: 50% !important; }
+.qb-fab__mark { width: 34px !important; height: 24px !important; }
