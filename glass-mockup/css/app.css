@@ -3824,3 +3824,21 @@ body:has(.ov-ask) .main { padding-bottom: 110px; }
 .all-screens nav { display: grid; gap: 4px; }
 .all-screens a { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 12px; color: var(--ink); text-decoration: none; font-size: 14px; }
 .all-screens a:hover { background: rgba(0,127,123,.08); } .all-screens a svg { width: 18px; height: 18px; color: #007F7B; } .all-screens a .count { margin-left: auto; }
+/* ===== Q-BITS mark with good contrast: white mark on a teal disc ===== */
+.qb-mono .qb-mark-svg path, .qb-mono .qb-mark-svg circle,
+.ov-ask__m .qb-mark-svg path, .ov-ask__m .qb-mark-svg circle,
+.qb-fab .qb-mark-svg path, .qb-fab .qb-mark-svg circle { stroke: #fff !important; }
+.ov-ask__m { width: 40px; height: 40px; border-radius: 50%; background: #007F7B; box-shadow: inset 0 1px 0 rgba(255,255,255,.3); }
+.ov-ask__svg { width: 24px; height: 17px; }
+/* Bottom-right Q-BITS button: a round teal button instead of the long pill */
+.qb-fab { width: 64px !important; height: 64px !important; border-radius: 50% !important; padding: 0 !important; background: #00827E !important; border: 0 !important; box-shadow: rgba(0,60,58,.32) 0 12px 28px, rgba(255,255,255,.25) 0 1px inset !important; }
+.qb-fab::before { content: ''; position: absolute; inset: 0; border-radius: 50%; padding: 2px; background: linear-gradient(90deg, #a7e6e4 0%, #f57700 25%, #ffe9d4 37.5%, #666 45%, #a7e6e4 50%, #f57700 75%, #ffe9d4 87.5%, #666 95%, #a7e6e4 100%) 0 0 / 200% 100%;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); animation: qb-flow 4s linear infinite; pointer-events: none; }
+.qb-fab__icon { left: 50% !important; top: 50% !important; width: 44px !important; height: 44px !important; transform: translate(-50%, -50%) !important; background: transparent !important; box-shadow: none !important; border: 1.5px solid rgba(255,255,255,.85); border-radius: 12px !important; transition: transform .3s !important; }
+.qb-fab__mark { width: 30px !important; height: 21px !important; }
+.qb-fab__text { display: none !important; }
+.qb-hub.is-open .qb-fab { background: #0b5f5c !important; }
+.qb-hub.is-open .qb-fab__icon { left: 50% !important; transform: translate(-50%, -50%) rotate(-8deg) !important; }
+@media (max-width: 640px) { .qb-fab { width: 56px !important; height: 56px !important; } .qb-fab__icon { width: 38px !important; height: 38px !important; } }
+@media (prefers-reduced-motion: reduce) { .qb-fab::before { animation: none; } }
+.qb-side-ai .qb-mark-svg path, .qb-side-ai .qb-mark-svg circle { stroke: #fff !important; }
