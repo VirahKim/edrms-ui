@@ -3809,3 +3809,8 @@ body:has(.ov-ask) .main { padding-bottom: 110px; }
   .dash2.dash-stack:has(> .dash-main:empty) .np-list { flex: 1; min-height: 0; overflow-y: auto; }
 }
 @media (min-width: 1200px) and (min-height: 700px) { .dash2.dash-stack:has(> .dash-main:empty) .np-list { display: flex; flex-direction: column; gap: 12px; align-content: start; } .dash2.dash-stack:has(> .dash-main:empty) .np-list > * { flex: none; } }
+/* Overview tiles: bigger icons */
+@media (min-width: 700px) { .dash-stack .tiles .tile .tile-ic, .tiles-wrap .tiles .tile .tile-ic { transform: scale(.74); top: 24px; left: 22px; } }
+@media (min-width: 1200px) and (min-height: 700px) { .dash2.dash-stack:has(> .dash-main:empty) > .tiles .tile .tile-ic { transform: scale(.95); top: 28px; left: 26px; } }
+@media (max-width: 699px) { .dash-stack .tiles .tile .tile-ic, .tiles-wrap .tiles .tile .tile-ic { transform: scale(.56); } }
+@media (max-width: 920px) { body:has(.ov-ask) .qb-hub { bottom: 84px; } }
