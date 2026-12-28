@@ -16,6 +16,7 @@ It is plain HTML, CSS and JavaScript with no build step. Fonts and the screen-ca
 - Upload in Q-BITS shows the document on the left (your PDF or photo itself; a letter preview for email attachments) and the details on the right. **Stamp** puts the Registry stamp on the preview; a letter still needs it before it can go for marking.
 - No star icons anywhere: the AI icon is now the Q-BITS mark.
 - Searching by reference (e.g. "SDMS/ADM") – in Q-BITS and on Registries & Files – shows only the files whose reference starts with it, in reference order (a class code without a slash, like "ADM", ranks those first); with many results the cards are smaller and in two rows, showing the first 40 with the total.
+- Every files answer in Q-BITS has its own **Search** box (by name or reference number, e.g. SDMS/ADM) that narrows the cards in place, and **Go to Registries & Files** at the end (carries the search over).
 - About 2,000 more files (`js/bulk.js`): 1,650 in the Main Registry built from every subject in the State Department file plan (ADM, HR, ACC, SCM, MI) (by year, county and volume) and 400 HR personnel files.
 
 ### Q-BITS page, round 2

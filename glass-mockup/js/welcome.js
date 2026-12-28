@@ -407,11 +407,13 @@ function wDocView([fid, did]) {
 const wFileCard = (f, m, mi) => fileCard(f)
   .replace(/<article class="fcard" data-href="[^"]*"[^>]*>/, `<article class="fcard w-fc ${m.sel === f.id ? 'on' : ''}" data-act="wPickFile" data-i="${mi}" data-id="${f.id}" role="option" aria-selected="${m.sel === f.id}" tabindex="0" aria-label="${esc(f.name)}">`)
   .replace(/<button class="star[^"]*"[\s\S]*?<\/button>/, '').replace(/<button class="menu"[\s\S]*?<\/button>/, '');
+const wFilesLink = m => `<button type="button" class="w-later w-filesgo" data-act="wFilesGo" data-q="${esc(m.fq || '')}">${ic('folders')} Go to Registries &amp; Files${m.fq ? ` with “${esc(m.fq)}”` : ''}</button>`;
 function wFileStrip(m, mi) {
   const fs = m.files.map(getFile).filter(Boolean), sel = m.sel && getFile(m.sel);
-  const strip = `<div class="w-strip ${fs.length > 4 ? 'two' : ''}" role="listbox" aria-label="Files – drag to see more">${fs.map(f => wFileCard(f, m, mi)).join('')}</div>
+  const find = `<form class="w-fsearch" data-i="${mi}" role="search"><label class="w-fs-in">${ic('search')}<input id="wfs-${mi}" value="${esc(m.fq || '')}" placeholder="Search by name or reference number, e.g. SDMS/ADM" aria-label="Search files by name or reference number" autocomplete="off"></label><button class="btn btn-primary btn-sm" type="submit">${ic('search')} Search</button></form>${m.fq != null ? `<p class="w-fs-n">${m.ftotal ? `${m.ftotal.toLocaleString()} ${m.ftotal === 1 ? 'file' : 'files'} for “${esc(m.fq)}”${m.ftotal > fs.length ? ` – showing the first ${fs.length}` : ''}` : `No files for “${esc(m.fq)}”. Try part of the name or the start of the reference.`}</p>` : ''}`;
+  const strip = find + `<div class="w-strip ${fs.length > 4 ? 'two' : ''}" role="listbox" aria-label="Files – drag to see more">${fs.map(f => wFileCard(f, m, mi)).join('')}</div>
     ${fs.length > 1 ? `<p class="w-strip-hint">${ic('swap')} Drag or scroll sideways · tap a file to look inside</p>` : ''}`;
-  if (!sel) return strip;
+  if (!sel) return strip + wFilesLink(m);
   const docs = liveDocs(sel).slice().sort(byFolio), n = docs.length, pg = Math.min(m.pg || 0, Math.max(0, n - 1)), flip = m.view === 'flip';
   const body = !n ? '<p class="muted">This file has no folios yet.</p>' : flip
     ? `<div class="w-flip"><button type="button" class="w-flip-nav" data-act="wPg" data-i="${mi}" data-d="-1" ${pg ? '' : 'disabled'} aria-label="Previous folio">${ic('chevL')}</button>
@@ -421,7 +423,7 @@ function wFileStrip(m, mi) {
     : `<div class="w-scrollv">${docs.map(d => `<div class="w-sp"><p>Folio ${esc(d.folio)} · ${esc(d.title)}</p>${pageHTML(sel, d)}</div>`).join('')}</div>`;
   return strip + `<div class="w-viewer"><div class="w-vh"><span><b>${esc(sel.name)}</b><small>${esc(sel.ref)} · Vol. ${esc(sel.vol)} · ${plural(n, 'folio')} · ${esc((STAGES[sel.stage] || STAGES.registry).label)}</small></span>
       <span class="seg w-vseg" role="group" aria-label="View as"><button type="button" class="${flip ? '' : 'on'}" data-act="wView" data-i="${mi}" data-v="scroll">${ic('scrollDown')} Scroll</button><button type="button" class="${flip ? 'on' : ''}" data-act="wView" data-i="${mi}" data-v="flip">${ic('book')} Flip</button></span>
-      </div>${wFileActs(sel, m, mi)}${body}<a class="w-later" href="#/file/${sel.id}">${ic('folder')} Open this file in the system</a></div>`;
+      </div>${wFileActs(sel, m, mi)}${body}<a class="w-later" href="#/file/${sel.id}">${ic('folder')} Open this file in the system</a></div>` + wFilesLink(m);
 }
 /* drag the file strip with a mouse; a drag is not a click */
 let wDrag = null;
@@ -478,6 +480,7 @@ const wScroll = () => setTimeout(() => { const t = $('#w-thread'); if (t) { t.la
 Object.assign(ACT, {
   wGo: () => { go('#/'); },
   wPrompt: el => wRun(el.dataset.q),
+  wFilesGo: el => { ui.files.q = el.dataset.q || ''; ui.files.limit = 60; go('#/files'); },
   wSuGo: el => { const n = ensureSys().users.length; wDo('sysUserSave', { id: '' }); if (ensureSys().users.length > n) { const u = ensureSys().users[0]; wMsgSet(el.dataset.i, m => { m.suDone = `${u.name} is created (${u.title}). They can sign in with ${u.email}.`; }); logAct('Created ' + u.name, '#/home', 'userPlus'); } },
   wPfGo: el => { const nF = S.files.length, nQ = S.recReqs.length; wDo('hrPfSend', {});
     if (S.files.length > nF) { const f = S.files[0]; wMsgSet(el.dataset.i, m => { m.pfDone = `${f.name} is open (digit ${digitOf(f.pno)}). You can file its letters now.`; }); logAct('Opened ' + f.name, '#/home', 'folderPlus'); }
@@ -574,3 +577,9 @@ if (S.session) render();
 /* The Director, HR's decision on a missing-file request reaches the Head of HR Records' request */
 ACT.apDecide = (orig => el => { const a = S.approvals.find(x => x.id === el.dataset.id); orig(el);
   if (a && a.reqId && a.status !== 'open') { const q = S.recReqs.find(x => x.id === a.reqId); if (q) { q.status = a.status === 'approved' ? 'Approved' : 'Rejected'; q.decidedBy = meId(); q.decidedAt = now(); save(); } } })(ACT.apDecide);  /* here, after live.js defines apDecide */
+
+/* Searching inside a files answer: by name or reference number, without leaving the chat */
+document.addEventListener('submit', e => { const f = e.target.closest?.('.w-fsearch'); if (!f) return; e.preventDefault();
+  const i = f.dataset.i, q = (f.querySelector('input').value || '').trim();
+  wMsgSet(i, m => { const hits = wSearch(q).filter(x => x.file); m.fq = q; m.ftotal = q ? wSearch.total : null; if (!q) m.fq = null; m.files = hits.slice(0, 40).map(x => x.file.id); m.sel = hits.length === 1 ? hits[0].file.id : null; m.pg = 0; });
+  setTimeout(() => { const inp = $(`#wfs-${i}`); inp?.focus(); inp?.setSelectionRange(inp.value.length, inp.value.length); }, 30); }, true);

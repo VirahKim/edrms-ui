@@ -3754,3 +3754,13 @@ button.w-card { font: inherit; text-align: left; cursor: pointer; }
 .on-home .note-banner.floating { top: 72px; }
 @media (max-width: 760px) { .upload-wrap .up-tabs, .up-tabs { display: flex !important; grid-template-columns: none !important; flex-wrap: nowrap !important; gap: 6px !important; padding: 5px !important; }
   .up-tabs button { height: 42px !important; padding: 0 14px !important; background: transparent; font-size: 14px !important; } .up-tabs button span { display: inline !important; } }
+/* search inside a files answer */
+.w-fsearch { display: flex; gap: 8px; margin: 12px 0 4px; }
+.w-fs-in { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 0 14px; height: 42px; border-radius: 999px; background: rgba(255,255,255,.85); border: 1px solid rgba(0,127,123,.2); }
+.w-fs-in:focus-within { box-shadow: 0 0 0 3px rgba(45,184,176,.35); border-color: #007F7B; }
+.w-fs-in svg { width: 17px; height: 17px; color: var(--ink-3); flex: none; }
+.w-fs-in input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: inherit; font-size: 14px; color: var(--ink); }
+.w-fsearch .btn { height: 42px; flex: none; }
+.w-fs-n { margin: 4px 4px 0; font-size: 12.5px; color: var(--ink-2); }
+.w-filesgo { border: 0; background: none; padding: 0; cursor: pointer; font-family: inherit; }
+@media (max-width: 520px) { .w-fsearch .btn span, .w-fsearch .btn { padding: 0 12px; } }
