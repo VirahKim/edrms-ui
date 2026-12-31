@@ -3920,3 +3920,10 @@ select, .select, select option { color: var(--ink, #14202b); }
 .saga-notes p { margin: 0; } .saga-notes small { display: block; color: var(--ink-3, #6b7680); margin-top: 2px; }
 .row-hi td { background: rgba(0,127,123,.08); }
 @media (max-width: 640px) { .ooo .two { grid-template-columns: 1fr; } }
+
+/* System Administrator and Digit Holder Overview tiles: room between the icon and the title */
+.sys-home .tiles .tile, .sys-home .tiles.many .tile, .tiles-wrap > .tiles .tile { min-height: 212px !important; padding: 30px 30px 30px; gap: 6px; }
+.sys-home .tiles .tile-ic, .sys-home .tiles.many .tile-ic, .tiles-wrap > .tiles .tile-ic:not(.art) { top: 26px; left: 28px; transform: scale(.64); transform-origin: top left; }
+.sys-home .tiles .tile b, .tiles-wrap > .tiles .tile b { font-size: 21px; }
+.sys-home .tiles .tile .sub, .tiles-wrap > .tiles .tile .sub { font-size: 15.5px; }
+@media (max-width: 640px) { .sys-home .tiles .tile, .sys-home .tiles.many .tile { min-height: 176px !important; padding: 24px 22px; } .sys-home .tiles .tile-ic { top: 20px; left: 20px; transform: scale(.54); } }

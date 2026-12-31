@@ -58,7 +58,7 @@ function viewDigitHome(hero) {
     tile('archive', 'Out with officers', plural(out.length, 'file'), '#/digit?tab=tracing'),
     tile('info', 'Missing files', plural(miss.length, 'file'), '#/digit?tab=missing', miss.length || ''),
     tile('swap', 'Physical File Register', 'Hand over and confirm receipt', '#/physical')];
-  return pageHead({ hero }) + physAckStrip() + `<div class="dash-stack sys-home"><div class="tiles-wrap">${alert}<section class="tiles" aria-label="Digit holder tasks">${tiles.join('')}</section></div></div>`;
+  return pageHead({ hero }) + physAckStrip() + `<div class="dash-stack sys-home"><div class="tiles-wrap">${alert}<div class="tiles-h"><h2>Quick actions</h2><button type="button" class="btn btn-glass btn-sm" data-act="viewAllScreens">${ic('gridView')} View all</button></div><section class="tiles" aria-label="Digit holder tasks">${tiles.join('')}</section></div></div>`;
 }
 
 /* ---------- Pages ---------- */

@@ -15,3 +15,7 @@ Nine dummy letters and reports to upload into the EDRMS registries. All senders 
 | 09-Mwangaza-Hospital-Staff-Establishment-Returns.pdf | Returns | 2 | Mwangaza Teaching and Referral Hospital |
 
 Some letters refer to each other (06 cites 01; 07 follows 02), so they can be tested as cross-references. Rebuild them with `python3 make_samples.py` (needs reportlab).
+
+## More samples (31 Dec) – `make_samples2.py`
+From the Ministry: 10 circular on using the EDRMS · 11 memo on Q3 work plans · 12 reply to Kilima County on cold chain · 13 deployment of contract nurses (HR) · 14 memo appointing a tender evaluation committee.
+From outside: 15 Taifa Medical Supplies delivery schedule · 16 Bahari County request for specialist doctors · 17 Kilima Public Service Board – transfer of a personnel file (HR transfer in) · 18 Linda Afya Insurance claims reconciliation · 19 Tumaini CHV Network stipend review.

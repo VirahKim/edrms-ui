@@ -56,7 +56,7 @@ function viewSysHome(hero) {
     tile('lock', 'Signing security', Y.otp.signatures || Y.otp.stamps ? 'One-time code is on' : 'One-time code is off', '#/admin?tab=signing'),
     tile('userPlus', 'Create user', 'Add someone to EDRMS', 'sysUserNew')];
   const recent = Y.attempts.slice(0, 6).map(a => `<li><span class="chip ${SYS_STATUS[a.status][1]}">${SYS_STATUS[a.status][0]}</span><b>${esc(sysUser(a.user).name)}</b><span class="muted mono">${esc(a.ip)}</span><span class="muted">${ago(a.at)}</span></li>`).join('');
-  return pageHead({ hero }) + `<div class="dash-stack sys-home"><div class="tiles-wrap">${alert}<section class="tiles" aria-label="Admin tasks">${tiles.join('')}</section></div>
+  return pageHead({ hero }) + `<div class="dash-stack sys-home"><div class="tiles-wrap">${alert}<div class="tiles-h"><h2>Quick actions</h2><button type="button" class="btn btn-glass btn-sm" data-act="viewAllScreens">${ic('gridView')} View all</button></div><section class="tiles" aria-label="Admin tasks">${tiles.join('')}</section></div>
     <section class="panel glass sys-recent"><div class="set-ph"><h2>${ic('shield')} Latest sign-ins</h2><a class="link-btn" href="#/admin?tab=security">Open the security audit</a></div><ul class="sys-list">${recent}</ul></section></div>`;
 }
 

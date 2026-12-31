@@ -806,7 +806,7 @@ function viewDashboard() {
   if (r === 'digit' && typeof viewDigitHome === 'function') return viewDigitHome(hero);
   const notes = myNotifs().slice(0, 8);   /* the panel fills the page height and scrolls */
   return pageHead({ hero }) + (typeof physAckStrip === 'function' ? physAckStrip() : '') + `<div class="dash2 dash-stack">
-    ${typeof isHrHead === 'function' && isHrHead() ? `<div class="tiles-wrap">${hrNextSteps()}<section class="tiles" aria-label="Quick actions">${tiles().join('')}</section></div>` : `<div class="tiles-h"><h2>Quick actions</h2><button type="button" class="btn btn-glass btn-sm" data-act="viewAllScreens">${ic('gridView')} View all</button></div><section class="tiles" aria-label="Quick actions">${tiles().join('')}</section>`}
+    ${typeof isHrHead === 'function' && isHrHead() ? `<div class="tiles-wrap">${hrNextSteps()}<div class="tiles-h"><h2>Quick actions</h2><button type="button" class="btn btn-glass btn-sm" data-act="viewAllScreens">${ic('gridView')} View all</button></div><section class="tiles" aria-label="Quick actions">${tiles().join('')}</section></div>` : `<div class="tiles-h"><h2>Quick actions</h2><button type="button" class="btn btn-glass btn-sm" data-act="viewAllScreens">${ic('gridView')} View all</button></div><section class="tiles" aria-label="Quick actions">${tiles().join('')}</section>`}
     <div class="dash-left" role="region" aria-label="Notifications and AI suggestions">
       <section class="notif-panel card dash-notif" aria-label="Recent notifications"><div class="np-h"><h2>Recent Notifications</h2><button class="link-btn" data-act="openNotifs">View all</button></div>
         <div class="np-list">${notes.length ? notes.map(notifCard).join('') : '<p class="muted">You are all caught up.</p>'}</div></section></div>${ovAskBar()}
@@ -2753,7 +2753,7 @@ const ACT = {
   pickReg: el => { const id = el.dataset.id; ui.files.reg = ui.files.reg === id || id === 'all' ? 'all' : id; if (ui.files.show === 'registries' && ui.files.reg !== 'all') ui.files.show = 'all'; render(); },
   /* View all: into the system, on Correspondence, with the side menu open so every page is in view */
   viewAllScreens: () => { document.body.classList.remove('side-mini'); try { localStorage.setItem('edrms-side-mini', '0'); } catch (e) {} if (innerWidth <= 920) setTimeout(() => document.body.classList.add('nav-open'), 80);
-    go(role() === 'registry' || role() === 'marking' ? '#/correspondence' : '#/queue'); },
+    go(role() === 'admin' ? '#/admin?tab=users' : role() === 'digit' ? '#/digit?tab=requests' : role() === 'registry' || role() === 'marking' ? '#/correspondence' : '#/queue'); },
   filesFilter: () => { ui.files.fopen = !ui.files.fopen; render(); },
   filesFilterReset: () => { Object.assign(ui.files, { sort: 'recent', show: 'all', life: 'all', limit: 60 }); render(); },
   filesMore: () => { ui.files.limit = (ui.files.limit || 60) + 60; render(); },
